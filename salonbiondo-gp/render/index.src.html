@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SALON Biondo | Hair salon on Mack Ave, Grosse Pointe</title>
+<meta name="description" content="SALON Biondo, the white salon with the black roof at 17854 Mack Ave in Grosse Pointe. Open Monday to Saturday, 8 to 6. Call 313-881-6833.">
+<meta name="theme-color" content="#27242b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/federo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* ===== Design tokens =====
+   Fonts (matched against their own signs, see render/build.py):
+     Federo         = the flared caps on the roof sign (SALON / BIONDO)
+     Pinyon Script  = the roundhand "Salon Biondo" on the door plaque
+     Cabin          = the "THE GREENHOUSE" line on the same plaque, used for body text
+   Colours, sampled from the 2023 listing photo of the front:
+     --ink   black shingle mansard roof and the sign's oval plate
+     --bg    white board-and-batten siding
+     --base  dark brown skirting under the windows
+     --green boxwood hedges along the front
+     --teal  the small teal mark on the door plaque */
+@font-face{font-family:"Federo";src:url(fonts/federo.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Pinyon Script";src:url(fonts/pinyon-script.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Cabin";src:url(fonts/cabin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  --bg:#f4f1eb; --bg-2:#ebe6dd; --ink:#27242b; --roof:#2d2a31; --base:#221b15;
+  --muted:#5f5962; --line:rgba(39,36,43,.14); --green:#34442a; --teal:#5f9a9c;
+  --display:"Federo","Cabin",system-ui,sans-serif; --sans:"Cabin",system-ui,sans-serif; --script:"Pinyon Script",cursive;
+  --pad:clamp(16px,4vw,56px); --ease:cubic-bezier(.2,.7,.1,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:4px}
+html.lock,html.lock body{overflow:hidden}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.01em;margin:0}
+h1{font-size:clamp(1.75rem,1.2rem + 2.2vw,3.1rem);line-height:1.12}
+h2{font-size:clamp(1.375rem,1.05rem + 1.4vw,2.35rem);line-height:1.15}
+p{margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 var(--pad)}
+.sec{padding:36px 0}
+.lead{color:var(--muted);max-width:60ch;margin-top:10px}
+/* board-and-batten siding, the wall of the shop */
+.boards{background-color:var(--bg);background-image:repeating-linear-gradient(90deg,transparent 0 43px,rgba(39,36,43,.055) 43px 45px,rgba(255,255,255,.7) 45px 46px)}
+/* black shingle courses, the roof */
+.shingles{background-color:var(--roof);background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 9px),repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 1px,transparent 1px 23px)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font:600 14px/1 var(--sans);letter-spacing:.02em;text-decoration:none;white-space:nowrap;border:1.5px solid var(--ink);transition:transform .2s var(--ease),background .2s}
+.btn svg{width:16px;height:16px;flex:none}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sec2{background:transparent;color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.btn:hover{transform:translateY(-2px)}.btn.sec2:hover{background:rgba(39,36,43,.06)}}
+
+/* ===== the sign (roof sign, rebuilt) ===== */
+.sign .plate{fill:#1d1b20}
+.sign .rim{fill:none;stroke:#f4f1eb;stroke-opacity:.16;stroke-width:1.5}
+.sign .lt path,.sign .ls path{fill:#f4f1eb}
+.sign .shine{opacity:0}
+.lt,.ls{transform-box:fill-box;transform-origin:50% 100%}
+
+/* ===== nav ===== */
+.nav{position:sticky;top:0;z-index:40;height:56px;color:var(--bg);box-shadow:0 1px 0 rgba(0,0,0,.25),0 8px 18px -12px rgba(0,0,0,.5)}
+.nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:block;height:40px;text-decoration:none}
+.brand .sign{height:40px;width:auto}
+.nav-r{display:flex;align-items:center;gap:14px}
+.nav-links{display:none;gap:22px;font:500 14px/1 var(--sans)}
+.nav-links a{text-decoration:none;opacity:.85}
+.nav-links a:hover{opacity:1}
+.nav .btn{min-height:36px;padding:0 16px;border-color:var(--bg);background:var(--bg);color:var(--ink);font-size:13.5px}
+@media (min-width:860px){.nav-links{display:flex}}
+
+/* ===== hero ===== */
+.hero{padding:20px 0 30px}
+.hero-grid{display:grid;gap:18px}
+.status{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--sans);color:var(--muted)}
+.status i{width:8px;height:8px;border-radius:50%;background:#9c958f}
+.status.open i{background:#3f8a4a;box-shadow:0 0 0 4px rgba(63,138,74,.15)}
+.hero h1{margin-top:12px}
+.hero h1 em{font-style:normal;font-family:var(--script);font-size:1.18em;line-height:.8;color:var(--green)}
+.hero .sub{color:var(--muted);margin-top:10px;max-width:46ch}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.photo{margin:0;position:relative;border-radius:14px;overflow:hidden;background:var(--bg-2);box-shadow:0 14px 30px -18px rgba(34,27,21,.55)}
+.photo img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.photo figcaption{position:absolute;left:10px;bottom:10px;font:500 12px/1.2 var(--sans);color:#fff;background:rgba(29,27,32,.62);padding:6px 10px;border-radius:999px}
+.facts{display:none}
+@media (min-width:900px){
+  .hero{padding:24px 0 48px}
+  .hero-grid{gap:0}
+  .photo{order:-1;border-radius:18px}
+  .photo img{aspect-ratio:21/8;object-position:50% 24%;max-height:340px}
+  .photo figcaption{left:auto;right:12px;top:12px;bottom:auto}
+  .board{position:relative;margin:-84px 28px 0;background:var(--bg);border-radius:16px;padding:26px 30px;display:grid;grid-template-columns:1.5fr 1fr;gap:34px;box-shadow:0 18px 40px -24px rgba(34,27,21,.6);border:1px solid var(--line)}
+  .board>*{min-width:0}
+  .hero h1{font-size:clamp(2.4rem,1.2rem + 1.9vw,3.25rem)}
+  .facts{display:grid;align-content:start;gap:12px;border-left:1px solid var(--line);padding-left:30px;font-size:15px}
+  .facts b{display:block;font:400 13px/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .facts a{text-decoration:none}
+}
+
+/* ===== the window (signature) ===== */
+.win-sec{background:var(--bg-2)}
+.win-head{display:grid;gap:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:16px calc(-1 * var(--pad)) 0;padding:2px var(--pad) 6px;scrollbar-width:none;scroll-padding-inline:var(--pad);touch-action:pan-x pan-y}
+.chips::-webkit-scrollbar{display:none}
+.chip{scroll-snap-align:start;flex:none;min-height:38px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 13.5px/1 var(--sans);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stage{margin-top:12px;border-radius:14px;overflow:hidden;box-shadow:0 14px 30px -20px rgba(34,27,21,.6);background:var(--bg)}
+.stage svg{width:100%;height:auto;max-height:52vh}
+.win-cap{margin-top:10px;font-size:14px;color:var(--muted);min-height:2.6em}
+.deco>*{transform-box:fill-box;transform-origin:50% 0}
+.deco.show>*{animation:pop .55s var(--ease) both;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes pop{from{opacity:0;transform:scale(.4) translateY(-8px)}to{opacity:1;transform:none}}
+.tw{animation:tw 1.8s ease-in-out infinite;animation-delay:calc(var(--t,0) * 1ms)}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.45}}
+.paused .tw{animation-play-state:paused}
+@media (min-width:900px){
+  .win-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:44px;align-items:center}
+  .win-grid>*{min-width:0}
+  .chips{flex-wrap:wrap;overflow:visible;margin:18px 0 0;padding:0}
+  .stage{margin-top:0}
+  .stage svg{max-height:none}
+}
+
+/* ===== services ===== */
+.rows{margin-top:16px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row h3{font-size:17px;line-height:1.25}
+.row p{grid-column:1/-1;color:var(--muted);font-size:14px}
+.row .pr{font:600 13px/1.6 var(--sans);color:var(--green);white-space:nowrap}
+@media (min-width:900px){.svc-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px}.svc-grid>*{min-width:0}.rows{margin-top:0}.row h3{font-size:19px}}
+
+/* ===== reviews ===== */
+.rev-top{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stars{display:flex;gap:3px;color:#b8873a}
+.stars svg{width:16px;height:16px}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:16px calc(-1 * var(--pad)) 0;padding:4px var(--pad) 8px;scrollbar-width:none;scroll-padding-inline:var(--pad)}
+.rail::-webkit-scrollbar{display:none}
+.card{scroll-snap-align:start;flex:0 0 84%;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card q{font-size:15px;line-height:1.5;quotes:none}
+.card cite{font:600 13px/1.2 var(--sans);font-style:normal;color:var(--muted);margin-top:auto}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:6px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .2s,transform .2s}
+.dots i.on{background:var(--ink);transform:scale(1.15)}
+.more{font:600 14px/1 var(--sans);text-decoration:underline;text-underline-offset:3px}
+@media (min-width:900px){.rail{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;margin:22px 0 0;padding:0}.card{flex:none}.dots{display:none}}
+
+/* ===== the plaque ===== */
+.plq-sec{background:var(--ink);color:var(--bg)}
+.plq-grid{display:grid;gap:22px;align-items:center}
+.plq-sec .lead{color:rgba(244,241,235,.72)}
+.plaque{background:#f7f6f2;color:#2d2a2f;border-radius:6px;padding:20px 22px 18px;max-width:420px;width:100%;box-shadow:0 2px 0 #cfcac2,0 22px 40px -20px rgba(0,0,0,.8);transform:rotate(-1.2deg)}
+.plaque .script{width:78%;height:auto;margin-left:6%}
+.plaque .script path{fill:#3a3438;stroke:#3a3438;stroke-width:0}
+.plaque .gh{font:600 clamp(18px,4.6vw,24px)/1 var(--sans);letter-spacing:.04em;margin-top:6px}
+@media (min-width:900px){.plq-grid{grid-template-columns:1fr 1fr;gap:56px}.plq-grid>*{min-width:0}.plaque{justify-self:center}}
+
+/* ===== visit ===== */
+.visit-grid{display:grid;gap:22px;margin-top:16px}
+.visit-grid>*{min-width:0}
+.addr{font-size:16px}
+.addr a{text-decoration:none}
+.hours{width:100%;border-collapse:collapse;font-size:14.5px}
+.hours td{padding:8px 0;border-bottom:1px solid var(--line)}
+.hours td:last-child{text-align:right;color:var(--muted)}
+.hours tr.today td{font-weight:700;color:var(--ink)}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px}
+@media (min-width:900px){.visit-grid{grid-template-columns:1fr 1fr;gap:56px}}
+
+/* ===== closer + footer ===== */
+.closer{text-align:center}
+.closer .ctas{justify-content:center}
+.closer .lead{margin:10px auto 0}
+footer{color:rgba(244,241,235,.8);padding:30px 0 96px;font-size:14px}
+footer .sign{height:46px;width:auto;margin-bottom:14px}
+footer .wrap{display:grid;gap:6px}
+footer a{text-decoration:none}
+footer .demo{margin-top:12px;font-size:12.5px;opacity:.75}
+@media (min-width:761px){footer{padding-bottom:36px}}
+
+/* ===== sticky phone bar ===== */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(244,241,235,.97);border-top:1px solid var(--line);transition:transform .3s var(--ease)}
+.bar .btn{flex:1;min-height:44px;min-width:0;padding:0 12px}
+.bar.away{transform:translateY(110%)}
+@media (min-width:761px){.bar{display:none}}
+
+/* reveals */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ===== the opening ===== */
+#intro{position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer}
+#intro .wall{position:absolute;inset:0}
+#intro .roof{position:absolute;left:-2%;right:-2%;top:0;height:52%;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);box-shadow:0 10px 0 -4px #e9e4db}
+#intro .eave{position:absolute;left:0;right:0;top:52%;height:12px;background:#fbfaf7;box-shadow:0 6px 12px -6px rgba(0,0,0,.35)}
+#intro .sign-wrap{position:absolute;left:50%;top:27%;width:min(88vw,620px);transform:translate(-50%,-50%);transform-origin:0 0}
+#intro .sign{width:100%;height:auto;overflow:visible}
+#intro .lt path,#intro .ls path{fill-opacity:0;stroke:#f4f1eb;stroke-width:1.3}
+#intro .plate,#intro .rim{opacity:0}
+#intro .sprig{position:absolute;width:min(20vw,120px);top:calc(27% + min(9vw,62px));overflow:visible}
+#intro .sprig.l{left:calc(50% - min(48vw,330px))}
+#intro .sprig.r{right:calc(50% - min(48vw,330px));transform:scaleX(-1)}
+#intro .sprig path{fill:#4d6a3a;transform-box:fill-box;transform-origin:0 100%;opacity:0}
+#intro .sprig .st{fill:none;stroke:#3a5030;stroke-width:2.2;stroke-linecap:round;opacity:1}
+#intro .skip{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:600 12px/1 var(--sans);color:var(--muted);background:rgba(244,241,235,.9);border:1px solid var(--line);border-radius:999px;padding:9px 14px}
+.nav .brand.hold{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.deco.show>*,.tw{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="intro" hidden aria-hidden="true">
+  <div class="wall boards"></div>
+  <div class="roof shingles"></div>
+  <div class="eave"></div>
+  <svg class="sprig l" viewBox="0 0 120 90"><path class="st" d="M4 86 C30 70 58 52 112 20"/><path d="M22 74c-6-14 0-24 10-28 2 12-2 22-10 28z"/><path d="M40 63c-2-15 6-24 17-26-1 13-6 21-17 26z"/><path d="M60 50c0-14 9-22 20-22-2 12-9 19-20 22z"/><path d="M80 38c2-12 11-18 21-17-3 10-10 15-21 17z"/><path d="M30 70c12-7 24-4 30 4-12 4-22 3-30-4z"/><path d="M52 57c13-5 24-1 28 8-12 2-21 0-28-8z"/></svg>
+  <svg class="sprig r" viewBox="0 0 120 90"><path class="st" d="M4 86 C30 70 58 52 112 20"/><path d="M22 74c-6-14 0-24 10-28 2 12-2 22-10 28z"/><path d="M40 63c-2-15 6-24 17-26-1 13-6 21-17 26z"/><path d="M60 50c0-14 9-22 20-22-2 12-9 19-20 22z"/><path d="M80 38c2-12 11-18 21-17-3 10-10 15-21 17z"/><path d="M30 70c12-7 24-4 30 4-12 4-22 3-30-4z"/><path d="M52 57c13-5 24-1 28 8-12 2-21 0-28-8z"/></svg>
+  <div class="sign-wrap">{{SIGN_INTRO}}</div>
+  <span class="skip">Tap to skip</span>
+</div>
+
+<header class="nav shingles">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="SALON Biondo, back to top">{{SIGN_NAV}}</a>
+    <div class="nav-r">
+      <nav class="nav-links" aria-label="Sections"><a href="#window">The window</a><a href="#services">Services</a><a href="#reviews">Reviews</a><a href="#visit">Visit</a></nav>
+      <a class="btn" data-tel href="tel:+13138816833">Call</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero boards" aria-labelledby="h1">
+    <div class="wrap hero-grid">
+      <div class="board">
+        <div>
+          <p class="status" id="status"><i></i><span>Mon to Sat, 8 am to 6 pm</span></p>
+          <h1 id="h1">Good haircuts at a fair price, right on <em>Mack</em></h1>
+          <p class="sub">Tom's salon is the white shop with the black roof at 17854 Mack Ave. Call to get on the book, Monday through Saturday from 8 to 6.</p>
+          <div class="ctas">
+            <a class="btn pri" data-tel href="tel:+13138816833"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call the salon</a>
+            <a class="btn sec2" data-map href="#visit">Get directions</a>
+          </div>
+        </div>
+        <div class="facts" aria-label="Quick facts">
+          <div><b>Address</b><a data-map href="#visit">17854 Mack Ave<br>Grosse Pointe, MI 48230</a></div>
+          <div><b>Phone</b><a data-tel href="tel:+13138816833">(313) 881-6833</a></div>
+          <div><b>Today</b><span id="today">Mon to Sat, 8 am to 6 pm</span></div>
+        </div>
+      </div>
+      <figure class="photo">
+        <img src="media/front.webp" srcset="media/front-720.webp 720w, media/front.webp 1125w" sizes="(min-width:900px) 1100px, 100vw" width="1125" height="845" alt="The front of SALON Biondo on Mack Ave: white board-and-batten siding, a black shingle roof with the SALON BIONDO sign, and the Salon Biondo The Greenhouse plaque by the door" fetchpriority="high">
+        <figcaption>17854 Mack, from the Google listing</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec win-sec" id="window" aria-labelledby="h-win">
+    <div class="wrap win-grid">
+      <div class="win-head rv">
+        <h2 id="h-win">Tom dresses the shop for every holiday</h2>
+        <p class="lead">A client put it in a Google review. This is our drawing of the two front windows done up for <b id="season-name">the season</b>. Tap a holiday to redress them.</p>
+        <div class="chips" role="group" aria-label="Pick a holiday" id="chips"></div>
+      </div>
+      <div class="rv">
+        <div class="stage" id="stage">
+          <svg id="win" viewBox="0 0 600 400" role="img" aria-labelledby="win-cap">
+            <defs>
+              <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c3a44"/><stop offset="1" stop-color="#57525a"/></linearGradient>
+              <radialGradient id="glow" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#f3d79f" stop-opacity=".55"/><stop offset="1" stop-color="#f3d79f" stop-opacity="0"/></radialGradient>
+              <pattern id="batten" width="30" height="400" patternUnits="userSpaceOnUse"><rect width="30" height="400" fill="#f4f1eb"/><rect x="27" width="2" height="400" fill="#e2ddd3"/><rect x="29" width="1" height="400" fill="#fff"/></pattern>
+            </defs>
+            <rect width="600" height="400" fill="url(#batten)"/>
+            <rect y="0" width="600" height="22" fill="#2d2a31"/><rect y="22" width="600" height="6" fill="#fbfaf7"/>
+            <g id="frames"></g>
+            <rect y="330" width="600" height="70" fill="#221b15"/>
+            <g id="shrubs"></g>
+            <g id="decos"></g>
+          </svg>
+        </div>
+        <p class="win-cap" id="win-cap" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="services" aria-labelledby="h-svc">
+    <div class="wrap svc-grid">
+      <div class="rv">
+        <h2 id="h-svc">What to call about</h2>
+        <p class="lead">We don't post a price list online. Call the shop and we'll tell you what it costs and when there's a chair.</p>
+      </div>
+      <div class="rows rv" id="rows"></div>
+    </div>
+  </section>
+
+  <section class="sec boards" id="reviews" aria-labelledby="h-rev">
+    <div class="wrap">
+      <div class="rev-top rv">
+        <div>
+          <div class="stars" aria-hidden="true" id="stars"></div>
+          <h2 id="h-rev" style="margin-top:8px">5.0 on Google from 23 reviews</h2>
+        </div>
+        <a class="more" id="g-link" href="#" target="_blank" rel="noopener">Read them on Google</a>
+      </div>
+      <div class="rail" id="rail"></div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="sec plq-sec" aria-labelledby="h-plq">
+    <div class="wrap plq-grid">
+      <div class="rv">
+        <h2 id="h-plq">Look for The Greenhouse on the door</h2>
+        <p class="lead">The plaque by the front door reads Salon Biondo, with The Greenhouse underneath. If you know us by that name, you've found the right door.</p>
+      </div>
+      <div class="plaque" id="plaque" aria-label="The plaque by the door: Salon Biondo, The Greenhouse">{{SCRIPT}}<p class="gh">THE GREENHOUSE</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="visit" aria-labelledby="h-vis">
+    <div class="wrap">
+      <h2 id="h-vis" class="rv">Find us on Mack</h2>
+      <div class="visit-grid">
+        <div class="rv">
+          <p class="addr"><a data-map href="#">17854 Mack Ave<br>Grosse Pointe, MI 48230</a></p>
+          <p class="addr" style="margin-top:8px"><a data-tel href="tel:+13138816833">(313) 881-6833</a></p>
+          <div class="ctas"><a class="btn pri" data-map href="#">Open in Maps</a><a class="btn sec2" data-tel href="tel:+13138816833">Call the salon</a></div>
+          <p class="note">Google lists the entrance as not wheelchair accessible. Call ahead if you need a hand getting in.</p>
+        </div>
+        <table class="hours rv" aria-label="Opening hours"><tbody id="hours"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec win-sec closer" id="closer" aria-labelledby="h-cl">
+    <div class="wrap rv">
+      <h2 id="h-cl">Want a cut this week?</h2>
+      <p class="lead">Give the shop a call and we'll find you a time.</p>
+      <div class="ctas"><a class="btn pri" data-tel href="tel:+13138816833">Call (313) 881-6833</a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="shingles">
+  <div class="wrap">
+    {{SIGN_FOOT}}
+    <span>17854 Mack Ave, Grosse Pointe, MI 48230</span>
+    <a data-tel href="tel:+13138816833">(313) 881-6833</a>
+    <span>Monday to Saturday, 8 am to 6 pm. Closed Sunday.</span>
+    <p class="demo">Demo site by ElaSystems, built from public info.</p>
+  </div>
+</footer>
+
+<div class="bar" id="bar"><a class="btn pri" data-tel href="tel:+13138816833">Call the salon</a><a class="btn sec2" data-map href="#visit">Directions</a></div>
+
+<script>
+const CONFIG = {
+  name: 'SALON Biondo',
+  phone: '(313) 881-6833', tel: '+13138816833',
+  address: '17854 Mack Ave, Grosse Pointe, MI 48230',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=SALON+Biondo+17854+Mack+Ave+Grosse+Pointe+MI+48230',
+  // from the Google listing (checked Dec 1, 2026); null = closed
+  hours: { mon:['08:00','18:00'], tue:['08:00','18:00'], wed:['08:00','18:00'], thu:['08:00','18:00'], fri:['08:00','18:00'], sat:['08:00','18:00'], sun:null },
+  // no public price list: every price says "Call"
+  services: [
+    { name: 'Haircuts', price: 'Call for price', desc: 'Bring a photo of the cut you want. One client did, and wrote that it came out better than the picture.' },
+    { name: 'Nails', price: 'Call to ask', desc: 'Older Google reviews mention manicures here. Call to check what is on the book now.' },
+    { name: 'Colour, styling and anything else', price: 'Call to ask', desc: 'Tell us what you are after on the phone and we will say if we can fit it in.' }
+  ],
+  // real Google reviews, quoted as written (first name and initial only)
+  reviews: [
+    { q: 'Got a haircut from the owner Tom and it was FABULOUS! I brought in a picture and my haircut looks better than the picture.', by: 'Shirley L.' },
+    { q: 'Tom has cut my hair for many years... excellent job at a very fair price. Give him a try!', by: 'Edward B.' },
+    { q: "They provide every service and they're so friendly! Tom, the owner decorates the shop beautifully for each holiday as well!", by: 'Nancy G.' },
+    { q: 'Hair looks great. Nails are lovely. Shop is decorated beautifully. Nice place. Will go again.', by: 'Barbara V.' }
+  ]
+};
+const STUDIO_URL = 'https://www.instagram.com/ela.systems/';
+</script>
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---- links from CONFIG ---- */
+$$('[data-tel]').forEach(a => a.href = 'tel:' + CONFIG.tel);
+$$('a[data-map]').forEach(a => { a.href = CONFIG.mapsUrl; a.target = '_blank'; a.rel = 'noopener'; });
+$('#g-link').href = CONFIG.mapsUrl;
+
+/* ---- hours + open status ---- */
+const KEYS = ['sun','mon','tue','wed','thu','fri','sat'], DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const fmt = mins => { let h = Math.floor(mins / 60), m = mins % 60; const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2,'0')} ${ap}` : `${h} ${ap}`; };
+function statusNow(now = new Date()) {
+  const t = now.getHours() * 60 + now.getMinutes(), today = CONFIG.hours[KEYS[now.getDay()]];
+  if (today && t >= hm(today[0]) && t < hm(today[1])) return { open: true, text: `Open now, until ${fmt(hm(today[1]))}` };
+  for (let i = 0; i < 7; i++) {
+    const d = (now.getDay() + i) % 7, h = CONFIG.hours[KEYS[d]];
+    if (h && (i > 0 || t < hm(h[0]))) return { open: false, text: `Closed now, opens ${i === 0 ? 'today' : i === 1 ? 'tomorrow' : DAYS[d]} at ${fmt(hm(h[0]))}` };
+  }
+  return { open: false, text: 'Closed' };
+}
+const st = statusNow(), stEl = $('#status');
+stEl.classList.toggle('open', st.open); $('span', stEl).textContent = st.text;
+const td = CONFIG.hours[KEYS[new Date().getDay()]];
+$('#today').textContent = td ? `${fmt(hm(td[0]))} to ${fmt(hm(td[1]))}` : 'Closed today';
+$('#hours').innerHTML = [1,2,3,4,5,6,0].map(d => { const h = CONFIG.hours[KEYS[d]];
+  return `<tr class="${d === new Date().getDay() ? 'today' : ''}"><td>${DAYS[d]}</td><td>${h ? esc(fmt(hm(h[0])) + ' to ' + fmt(hm(h[1]))) : 'Closed'}</td></tr>`; }).join('');
+
+/* ---- services + reviews ---- */
+$('#rows').innerHTML = CONFIG.services.map(s => `<div class="row"><h3>${esc(s.name)}</h3><span class="pr">${esc(s.price)}</span><p>${esc(s.desc)}</p></div>`).join('');
+const star = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>';
+$('#stars').innerHTML = star.repeat(5);
+$('#rail').innerHTML = CONFIG.reviews.map(r => `<figure class="card" style="margin:0"><div class="stars" aria-label="5 stars">${star.repeat(5)}</div><q>${esc(r.q)}</q><cite>${esc(r.by)}, Google review</cite></figure>`).join('');
+const rail = $('#rail'), dots = $('#dots');
+dots.innerHTML = CONFIG.reviews.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('');
+rail.addEventListener('scroll', () => { const cards = rail.children; let best = 0, bd = 1e9;
+  for (let i = 0; i < cards.length; i++) { const d = Math.abs(cards[i].getBoundingClientRect().left - rail.getBoundingClientRect().left); if (d < bd) { bd = d; best = i; } }
+  $$('i', dots).forEach((el, i) => el.classList.toggle('on', i === best)); }, { passive: true });
+
+/* ---- the window: their two front windows, dressed per holiday (drawn in code) ---- */
+const svg = $('#win');
+const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+const WINS = [{ x: 46, y: 74, w: 224, h: 226 }, { x: 330, y: 74, w: 224, h: 226 }];
+const frames = $('#frames'), shrubs = $('#shrubs');
+WINS.forEach(w => {
+  el('rect', { x: w.x - 10, y: w.y - 10, width: w.w + 20, height: w.h + 20, fill: '#fbfaf7' }, frames);
+  el('rect', { x: w.x, y: w.y, width: w.w, height: w.h, fill: 'url(#glass)' }, frames);
+  el('rect', { x: w.x, y: w.y, width: w.w, height: w.h, fill: 'url(#glow)' }, frames);
+  const cols = 4, rows = 5;
+  for (let c = 1; c < cols; c++) el('rect', { x: w.x + c * w.w / cols - 2, y: w.y, width: 4, height: w.h, fill: '#f4f1eb' }, frames);
+  for (let r = 1; r < rows; r++) el('rect', { x: w.x, y: w.y + r * w.h / rows - 2, width: w.w, height: 4, fill: '#f4f1eb' }, frames);
+  el('rect', { x: w.x, y: w.y, width: w.w, height: w.h, fill: 'none', stroke: '#27242b', 'stroke-width': 3 }, frames);
+  el('rect', { x: w.x - 16, y: w.y + w.h + 6, width: w.w + 32, height: 9, rx: 2, fill: '#fbfaf7' }, frames);
+});
+// boxwood hedge and the two white urns, as in the photo
+for (let x = 10; x < 600; x += 44) el('ellipse', { cx: x + 16, cy: 344, rx: 26, ry: 22, fill: x % 88 ? '#34442a' : '#2c3a23' }, shrubs);
+[{ x: 300 }].forEach(u => { el('path', { d: `M${u.x - 18} 300 h36 l-6 22 h-24z`, fill: '#ece9e2', stroke: '#cfcac2' }, shrubs); el('rect', { x: u.x - 4, y: 322, width: 8, height: 26, fill: '#cfcac2' }, shrubs); });
+
+const qpt = (a, c, b, t) => [(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
+function swag(w, n, sag, y0 = w.y - 6) { // scallops across the top of a window
+  const seg = (w.w + 24) / n, pts = [], segs = [];
+  for (let i = 0; i < n; i++) { const a = [w.x - 12 + i * seg, y0], b = [a[0] + seg, y0], c = [a[0] + seg / 2, y0 + sag * 2]; segs.push([a, c, b]); for (let k = 1; k < 6; k++) pts.push(qpt(a, c, b, k / 6)); }
+  return { d: segs.map(([a, c, b], i) => `${i ? '' : `M${a[0]} ${a[1]}`} Q${c[0]} ${c[1]} ${b[0]} ${b[1]}`).join(' '), pts };
+}
+const heart = (x, y, s) => `M${x} ${y + s * .3} C${x} ${y} ${x - s * .5} ${y - s * .15} ${x - s * .5} ${y + s * .2} C${x - s * .5} ${y + s * .55} ${x} ${y + s * .75} ${x} ${y + s} C${x} ${y + s * .75} ${x + s * .5} ${y + s * .55} ${x + s * .5} ${y + s * .2} C${x + s * .5} ${y - s * .15} ${x} ${y} ${x} ${y + s * .3}Z`;
+const leaf = (x, y, s, r) => `<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 0 C6 -10 18 -10 24 0 C18 10 6 10 0 0Z"/>`;
+const star5 = (x, y, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + (x + Math.cos(a) * rr).toFixed(1) + ' ' + (y + Math.sin(a) * rr).toFixed(1); } return d + 'Z'; };
+const pumpkin = (x, y, s, c = '#d9792b') => `<g><ellipse cx="${x - s * .45}" cy="${y}" rx="${s * .55}" ry="${s * .7}" fill="${c}"/><ellipse cx="${x + s * .45}" cy="${y}" rx="${s * .55}" ry="${s * .7}" fill="${c}"/><ellipse cx="${x}" cy="${y}" rx="${s * .6}" ry="${s * .75}" fill="${c}" stroke="rgba(0,0,0,.12)"/><rect x="${x - s * .1}" y="${y - s * 1.05}" width="${s * .2}" height="${s * .4}" rx="2" fill="#5b4a2a"/></g>`;
+const rnd = (() => { let s = 7; return () => (s = (s * 9301 + 49297) % 233280) / 233280; })();
+
+const SEASONS = {
+  christmas: { label: 'Christmas', cap: 'December: fir garland over both windows with coloured lights, a wreath in the right window and snow on the sills.', draw() {
+    let h = ''; const cols = ['#d64541', '#f2c14e', '#3fa34d', '#4a83d8', '#f08bb4'];
+    WINS.forEach((w, wi) => { const s = swag(w, 3, 14); h += `<path d="${s.d}" fill="none" stroke="#2f5a32" stroke-width="13" stroke-linecap="round"/><path d="${s.d}" fill="none" stroke="#3f7343" stroke-width="5" stroke-dasharray="3 5"/>`;
+      s.pts.forEach((p, i) => h += `<circle class="tw" style="--t:${(i * 230 + wi * 110) % 1800}" cx="${p[0].toFixed(1)}" cy="${(p[1] + 7).toFixed(1)}" r="4.6" fill="${cols[(i + wi) % cols.length]}"/>`);
+      h += `<rect x="${w.x - 14}" y="${w.y + w.h + 2}" width="${w.w + 28}" height="8" rx="4" fill="#fff"/>`; });
+    const w = WINS[1], cx = w.x + w.w / 2, cy = w.y + w.h * .45;
+    h += `<circle cx="${cx}" cy="${cy}" r="34" fill="none" stroke="#2f5a32" stroke-width="16"/><circle cx="${cx}" cy="${cy}" r="34" fill="none" stroke="#3f7343" stroke-width="6" stroke-dasharray="4 6"/><path d="M${cx - 16} ${cy + 30} l16 -8 16 8 -6 16 -10 -10 -10 10z" fill="#c0392b"/>`;
+    for (let i = 0; i < 18; i++) h += `<circle cx="${(30 + rnd() * 540).toFixed(0)}" cy="${(40 + rnd() * 270).toFixed(0)}" r="${(1.4 + rnd() * 1.8).toFixed(1)}" fill="#fff" opacity=".85"/>`;
+    return h; } },
+  valentine: { label: "Valentine's", cap: "February: red and pink hearts hung on ribbon at different heights in both windows.", draw() {
+    let h = ''; const cols = ['#c8324a', '#e8708a', '#f2a7b6', '#a8243a'];
+    WINS.forEach((w, wi) => { for (let i = 0; i < 6; i++) { const x = w.x + 20 + i * (w.w - 40) / 5, len = 40 + ((i * 37 + wi * 23) % 110), s = 22 + (i % 3) * 6;
+      h += `<g><line x1="${x}" y1="${w.y}" x2="${x}" y2="${w.y + len}" stroke="#f2d5da" stroke-width="1.5"/><path d="${heart(x, w.y + len, s)}" fill="${cols[(i + wi) % 4]}"/></g>`; } });
+    return h; } },
+  easter: { label: 'Easter', cap: 'Spring: a string of pastel eggs over the windows and tulips coming up out of the urn.', draw() {
+    let h = ''; const cols = ['#f6c6d0', '#bfe0d1', '#f8e3a1', '#c9c3ef', '#a9d6ef'];
+    WINS.forEach((w, wi) => { const s = swag(w, 2, 16); h += `<path d="${s.d}" fill="none" stroke="#cfc8bd" stroke-width="2"/>`;
+      s.pts.forEach((p, i) => h += `<ellipse cx="${p[0].toFixed(1)}" cy="${(p[1] + 11).toFixed(1)}" rx="8" ry="11" fill="${cols[(i + wi) % 5]}" stroke="rgba(0,0,0,.08)"/>`); });
+    [[-12, '#e8566c'], [0, '#f2b134'], [12, '#e88fb0']].forEach(([dx, c], i) => { const x = 300 + dx;
+      h += `<g><path d="M${x} 300 Q${x + dx * .3} 270 ${x + dx * .6} 248" stroke="#4f7a3a" stroke-width="3" fill="none"/><path d="M${x + dx * .6 - 8} 250 q0 -16 8 -20 q8 4 8 20 q-8 6 -16 0z" fill="${c}"/></g>`; });
+    return h; } },
+  fourth: { label: 'Fourth of July', cap: 'Summer: red, white and blue bunting fans over both windows and stars in the glass.', draw() {
+    let h = '';
+    WINS.forEach(w => { const cx = w.x + w.w / 2, cy = w.y - 8, R = 58;
+      [['#b8323f', R], ['#fbfaf7', R * .78], ['#2f4b8f', R * .56], ['#fbfaf7', R * .34]].forEach(([c, r]) => h += `<path d="M${cx - r} ${cy} A${r} ${r} 0 0 0 ${cx + r} ${cy}Z" fill="${c}"/>`);
+      for (let i = 0; i < 5; i++) h += `<path d="${star5(w.x + 30 + i * 41, w.y + 150 + (i % 2) * 28, 9)}" fill="#f4f1eb" opacity=".9"/>`; });
+    return h; } },
+  halloween: { label: 'Halloween', cap: 'October: orange lights, bats flying across the glass and pumpkins lined up on the sills.', draw() {
+    let h = '';
+    WINS.forEach((w, wi) => { const s = swag(w, 3, 16); h += `<path d="${s.d}" fill="none" stroke="#1d1b20" stroke-width="2"/>`;
+      s.pts.forEach((p, i) => h += `<circle class="tw" style="--t:${(i * 190 + wi * 300) % 1800}" cx="${p[0].toFixed(1)}" cy="${(p[1] + 5).toFixed(1)}" r="4.2" fill="#f28c28"/>`);
+      for (let i = 0; i < 3; i++) { const x = w.x + 40 + i * 70, y = w.y + 60 + ((i + wi) % 2) * 40;
+        h += `<path d="M${x} ${y} q-10 -10 -24 -4 q6 4 4 10 q8 -4 12 2 q3 -6 8 -6 q5 0 8 6 q4 -6 12 -2 q-2 -6 4 -10 q-14 -6 -24 4z" fill="#1d1b20"/>`; }
+      h += pumpkin(w.x + 50, w.y + w.h - 8, 21) + pumpkin(w.x + w.w - 52, w.y + w.h - 4, 15, '#e58a35'); });
+    return h; } },
+  thanksgiving: { label: 'Thanksgiving', cap: 'November: a garland of fall leaves over the windows, with pumpkins and gourds on the sills.', draw() {
+    let h = ''; const cols = ['#c8642c', '#a8432a', '#d9a23a', '#7c5a2e'];
+    WINS.forEach((w, wi) => { const s = swag(w, 3, 12); h += `<path d="${s.d}" fill="none" stroke="#6d5233" stroke-width="2.5"/>`;
+      s.pts.forEach((p, i) => h += `<g fill="${cols[(i + wi) % 4]}">${leaf(p[0], p[1] + 2, .9, 40 + (i * 53) % 100)}</g>`);
+      h += pumpkin(w.x + 40, w.y + w.h - 2, 14, '#d2752e') + pumpkin(w.x + w.w - 44, w.y + w.h, 10, '#e9c46a'); });
+    return h; } }
+};
+const ORDER = ['christmas', 'valentine', 'easter', 'fourth', 'halloween', 'thanksgiving'];
+function seasonFor(d = new Date()) { const m = d.getMonth(), day = d.getDate();
+  if (m === 11 && day <= 26) return 'christmas';
+  if (m === 11 || m === 0 || (m === 1 && day <= 14)) return 'valentine';
+  if (m <= 3) return 'easter'; if (m <= 7) return 'fourth'; if (m <= 9) return 'halloween'; return 'thanksgiving'; }
+const decos = $('#decos'), chips = $('#chips');
+chips.innerHTML = ORDER.map(k => `<button type="button" class="chip" data-s="${k}" aria-pressed="false">${esc(SEASONS[k].label)}</button>`).join('');
+function dress(k, animate = true) {
+  const S = SEASONS[k]; decos.innerHTML = `<g class="deco">${S.draw()}</g>`;
+  const g = decos.firstChild; Array.from(g.children).forEach((n, i) => n.style.setProperty('--d', i * 22));
+  if (animate && !RM) requestAnimationFrame(() => g.classList.add('show'));
+  $$('.chip', chips).forEach(c => c.setAttribute('aria-pressed', c.dataset.s === k));
+  $('#season-name').textContent = S.label; $('#win-cap').textContent = S.cap;
+}
+chips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) dress(b.dataset.s); });
+dress(seasonFor(), false);
+new IntersectionObserver(([e]) => $('#stage').classList.toggle('paused', !e.isIntersecting)).observe($('#stage'));
+
+/* ---- plaque: the script writes itself once when it comes into view ---- */
+const scPaths = $$('#plaque .sc');
+if (!RM) {
+  scPaths.forEach(p => { const L = p.getTotalLength(); p.style.cssText = `stroke-width:1.2px;stroke-dasharray:${L};stroke-dashoffset:${L};fill-opacity:0`; });
+  new IntersectionObserver((es, io) => es.forEach(e => { if (!e.isIntersecting) return; io.disconnect();
+    scPaths.forEach((p, i) => { const L = +p.style.strokeDasharray.replace('px', '') || p.getTotalLength();
+      p.animate([{ strokeDashoffset: L, fillOpacity: 0 }, { strokeDashoffset: 0, fillOpacity: 0, offset: .7 }, { strokeDashoffset: 0, fillOpacity: 1 }], { duration: 1100, delay: 200 + i * 120, easing: 'ease-out', fill: 'forwards' }); }); }), { threshold: .5 }).observe($('#plaque'));
+}
+
+/* ---- reveals ---- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+$$('.rv').forEach(n => RM ? n.classList.add('in') : io.observe(n));
+
+/* ---- sticky bar hides when the closing call button is on screen ---- */
+const bar = $('#bar');
+new IntersectionObserver(([e]) => bar.classList.toggle('away', e.isIntersecting), { threshold: .2 }).observe($('#closer'));
+
+/* ---- the opening: the roof comes down, the sign letters go up, light crosses, it all lifts into the nav ---- */
+const intro = $('#intro');
+let seen = false; try { seen = sessionStorage.getItem('sb-intro') === '1'; } catch (e) {}
+if (!RM && !seen && intro) runIntro();
+function runIntro() {
+  try { sessionStorage.setItem('sb-intro', '1'); } catch (e) {}
+  const html = document.documentElement, brand = $('.nav .brand');
+  intro.hidden = false; html.classList.add('lock'); brand.classList.add('hold');
+  const anims = [], A = (n, k, o) => { const a = n.animate(k, Object.assign({ fill: 'both' }, o)); anims.push(a); return a; };
+  const E = 'cubic-bezier(.2,.7,.1,1)', BACK = 'cubic-bezier(.3,1.5,.5,1)';
+  A($('.roof', intro), [{ transform: 'translateY(-102%)' }, { transform: 'translateY(0%)' }], { duration: 420, easing: E });
+  A($('.eave', intro), [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 260 });
+  $$('.plate, .rim', intro).forEach(p => A(p, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 260 }));
+  A($('.sign', intro), [{ transform: 'scale(.9)' }, { transform: 'scale(1)' }], { duration: 520, delay: 240, easing: E });
+  $$('.lt', intro).forEach((g, i) => { const p = g.firstChild, L = p.getTotalLength();
+    p.style.strokeDasharray = L;
+    A(p, [{ strokeDashoffset: L, fillOpacity: 0 }, { strokeDashoffset: 0, fillOpacity: 0, offset: .62 }, { strokeDashoffset: 0, fillOpacity: 1 }], { duration: 620, delay: 420 + i * 80, easing: 'ease-out' });
+    A(g, [{ transform: 'translateY(-16px)', opacity: 0 }, { transform: 'translateY(0px)', opacity: 1, offset: .55 }, { transform: 'translateY(0px)', opacity: 1 }], { duration: 620, delay: 420 + i * 80, easing: BACK }); });
+  $$('.ls', intro).forEach((g, i) => { const p = g.firstChild; p.style.stroke = 'none';
+    A(p, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 260, delay: 980 + i * 55 });
+    A(g, [{ transform: 'translateY(12px)', opacity: 0 }, { transform: 'translateY(0px)', opacity: 1 }], { duration: 360, delay: 980 + i * 55, easing: E }); });
+  const sh = $('.shine', intro); sh.style.opacity = 1;
+  A(sh, [{ transform: 'translateX(0px) skewX(-18deg)' }, { transform: 'translateX(820px) skewX(-18deg)' }], { duration: 520, delay: 1320, easing: 'ease-in-out' });
+  $$('.sprig path:not(.st)', intro).forEach((p, i) => A(p, [{ opacity: 0, transform: 'scale(0) rotate(-30deg)' }, { opacity: 1, transform: 'scale(1) rotate(0deg)' }], { duration: 380, delay: 1000 + (i % 6) * 60, easing: BACK }));
+  $$('.sprig .st', intro).forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; A(p, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 420, delay: 900, easing: 'ease-out' }); });
+  let done = false;
+  const handoff = setTimeout(() => {
+    const from = $('.sign', intro).getBoundingClientRect(), to = $('.sign', brand).getBoundingClientRect(), wrap = $('.sign-wrap', intro);
+    const s = to.width / from.width, dx = to.left - from.left, dy = to.top - from.top;
+    const base = getComputedStyle(wrap).transform;
+    A(wrap, [{ transform: base }, { transform: `translate(${dx}px, ${dy}px) ${base === 'none' ? '' : base} scale(${s})` }], { duration: 480, easing: 'cubic-bezier(.6,0,.2,1)' });
+    A($('.wall', intro), [{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 60 });
+    A($('.roof', intro), [{ transform: 'translateY(0%)' }, { transform: `translateY(-${Math.max(0, innerHeight * .52 - 56)}px)` }], { duration: 480, easing: 'cubic-bezier(.6,0,.2,1)' });
+    $$('.eave, .sprig, .skip', intro).forEach(n => A(n, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 }));
+    setTimeout(finish, 500);
+  }, 1880);
+  function finish() { if (done) return; done = true; clearTimeout(handoff); anims.forEach(a => a.cancel());
+    intro.remove(); html.classList.remove('lock'); brand.classList.remove('hold'); }
+  const skip = () => { if (done) return; intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }).onfinish = finish; };
+  intro.addEventListener('pointerdown', skip); addEventListener('keydown', skip, { once: true });
+}
+})();
+</script>
+
+<a class="studio" href="https://www.instagram.com/ela.systems/" target="_blank" rel="noopener" aria-label="Site by ElaSystems (opens in a new tab)"><i aria-hidden="true"></i><span>Site by <b>ElaSystems</b></span></a>
+<style>
+  .studio{position:fixed;right:16px;bottom:16px;z-index:50;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);color:#fff;font:500 12px/1 var(--sans);text-decoration:none;border:1px solid rgba(255,255,255,.14)}
+  .studio i{width:10px;height:10px;border-radius:3px;background:conic-gradient(from 210deg,#ff5a1f,#ffb03b,#ff5a1f)}
+  .eb-foot{position:static!important;display:flex!important;width:max-content;max-width:calc(100% - 32px);margin:18px auto 22px!important;transform:none!important;opacity:1!important}
+  .eb-hide{opacity:0!important;pointer-events:none!important;transform:translateY(8px)!important}
+  .eb-anim{transition:opacity .4s,transform .4s!important}
+</style>
+<script>
+(function () {
+  const place = () => {
+    const b = document.querySelector('.studio'), f = document.querySelector('footer');
+    if (!b || !f) return false;
+    if (matchMedia('(max-width: 760px)').matches) { f.appendChild(b); b.classList.add('eb-foot'); return true; }
+    b.classList.add('eb-anim');
+    const sync = () => b.classList.toggle('eb-hide', scrollY < innerHeight * .6 || scrollY + innerHeight > document.documentElement.scrollHeight - 140);
+    sync(); addEventListener('scroll', sync, { passive: true });
+    return true;
+  };
+  if (!place()) addEventListener('load', place);
+})();
+</script>
+</body>
+</html>
