@@ -822,7 +822,8 @@ html.intro #intro{display:flex;position:fixed;inset:0;z-index:100;align-items:ce
   scrollTo(0,0);
   const $=s=>intro.querySelectorAll(s),E='cubic-bezier(.2,.7,.1,1)',EIO='cubic-bezier(.7,0,.2,1)',anims=[],timers=[];
   const A=(el,kf,o)=>{const a=el.animate(kf,Object.assign({fill:'both',easing:E},o));anims.push(a);return a};
-  const later=(f,ms)=>timers.push(setTimeout(f,ms));
+  // cues ride on the animation clock so they stay in sync with the motion
+  const later=(f,ms)=>{const a=intro.animate([{opacity:1},{opacity:1}],{duration:ms});a.onfinish=f;timers.push(a)};
   const g=document.getElementById('ig');let d='';for(let i=1;i<12;i++){d+=`M${i*100/12} 0V100`}for(let i=1;i<20;i++){d+=`M0 ${i*5}H100`}g.setAttribute('d',d);
   A(g,[{opacity:0},{opacity:.9,offset:.35},{opacity:.35}],{duration:1500});
   const tile=$('.i-tile')[0];
@@ -848,9 +849,9 @@ html.intro #intro{display:flex;position:fixed;inset:0;z-index:100;align-items:ce
     later(()=>{rcap.innerHTML=`<b>${sh.dataset.name}</b>before and after`},t-120);
   });
   let done=false,going=false;
-  const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);root.classList.remove('intro');intro.remove();setTimeout(()=>dispatchEvent(new Event('scroll')),50)};
+  const finish=()=>{if(done)return;done=true;timers.forEach(a=>a.cancel());root.classList.remove('intro');intro.remove();setTimeout(()=>dispatchEvent(new Event('scroll')),50)};
   const handoff=()=>{
-    if(going||done)return;going=true;timers.forEach(clearTimeout);
+    if(going||done)return;going=true;timers.forEach(a=>a.cancel());
     const lk=document.getElementById('ilk'),nb=document.getElementById('navbrand').querySelector('svg');
     const a=lk.getBoundingClientRect(),b=nb.getBoundingClientRect(),s=b.width/a.width;
     A(reel,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(18px) scale(.96)'}],{duration:280,easing:'ease-in'});
@@ -859,16 +860,16 @@ html.intro #intro{display:flex;position:fixed;inset:0;z-index:100;align-items:ce
     $('.i-e').forEach(p=>A(p,[{fill:'#FFFFFF',stroke:'#FFFFFF'},{fill:'#0B1A33',stroke:'#0B1A33'}],{duration:420}));
     A(lk,[{transform:'none'},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${s})`}],{duration:560,delay:120,easing:EIO});
     A($('.half.t')[0],[{transform:'none'},{transform:'translateY(-101%)'}],{duration:560,delay:300,easing:EIO});
-    A($('.half.b')[0],[{transform:'none'},{transform:'translateY(101%)'}],{duration:560,delay:300,easing:EIO});
+    A($('.half.b')[0],[{transform:'none'},{transform:'translateY(101%)'}],{duration:560,delay:300,easing:EIO}).onfinish=finish;
     A(intro,[{backgroundColor:'rgba(11,26,51,1)'},{backgroundColor:'rgba(11,26,51,0)'}],{duration:1});
     A(intro.querySelector('.grid'),[{opacity:1},{opacity:0}],{duration:300});
     A(intro.querySelector('.skip'),[{opacity:1},{opacity:0}],{duration:200});
-    setTimeout(finish,900);
+    setTimeout(finish,1400);
   };
   later(handoff,T0+shots.length*STEP+260);
   const skip=()=>{if(going)return;anims.forEach(a=>{try{a.finish()}catch(_){}});handoff()};
   intro.addEventListener('pointerdown',skip);addEventListener('keydown',skip,{once:true});
-  setTimeout(finish,7500);
+  setTimeout(finish,9000);
 })();
 </script>
 </body>
