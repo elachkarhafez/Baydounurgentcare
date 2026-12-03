@@ -214,6 +214,7 @@ footer .soc{display:flex;gap:14px;flex-wrap:wrap}
 .dock.hide{transform:translateY(130%);opacity:0;pointer-events:none}
 @media (min-width:900px){.dock{display:none}}
 
+.rail,.docs,.quotes{scroll-padding-inline:var(--pad)}
 /* reveal */
 .rv{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 .rv.in{opacity:1;transform:none}
@@ -408,7 +409,7 @@ body.locked{overflow:hidden}
   </div>
 </footer>
 
-<div class="dock" id="dock"><a class="btn btn-solid" data-book href="#find">Book online</a><a class="btn btn-line" data-tel href="#find">Call</a></div>
+<div class="dock hide" id="dock"><a class="btn btn-solid" data-book href="#find">Book online</a><a class="btn btn-line" data-tel href="#find">Call</a></div>
 
 <a class="studio" href="https://www.instagram.com/ela.systems/" target="_blank" rel="noopener" aria-label="Site by ElaSystems (opens in a new tab)"><i aria-hidden="true"></i><span>Site by <b>ElaSystems</b></span></a>
 <style>
@@ -545,8 +546,10 @@ lio.observe(L);
 
 /* sticky bar hides at the closer */
 const dock = $('#dock');
-const dio = new IntersectionObserver(es => es.forEach(e => dock.classList.toggle('hide', e.isIntersecting)), { threshold:.15 });
-dio.observe($('#closer')); dio.observe(document.querySelector('footer'));
+/* hidden while the hero buttons or the closing call to action are on screen */
+const seen = new Set();
+const dio = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); dock.classList.toggle('hide', seen.size > 0); }, { threshold:.15 });
+[$('.hero .cta'), $('#closer'), document.querySelector('footer')].forEach(el => dio.observe(el));
 
 /* ElaSystems badge placement */
 (function () {
