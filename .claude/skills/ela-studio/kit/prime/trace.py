@@ -189,14 +189,14 @@ for s in spec.get('split', []):
     p = byid(s['from']); x0, y0, x1, y1 = [int(round(v * K)) for v in s['bbox']]
     box = np.zeros_like(p['m']); box[y0:y1, x0:x1] = True
     q = dict(p, m=p['m'] & box, id=s['id']); p['m'] = p['m'] & ~box
-    rebox(q); rebox(p); parts.insert(parts.index(p) + 1, q)
+    rebox(q); rebox(p); parts.insert(next(k for k, x in enumerate(parts) if x is p) + 1, q)
 for s in spec.get('merge', []):
     ps = [byid(i) for i in s['ids']]
     for q in ps[1:]:
-        ps[0]['m'] = ps[0]['m'] | q['m']; parts.remove(q)
+        ps[0]['m'] = ps[0]['m'] | q['m']; parts[:] = [x for x in parts if x is not q]  # by identity: dicts hold numpy masks
     ps[0]['id'] = s.get('id', ps[0]['id']); rebox(ps[0])
 for i in spec.get('drop', []):
-    parts.remove(byid(i))
+    d = byid(i); parts[:] = [x for x in parts if x is not d]
 for o, n in spec.get('rename', {}).items():
     byid(o)['id'] = n
 for i, f in spec.get('fills', {}).items():
@@ -206,7 +206,7 @@ for g, ids in spec.get('groups', {}).items():
         byid(i)['group'] = g
 if spec.get('order'):
     first = [byid(i) for i in spec['order']]
-    parts = first + [p for p in parts if p not in first]
+    parts = first + [p for p in parts if not any(p is f for f in first)]
 
 # ---- potrace each part, coordinates back to source pixels
 tmp = tempfile.mkdtemp()
