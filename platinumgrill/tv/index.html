@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<title>Platinum Grill · TV menu boards</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cinzel:wght@700;900&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Three menu board concepts for the TVs at Platinum Grill & Coffee Bar. Each is a 30 s seamless loop, 1920x1080, rendered
+   from the printed menu. ?tv=1..3 opens one screen full bleed with nothing else on the page (for a smart TV browser). */
+:root{--ink:#1f2126;--ink2:#4a4c52;--tint:#f6f3f0;--brd:#64503f;--br:#8a6f5a;--brl:#b89f88}
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:var(--ink);font:400 15px/1.5 Arimo,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 48px}
+h1{font:900 clamp(26px,4vw,40px)/1.1 Cinzel,serif;margin:0 0 6px}
+.lede{color:var(--ink2);max-width:60ch}
+.tag{display:inline-block;font:600 12px/1 Montserrat,sans-serif;letter-spacing:.2em;color:var(--brd);border:1.5px solid var(--brl);border-radius:99px;padding:7px 12px;margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin:22px 0 14px;overflow-x:auto}
+.tabs button{flex:none;font:700 14px/1 Arimo,sans-serif;padding:11px 16px;border-radius:99px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.screen{position:relative;aspect-ratio:16/9;background:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 0 0 1.5px var(--brl)}
+.screen video{width:100%;height:100%;display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px}
+.dl{font:700 14px/1 Arimo,sans-serif;color:#fff;background:var(--brd);padding:12px 16px;border-radius:99px;text-decoration:none;white-space:nowrap}
+.dl.alt{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.note{color:var(--ink2);font-size:14px}
+body.full{background:#000;overflow:hidden}
+body.full .wrap{max-width:none;padding:0}
+body.full .wrap>*:not(.screen){display:none}
+body.full .screen{position:fixed;inset:0;border-radius:0;box-shadow:none;aspect-ratio:auto}
+body.full video{object-fit:contain}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="tag">CONCEPT</span>
+  <h1>Menu boards for the counter TVs</h1>
+  <p class="lede">Three screens, one per TV. Each loops every 30 seconds and features a different dish every 10. Prices are from the printed menu.</p>
+  <div class="tabs" role="tablist" aria-label="Screens">
+    <button role="tab" aria-selected="true" data-i="0">1. Breakfast &amp; starters</button>
+    <button role="tab" aria-selected="false" data-i="1">2. Bowls, pitas &amp; salads</button>
+    <button role="tab" aria-selected="false" data-i="2">3. Burgers, subs &amp; wraps</button>
+  </div>
+  <div class="screen"><video id="v" autoplay muted loop playsinline preload="auto" poster="media/tv1-breakfast.jpg" src="media/tv1-breakfast.mp4"></video></div>
+  <div class="row">
+    <a class="dl" id="dl" href="media/tv1-breakfast.mp4" download>Download this screen (1080p MP4)</a>
+    <a class="dl alt" id="full" href="?tv=1">Open full screen</a>
+    <span class="note">Play it from a USB stick on the TV, or open the full screen link on a smart TV browser.</span>
+  </div>
+</main>
+<script>
+const S=['tv1-breakfast','tv2-bowls-pitas','tv3-burgers-wraps'],v=document.getElementById('v'),dl=document.getElementById('dl'),full=document.getElementById('full'),tabs=[...document.querySelectorAll('.tabs button')];
+function pick(i){tabs.forEach((b,k)=>b.setAttribute('aria-selected',k===i));v.poster='media/'+S[i]+'.jpg';v.src='media/'+S[i]+'.mp4';v.play().catch(()=>{});dl.href='media/'+S[i]+'.mp4';full.href='?tv='+(i+1)}
+tabs.forEach((b,i)=>b.addEventListener('click',()=>pick(i)));
+const q=+new URLSearchParams(location.search).get('tv');
+if(q>=1&&q<=3){document.body.classList.add('full');pick(q-1)}
+</script>
+</body>
+</html>
