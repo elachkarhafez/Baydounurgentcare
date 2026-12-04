@@ -195,15 +195,18 @@ section{padding:32px 16px}
 .pr-item:hover .pr-item-p::after{background:var(--ink);color:#fff}
 .pr-item-sheet h3{font:700 20px/1.2 var(--serif)}
 .pr-item-price{font-weight:700}
+.pg-staff{color:var(--bronze-d)}
+.pr-sum.pg-staff{font-size:14px}
+.pr-add{background:var(--ink);color:#fff;border-color:var(--ink)}
 .coffee{display:flex;align-items:center;gap:10px;margin-top:14px;font:italic 700 14px var(--body);color:var(--bronze-d)}
 .coffee img{width:58px}
 
 /* how */
 #how{max-width:980px;margin:0 auto}
 .how{list-style:none;padding:0;margin-top:14px;display:grid;gap:0;counter-reset:s;background:#fff;border-radius:6px;padding:4px 16px}
-.how li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;padding:13px 0;border-bottom:1px solid var(--bronze-xl);font-size:14px;color:var(--ink-2)}
+.how li{counter-increment:s;position:relative;display:block;padding:13px 0 13px 38px;border-bottom:1px solid var(--bronze-xl);font-size:14px;color:var(--ink-2)}
 .how li:last-child{border-bottom:0}
-.how li::before{content:counter(s);font:900 22px/1 var(--serif);color:var(--bronze)}
+.how li::before{content:counter(s);position:absolute;left:2px;top:12px;font:900 22px/1 var(--serif);color:var(--bronze)}
 .how b{color:var(--ink)}
 
 /* visit + closer */
@@ -249,7 +252,8 @@ footer p+p{margin-top:6px}
   #menu .pr-items{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;padding:4px 22px 10px}
   .pr-item:nth-last-child(2):nth-child(odd){border-bottom:0}
   .how{grid-template-columns:repeat(3,1fr);gap:20px;background:none;padding:0}
-  .how li{grid-template-columns:1fr;gap:8px;padding:18px;background:#fff;border-radius:6px;border:0}
+  .how li{padding:18px;background:#fff;border-radius:6px;border:0}
+  .how li::before{position:static;display:block;margin-bottom:8px}
   .visit-card{padding:40px}
 }
 @media (min-width:900px){
@@ -1042,7 +1046,7 @@ function art() {
   if (!c) return;
   const img = $('[data-cat-art]');
   if (!img.src.endsWith(c[2] + '.svg')) img.src = 'media/art/' + c[2] + '.svg';
-  $('[data-cat-note]').textContent = c[3] || '';
+  $('[data-cat-note]').textContent = c[3] || c[1];
 }
 new MutationObserver(() => { price(); art(); }).observe($('.pr-items', list), { childList: true });
 price(); art();
@@ -1066,6 +1070,17 @@ order.on('field', d => {
   if (v !== staff) setStaff(v, false);
 });
 setStaff(staff, false);
+
+/* staff price in the bag and on the item sheet */
+let busy = false;
+new MutationObserver(() => {
+  if (busy) return; busy = true;
+  const sum = $('.pr-bag .pr-sum');
+  if (sum && staff && order.subtotal && !$('.pg-staff', sum.parentNode)) sum.insertAdjacentHTML('afterend', `<p class="pr-sum pg-staff"><span>Your staff price, badge at pickup</span><b>${order.money(off(order.subtotal))}</b></p>`);
+  const ip = $('.pr-item-sheet .pr-item-price');
+  if (ip && staff && !ip.dataset.staff) { ip.dataset.staff = 1; const it = C.menu.find(i => i.name === $('.pr-item-sheet h3').textContent); if (it) ip.insertAdjacentHTML('beforeend', ` <span class="pg-staff">Staff ${order.money(off(it.price))}</span>`); }
+  busy = false;
+}).observe(document.body, { childList: true, subtree: true });
 
 /* 5. page machinery */
 UI.bar($('.bar'), '#closer, footer');

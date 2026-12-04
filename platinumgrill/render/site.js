@@ -84,7 +84,7 @@ function art() {
   if (!c) return;
   const img = $('[data-cat-art]');
   if (!img.src.endsWith(c[2] + '.svg')) img.src = 'media/art/' + c[2] + '.svg';
-  $('[data-cat-note]').textContent = c[3] || '';
+  $('[data-cat-note]').textContent = c[3] || c[1];
 }
 new MutationObserver(() => { price(); art(); }).observe($('.pr-items', list), { childList: true });
 price(); art();
@@ -108,6 +108,17 @@ order.on('field', d => {
   if (v !== staff) setStaff(v, false);
 });
 setStaff(staff, false);
+
+/* staff price in the bag and on the item sheet */
+let busy = false;
+new MutationObserver(() => {
+  if (busy) return; busy = true;
+  const sum = $('.pr-bag .pr-sum');
+  if (sum && staff && order.subtotal && !$('.pg-staff', sum.parentNode)) sum.insertAdjacentHTML('afterend', `<p class="pr-sum pg-staff"><span>Your staff price, badge at pickup</span><b>${order.money(off(order.subtotal))}</b></p>`);
+  const ip = $('.pr-item-sheet .pr-item-price');
+  if (ip && staff && !ip.dataset.staff) { ip.dataset.staff = 1; const it = C.menu.find(i => i.name === $('.pr-item-sheet h3').textContent); if (it) ip.insertAdjacentHTML('beforeend', ` <span class="pg-staff">Staff ${order.money(off(it.price))}</span>`); }
+  busy = false;
+}).observe(document.body, { childList: true, subtree: true });
 
 /* 5. page machinery */
 UI.bar($('.bar'), '#closer, footer');
