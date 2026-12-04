@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5A0606">
+<title>Zo's Good Burger · TV menu concepts</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zosgoodburger.vercel.app/tv/">
+<meta property="og:title" content="Zo's Good Burger TV menus">
+<meta property="og:description" content="Three animated menu boards for the TVs over the counter.">
+<meta property="og:image" content="https://zosgoodburger.vercel.app/tv/media/og.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zosgoodburger.vercel.app/tv/media/og.jpg?v=1">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Outfit:wght@400;500;600;700&display=block">
+<style>
+/* Zo's Good Burger TV menu concepts: three landscape screens (1920 x 1080), one per TV over the counter.
+   ?tv=1..3 shows a screen full size, ?cap=1 is the frame-exact capture mode render.js uses. With no ?tv, a picker.
+   Every moving thing is a function of t in renderAt(t), 0..30 s, and the last frame flows into the first:
+   0-1.9 s  the red curtain holds their logo (disc pops, shine crosses), then splits down the middle like a bun
+   1.6-3 s  the board cascades in: title letters rise, rows slide, prices roll into place like a scoreboard
+   3-28.6   one item at a time is the star: its photo comes up, its layers drop in, a highlight glides to its row
+   28.6-30  the curtain closes and the logo pops back for the next loop.
+   Colours from zosgoodburger.com (maroon #5A0606 and its zigzag, red #D30B1A, gold #DD9A00, cream, holiday green #00572C).
+   Prices are word for word from order.zosgoodburger.com, West Dearborn, 2026-12-04. */
+:root{--red:#D30B1A;--maroon:#5A0606;--zz:#4E0404;--card:#8C0000;--deep:#4C000F;--gold:#DD9A00;--gold-hi:#F2B632;--cream:#FFFDF5;--soft:rgba(255,253,245,.74);--line:rgba(255,253,245,.16);--green:#00572C;--ink:#2A0004}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#1a0101;color:var(--cream);font-family:'Outfit',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.H{font-family:'Archivo',sans-serif;font-weight:900;font-stretch:86%;text-transform:uppercase;letter-spacing:-.01em;line-height:.95}
+
+/* picker */
+.pick{max-width:760px;margin:0 auto;padding:22px 16px 40px}
+.pick header{display:flex;align-items:center;gap:12px}
+.pick header img{width:48px;height:48px}
+.pick h1{font-size:26px}
+.pick p{color:var(--soft);font-size:14.5px;margin-top:8px;line-height:1.45}
+.pick .hint{font-size:13px}
+.tvs{display:grid;gap:18px;margin-top:20px}
+.tv{background:var(--card);border-radius:16px;overflow:hidden}
+.tv .scr{display:block;position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.tv .scr iframe,.tv .scr video{position:absolute;left:0;top:0;border:0;display:block}
+.tv .scr video{width:100%;height:100%;object-fit:cover}
+.tv div.t{padding:12px 14px 14px}
+.tv h2{font-size:18px}
+.tv p{font-size:13.5px;margin-top:4px}
+.tv .acts{display:flex;gap:16px;margin-top:10px;font-weight:600;font-size:13.5px}
+.tv .acts a{color:var(--gold-hi)}
+@media (min-width:900px){.pick{max-width:1180px;padding:40px 32px}.tvs{grid-template-columns:1fr 1fr}.pick h1{font-size:36px}}
+
+/* the stage */
+.full{position:fixed;inset:0;background:#000;overflow:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background-color:var(--maroon);
+  background-image:linear-gradient(135deg,var(--zz) 25%,transparent 25%),linear-gradient(225deg,var(--zz) 25%,transparent 25%),linear-gradient(315deg,var(--zz) 25%,transparent 25%),linear-gradient(45deg,var(--zz) 25%,transparent 25%);
+  background-size:72px 72px;background-position:-36px 0,-36px 0,0 0,0 0}
+body.cap .stage{left:0;top:0;transform:none!important}
+.abs{position:absolute}
+.hdr{left:64px;top:44px;display:flex;align-items:center;gap:28px}
+.hdr img{width:132px;height:132px}
+.hdr h1{font-size:112px;white-space:nowrap}
+.hdr h1 span{display:inline-block}
+.hdr p{font-size:26px;color:var(--soft);margin-top:8px}
+.note{right:64px;top:70px;text-align:right;font-size:22px;color:var(--soft);line-height:1.3}
+.note b{display:block;font-family:'Archivo';font-weight:900;font-stretch:86%;font-size:34px;color:var(--gold-hi);text-transform:uppercase}
+
+.list{left:64px;top:236px;width:960px}
+.row{position:relative;display:flex;align-items:center;gap:24px;height:80px;padding:0 22px;border-bottom:2px solid var(--line)}
+.row .nm{flex:1;min-width:0}
+.row b{display:block;font:900 40px/1 'Archivo';font-stretch:86%;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap}
+.row small{display:block;font-size:21px;color:var(--soft);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{font:900 46px/1 'Archivo';font-stretch:90%;color:var(--gold-hi);display:inline-flex;align-items:flex-start;white-space:nowrap;line-height:1}
+.price > span{display:block;height:1em;line-height:1}
+.hl{left:0;top:0;width:960px;height:80px;border-radius:16px;background:var(--red);box-shadow:0 8px 0 var(--deep)}
+.hl + .rows .row{z-index:1}
+.row.on .price{color:var(--cream)}
+
+/* odometer */
+.dg{display:block;height:1em;overflow:hidden;line-height:1;position:relative}
+.dg i{display:block;font-style:normal;height:1em;line-height:1;text-align:center}
+
+/* spotlight */
+.spot{left:1080px;top:214px;width:776px;height:770px}
+.tile{position:absolute;left:0;top:0;width:776px;height:520px;border-radius:30px;background:#fff;overflow:hidden;box-shadow:0 14px 0 var(--deep)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cap-name{position:absolute;left:0;top:548px;width:776px;display:flex;justify-content:space-between;align-items:baseline}
+.cap-name b{font:900 46px/1 'Archivo';font-stretch:86%;text-transform:uppercase}
+.cap-name .price{font-size:50px}
+.chips{position:absolute;left:0;top:618px;width:776px;display:flex;flex-wrap:wrap;gap:10px}
+.chips span{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--card);font:600 24px/1 'Outfit';white-space:nowrap}
+.chips span.bun{background:var(--gold);color:var(--ink);font-weight:700}
+.chips span.sauce{background:var(--cream);color:var(--ink)}
+
+.tick{left:0;right:0;bottom:0;height:70px;background:var(--deep);overflow:hidden;border-top:3px solid var(--gold)}
+.tick .tr{position:absolute;left:0;top:0;height:70px;display:flex;white-space:nowrap}
+.tick .tr div{display:flex;align-items:center;font:900 30px/70px 'Archivo';font-stretch:88%;text-transform:uppercase;letter-spacing:.02em}
+.tick i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--gold);margin:0 34px}
+
+/* board 2: fries cards + finger foods */
+.cards{left:64px;top:244px;width:1792px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.fc{position:relative;background:var(--card);border-radius:26px;overflow:hidden;transform-origin:50% 100%}
+.fc .ph{position:relative;height:256px;background:#fff}
+.fc .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.fc .tx{padding:16px 22px 18px;height:184px}
+.fc h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:900 34px/1 'Archivo';font-stretch:84%;text-transform:uppercase}
+.fc p{font-size:21px;color:var(--soft);margin-top:8px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fc .ring{position:absolute;inset:0;border-radius:26px;border:6px solid var(--gold);opacity:0}
+.ff{left:64px;top:712px;width:1180px}
+.ff h2{font-size:48px;margin-bottom:6px}
+.ffg{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+.ffg .row{height:54px;padding:0 6px}
+.ffg .row b{font-size:32px}
+.ffg .price{font-size:36px}
+.thumbs{left:1290px;top:712px;width:566px;height:262px}
+.thumbs .th{position:absolute;left:0;top:0;width:566px;height:262px;border-radius:24px;background:#fff;overflow:hidden}
+.thumbs .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.thumbs .lab{position:absolute;left:16px;bottom:14px;padding:8px 16px;border-radius:999px;background:var(--red);font:900 26px/1 'Archivo';font-stretch:86%;text-transform:uppercase}
+
+/* board 3: holiday shakes + classics + limited time */
+.green{left:0;top:0;width:900px;height:1010px;background:var(--green);overflow:hidden}
+.green .hdr{left:64px;top:44px}
+.green h1{font-size:78px}
+.sk{position:absolute;left:64px;top:262px;width:772px;height:560px}
+.sk .card{position:absolute;inset:0;display:flex;gap:30px}
+.sk .card img{width:400px;height:540px;object-fit:cover;border-radius:28px;background:#eee;flex:none}
+.sk .card div{padding-top:20px}
+.sk .card b{display:block;font:900 54px/.98 'Archivo';font-stretch:86%;text-transform:uppercase}
+.sk .card .price{margin-top:18px;font-size:56px}
+.sk .card p{font-size:25px;color:var(--soft);margin-top:18px;line-height:1.35}
+.until{left:64px;top:860px;font:900 34px/1 'Archivo';font-stretch:86%;text-transform:uppercase;color:var(--gold-hi)}
+.until span{display:block;font:500 22px/1.3 'Outfit';text-transform:none;color:var(--soft);margin-top:8px}
+.right{left:960px;top:52px;width:896px}
+.right h2{font-size:58px;margin-bottom:8px}
+.right .row{height:66px;padding:0 6px}
+.right .row b{font-size:34px}
+.right .price{font-size:38px}
+.lt{margin-top:40px}
+.lt .row{height:92px;gap:18px}
+.lt .row img{width:110px;height:76px;object-fit:contain;background:#fff;border-radius:14px;flex:none}
+.lt .row small{font-size:20px}
+.badge{display:inline-block;margin-left:14px;padding:6px 12px;border-radius:999px;background:var(--gold);color:var(--ink);font:900 20px/1 'Archivo';font-stretch:90%;vertical-align:middle}
+
+/* curtain */
+.cur{position:absolute;inset:0;z-index:30;display:flex;pointer-events:none}
+.cur i{flex:1;background:var(--red);position:relative}
+.cur i::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 50%,rgba(255,255,255,.10),rgba(0,0,0,.20) 80%)}
+.cur i + i::after{background:radial-gradient(circle at 0 50%,rgba(255,255,255,.10),rgba(0,0,0,.20) 80%)}
+.clogo{position:absolute;left:660px;top:240px;width:600px;height:600px;z-index:31}
+.clogo img{width:100%;height:100%;filter:drop-shadow(0 18px 0 rgba(60,0,0,.35))}
+.shine{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.shine::before{content:"";position:absolute;top:-10%;left:-40%;width:28%;height:120%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg) translateX(var(--sx,0px))}
+.seed{position:absolute;left:0;top:0;margin:-5px 0 0 -11px;width:22px;height:11px;border-radius:50%;background:#F6E7C1;z-index:32}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const Q = new URLSearchParams(location.search), TV = +Q.get('tv') || 0, CAP = Q.has('cap'), LOOP = 30;
+const M = 'https://zosgoodburger.vercel.app/';
+const money = v => '$' + Number(v).toFixed(2);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3), eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const BURGERS = [
+  ['The Good Burger', 11, 'Pretzel bun, cheese sticks, American, onion rings, Good Burger Sauce', 'good-burger', ['Pretzel bun', 'Good Burger Sauce', 'Onion rings', 'Cheese sticks', 'American cheese', 'Beef patty', 'Pretzel bun']],
+  ['Mushroom Truffle', 12, 'Two smashed patties, Swiss, mushrooms, onion straws, truffle aioli', 'mushroom-truffle', ['Sesame bun', 'Truffle aioli', 'Onion straws', 'Sautéed mushrooms', 'Swiss', 'Two smashed patties', 'Sesame bun']],
+  ['Lebanese Burger', 10, 'Coleslaw, American, fries and ketchup on sesame', 'lebanese', ['Sesame bun', 'Coleslaw', 'Fries', 'Ketchup', 'American cheese', 'Beef patty', 'Sesame bun']],
+  ['BBQ Burger', 11, 'Swiss, turkey bacon, onion rings, sweet BBQ and mayo', 'bbq-burger', ['Brioche', 'Sweet BBQ and mayo', 'Onion rings', 'Turkey bacon', 'Swiss', 'Beef patty', 'Brioche']],
+  ['Southwest Burger', 10, 'Pepper jack, fried jalapeño, hot sauce, ketchup, mayo', 'southwest', ['Brioche', 'Hot sauce, ketchup, mayo', 'Fried jalapeño', 'Pepper jack', 'Beef patty', 'Brioche']],
+  ['Chipotle Black Bean', 12, 'Pepper jack, caramelized onions, pickles, Good Burger Sauce', '', []],
+  ['Sliders', 12, 'Three 2 oz patties, American, caramelized onions, pickles', 'sliders', ['Three 2 oz patties', 'American', 'Caramelized onions', 'Pickles', 'Secret sauce']],
+  ['Food Truck Chicken', 12, 'Fried chicken, coleslaw, pickles, Good Burger Sauce on brioche', 'food-truck-chicken', ['Brioche', 'Good Burger Sauce', 'Pickles', 'Coleslaw', 'Fried chicken breast', 'Brioche']],
+  ['Fish Sandwich', 10, 'Fried fish, tartar, lettuce, American on toasted brioche', '', []]
+];
+const FRIES = [['Big 3 Fries', 6, 'Coleslaw, sweet BBQ and Good Burger Sauce', 'big-3-fries'], ['Ez Chzy Fries', 6, 'Cheese sauce, caramelized onions and secret sauce', 'ez-chzy-fries'],
+  ['Truffle Fries', 8, 'Onion straws, truffle aioli and parmesan dust', 'truffle-fries'], ['CBR Fries', 8, 'Crispy chicken, turkey bacon and ranch', 'cbr-fries']];
+const FINGER = [['Cheese Sticks', 6.5], ['Jalapeño Poppers', 7], ['Mac N Cheese Bites', 7], ['Onion Rings', 6], ['Nuggets (10pc)', 6], ['Strips (3pc)', 8], ['Side Fries', 3.75], ['Cheese Sauce', 2]];
+const THUMBS = [['cheese-sticks', 'Cheese Sticks'], ['onion-rings', 'Onion Rings'], ['nuggets', 'Nuggets'], ['side-fries', 'Side Fries']];
+const HOLIDAY = [['Espresso Brown Sugar', 8.5, 'Espresso, brown sugar and vanilla with whipped cream, cacao, cinnamon and cinnamon-sugar crêpe flakes.', 'espresso-shake'],
+  ['White Choco Razz', 8.5, 'Ghirardelli white chocolate, raspberry and vanilla with whipped cream and raspberry pieces.', 'razz-shake']];
+const CLASSIC = [['Vanilla Shake', 7], ['Strawberry Shake', 7], ['Chocolate Shake', 7], ['Oreo Shake', 7.5], ['Mango Cream Shake', 7.5]];
+const LTO = [['Chicken Caesar Wrap Pro Max', 15.99, 'Oversized 1.3 lb Caesar wrap', 'caesar-wrap'], ['Chicken Caesar Burger', 11.99, 'Hand-battered chicken, romaine, house Caesar', 'caesar-burger'],
+  ['Phat Philly Steak Burger', 15, 'Smashed beef, Philly steak, peppers and onions', 'phat-philly'], ['Phat Fries', 9, 'Fries with Philly steak, peppers and onions', 'phat-fries']];
+const BOARDS = [
+  { n: 1, title: 'House Burgers', what: 'Nine house burgers on the left. On the right, one at a time gets the spotlight: its photo comes up and its layers drop in while a red bar glides to its row.' },
+  { n: 2, title: "Stack'd Fries", what: "The four Stack'd fries lift one by one with a gold ring, finger foods below, and the side photos swap in turn." },
+  { n: 3, title: 'Shakes + limited time', what: 'The holiday shakes on their green, trading places, with the classics and the limited-time run on the right.' }
+];
+const kind = (l, i, n) => i === 0 || i === n - 1 ? 'bun' : /sauce|aioli|ketchup|mayo|bbq/i.test(l) ? 'sauce' : '';
+
+/* odometer: each digit is a strip of 0-9 that rolls to its value */
+function odo(v) {
+  const s = money(v);
+  return '<span class="price">' + [...s].map(c => /\d/.test(c) ? `<span class="dg" data-d="${c}"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span>` : `<span>${c}</span>`).join('') + '</span>';
+}
+function rollAll(root, p) {
+  root.querySelectorAll('.dg').forEach((d, k) => {
+    const v = +d.dataset.d, q = eo(seg(p, k % 4 * .06, 1)), turns = 10 + v; // spins a full turn, then lands
+    const pos = q * turns, idx = pos % 10;
+    d.firstElementChild.style.marginTop = (-idx) + 'em';
+  });
+}
+const curtain = () => `<div class="cur"><i></i><i></i></div><div class="clogo"><img src="../media/logo.svg" alt=""><div class="shine"></div></div>`;
+const tick = items => { const one = items.map(x => `<div>${esc(x)}<i></i></div>`).join(''); return `<div class="abs tick"><div class="tr">${one}${one}${one}</div></div>`; };
+const TICK = ['Enjoy the good life.®', 'Order ahead in the Zo\'s app', '1 point for every $1', '40 points when you sign up', 'Seven Zo\'s around Detroit'];
+
+function build(n) {
+  const s = document.createElement('div'); s.className = 'stage'; s.dataset.tv = n;
+  if (n === 1) {
+    s.innerHTML = `<div class="abs hdr"><img src="../media/logo.svg" alt=""><div><h1 class="H">${[...'House Burgers'].map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h1><p>Every one built tall. Pick yours.</p></div></div>
+      <div class="abs list"><div class="abs hl"></div><div class="rows">${BURGERS.map(b => `<div class="row"><div class="nm"><b>${esc(b[0])}</b><small>${esc(b[2])}</small></div>${odo(b[1])}</div>`).join('')}</div></div>
+      <div class="abs spot"><div class="tile"></div><div class="cap-name"><b></b><span class="price"></span></div><div class="chips"></div></div>${tick(TICK)}${curtain()}`;
+  } else if (n === 2) {
+    s.innerHTML = `<div class="abs hdr"><img src="../media/logo.svg" alt=""><div><h1 class="H">${[...'Stack\'d Fries'].map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h1><p>Our fries, loaded like a burger.</p></div></div>
+      <div class="abs cards">${FRIES.map(f => `<div class="fc"><div class="ph"><img src="../media/menu/${f[3]}.webp" alt=""></div><div class="tx"><h3><span>${esc(f[0])}</span>${odo(f[1])}</h3><p>${esc(f[2])}</p></div><div class="ring"></div></div>`).join('')}</div>
+      <div class="abs ff"><h2 class="H">Finger foods</h2><div class="ffg">${FINGER.map(f => `<div class="row"><div class="nm"><b>${esc(f[0])}</b></div>${odo(f[1])}</div>`).join('')}</div></div>
+      <div class="abs thumbs">${THUMBS.map(t => `<div class="th"><img src="../media/menu/${t[0]}.webp" alt=""><span class="lab">${esc(t[1])}</span></div>`).join('')}</div>${tick(TICK)}${curtain()}`;
+  } else {
+    s.innerHTML = `<div class="abs green"><div class="abs hdr"><img src="../media/logo.svg" alt=""><div><h1 class="H">${[...'Holiday Shakes'].map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</h1></div></div>
+      <div class="sk">${HOLIDAY.map(h => `<div class="card"><img src="../media/menu/${h[3]}.webp" alt=""><div><b>${esc(h[0])}</b>${odo(h[1])}<p>${esc(h[2])}</p></div></div>`).join('')}</div>
+      <div class="abs until">Through the end of the year<span>Both back for the holidays. Get them while they're here.</span></div></div>
+      <div class="abs right"><h2 class="H">Classic shakes</h2><div class="cl">${CLASSIC.map(c => `<div class="row"><div class="nm"><b>${esc(c[0])}</b></div>${odo(c[1])}</div>`).join('')}</div>
+      <div class="lt"><h2 class="H">Limited time <span class="badge">While it lasts</span></h2>${LTO.map(l => `<div class="row"><img src="../media/menu/${l[3]}.webp" alt=""><div class="nm"><b>${esc(l[0])}</b><small>${esc(l[2])}</small></div>${odo(l[1])}</div>`).join('')}</div></div>
+      ${tick(TICK)}${curtain()}`;
+  }
+  // seeds for the curtain burst
+  const r = rnd(n * 977 + 5);
+  s.seeds = Array.from({ length: 26 }, () => { const e = document.createElement('i'); e.className = 'seed'; s.appendChild(e); return { e, a: r() * 6.283, v: 520 + r() * 520, rot: r() * 360, sp: (r() - .5) * 900 }; });
+  return s;
+}
+
+/* shared beats: curtain open/close, logo pop, shine, seeds, title letters, tick */
+function common(s, t) {
+  const [L, R] = s.querySelectorAll('.cur i'), lg = s.querySelector('.clogo'), sh = s.querySelector('.shine');
+  const open = eio(seg(t, 1.45, 2.05)), close = eio(seg(t, 28.7, 29.3)), c = Math.max(1 - open, close);
+  L.style.transform = `translateX(${(-(1 - c) * 101).toFixed(2)}%)`; R.style.transform = `translateX(${((1 - c) * 101).toFixed(2)}%)`;
+  // logo: full at 0, breathes, flies up and out as the curtain splits; pops back in at the end
+  const pin = back(seg(t, 29.3, 29.85)), out = seg(t, 1.35, 1.95);
+  const sc = t > 28 ? .2 + .8 * pin : (1 + .03 * Math.sin(seg(t, 0, 1.3) * Math.PI)) * (1 - .25 * eo(out));
+  lg.style.opacity = t > 28 ? clamp(pin * 1.4) : 1 - eo(out);
+  lg.style.transform = `translateY(${(-eo(out) * 260).toFixed(1)}px) scale(${sc.toFixed(4)})`;
+  sh.style.setProperty('--sx', (seg(t, .35, 1.05) * 1100).toFixed(1) + 'px');
+  // sesame seeds burst off the logo as the bun splits
+  const st = t - 1.35;
+  s.seeds.forEach(p => {
+    const on = st > 0 && st < 1.1, g = 1400;
+    if (!on) { p.e.style.opacity = 0; return; }
+    const x = 960 + Math.cos(p.a) * p.v * st, y = 540 + Math.sin(p.a) * p.v * st + g * st * st / 2;
+    p.e.style.opacity = (1 - st / 1.1).toFixed(3); p.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(p.rot + p.sp * st).toFixed(1)}deg)`;
+  });
+  // title letters rise in
+  s.querySelectorAll('h1 span').forEach((e, k) => { const q = seg(t, 1.75 + k * .035, 2.3 + k * .035), out2 = seg(t, 28.3, 28.75); e.style.transform = `translateY(${((1 - back(q)) * 120 + eio(out2) * -40).toFixed(1)}px)`; e.style.opacity = clamp(q * 2) * (1 - out2); });
+  // ticker: exactly one copy width per loop, so it is seamless
+  const tr = s.querySelector('.tick .tr'), w = tr.scrollWidth / 3;
+  tr.style.transform = `translateX(${(-(t / LOOP) * w).toFixed(2)}px)`;
+}
+function cascade(nodes, t, at, step) {
+  nodes.forEach((e, k) => { const q = eo(seg(t, at + k * step, at + k * step + .55)), o = seg(t, 28.2 + k * .02, 28.65 + k * .02); e.style.transform = `translateX(${((1 - q) * -60).toFixed(1)}px)`; e.style.opacity = (q * (1 - o)).toFixed(3); });
+}
+
+function render1(s, t) {
+  const rows = [...s.querySelectorAll('.list .row')]; cascade(rows, t, 1.9, .07);
+  rollAll(s.querySelector('.list'), seg(t, 2.1, 3.4));
+  const stars = BURGERS.map((b, i) => [b, i]).filter(x => x[0][3]); // the ones with a photo
+  const slot = (28.4 - 2.6) / stars.length, k = clamp(Math.floor((t - 2.6) / slot), 0, stars.length - 1), lt = t - 2.6 - k * slot;
+  const [b, row] = stars[k], tile = s.querySelector('.tile'), spot = s.querySelector('.spot');
+  if (tile.dataset.k != k) {
+    tile.dataset.k = k; tile.innerHTML = `<img src="../media/menu/${b[3]}.webp" alt="">`;
+    s.querySelector('.cap-name b').textContent = b[0]; s.querySelector('.cap-name .price').textContent = money(b[1]);
+    s.querySelector('.chips').innerHTML = b[4].map((l, i) => `<span class="${kind(l, i, b[4].length)}">${esc(l)}</span>`).join('');
+  }
+  const inn = t < 2.6 ? 0 : eo(seg(lt, 0, .55)), outq = k === stars.length - 1 ? seg(t, 28.2, 28.6) : seg(lt, slot - .35, slot);
+  const img = tile.firstElementChild;
+  img.style.transform = `translateY(${((1 - inn) * 80 - outq * 60).toFixed(1)}px) scale(${(.9 + .1 * inn + .04 * seg(lt, .5, slot)).toFixed(4)})`;
+  img.style.opacity = (inn * (1 - outq)).toFixed(3);
+  tile.style.opacity = eo(seg(t, 2.0, 2.6)) * (1 - seg(t, 28.3, 28.7));
+  tile.style.transform = `translateY(${((1 - eo(seg(t, 2.0, 2.6))) * 40).toFixed(1)}px)`;
+  const nm = s.querySelector('.cap-name'); nm.style.opacity = (inn * (1 - outq)).toFixed(3); nm.style.transform = `translateX(${((1 - inn) * 40).toFixed(1)}px)`;
+  [...s.querySelectorAll('.chips span')].reverse().forEach((c, i) => { const q = back(seg(lt, .35 + i * .09, .75 + i * .09)); c.style.transform = `translateY(${((1 - q) * -50).toFixed(1)}px)`; c.style.opacity = (clamp(seg(lt, .35 + i * .09, .6 + i * .09)) * (1 - outq)).toFixed(3); });
+  // the red bar glides from row to row with the spotlight
+  const hl = s.querySelector('.hl'), prev = k > 0 ? stars[k - 1][1] : row, y = prev + (row - prev) * eio(seg(lt, 0, .5));
+  hl.style.transform = `translateY(${(y * 80).toFixed(1)}px)`;
+  s.querySelectorAll('.list .row').forEach((r, i) => r.classList.toggle('on', t > 2.7 && t < 28.4 && Math.abs(y - i) < .5)); hl.style.opacity = t < 2.6 ? 0 : (seg(t, 2.6, 2.9) * (1 - seg(t, 28.2, 28.6))).toFixed(3);
+}
+function render2(s, t) {
+  const cards = [...s.querySelectorAll('.fc')];
+  cards.forEach((c, k) => { const q = back(seg(t, 1.9 + k * .1, 2.5 + k * .1)), o = seg(t, 28.2, 28.6); c.style.opacity = (clamp(seg(t, 1.9 + k * .1, 2.2 + k * .1)) * (1 - o)).toFixed(3); c.dataset.in = q; });
+  rollAll(s.querySelector('.cards'), seg(t, 2.2, 3.4)); rollAll(s.querySelector('.ff'), seg(t, 2.6, 3.8));
+  const slot = (28 - 3) / 4, k = clamp(Math.floor((t - 3) / slot), 0, 3), lt = t - 3 - k * slot;
+  cards.forEach((c, i) => {
+    const on = t > 3 && i === k ? eo(seg(lt, 0, .45)) * (1 - eo(seg(lt, slot - .4, slot))) : 0, q = +c.dataset.in;
+    c.style.transform = `translateY(${((1 - q) * 120 - on * 22).toFixed(1)}px) scale(${(1 + on * .035).toFixed(4)})`;
+    c.querySelector('.ring').style.opacity = on.toFixed(3);
+    c.querySelector('.ph img').style.transform = `scale(${(1 + on * .06).toFixed(4)}) rotate(${(on * Math.sin(lt * 2) * 1.2).toFixed(2)}deg)`;
+  });
+  cascade([s.querySelector('.ff h2'), ...s.querySelectorAll('.ffg .row')], t, 2.3, .05);
+  // side photos swap every few seconds
+  const th = [...s.querySelectorAll('.th')], ts = (28.4 - 2.6) / th.length, j = clamp(Math.floor((t - 2.6) / ts), 0, th.length - 1), jt = t - 2.6 - j * ts;
+  th.forEach((e, i) => { const a = i === j ? eo(seg(jt, 0, .5)) * (j === th.length - 1 ? 1 - seg(t, 28.2, 28.6) : 1 - seg(jt, ts - .3, ts)) : 0; e.style.opacity = (t < 2.6 ? 0 : a).toFixed(3); e.style.transform = `translateY(${((1 - a) * 30).toFixed(1)}px)`; });
+}
+function render3(s, t) {
+  const g = s.querySelector('.green'); g.style.transform = `translateX(${((1 - eo(seg(t, 1.8, 2.5))) * -120 + eio(seg(t, 28.2, 28.7)) * -60).toFixed(1)}px)`;
+  const cards = [...s.querySelectorAll('.sk .card')], slot = (28.4 - 2.4) / 4, k = clamp(Math.floor((t - 2.4) / slot), 0, 3), lt = t - 2.4 - k * slot;
+  cards.forEach((c, i) => {
+    const on = t < 2.4 ? (i === 0 ? eo(seg(t, 2.0, 2.4)) : 0) : (k % 2 === i ? eo(seg(lt, 0, .6)) * (k === 3 ? 1 - seg(t, 28.2, 28.6) : 1 - seg(lt, slot - .4, slot)) : 0);
+    c.style.opacity = on.toFixed(3);
+    c.querySelector('img').style.transform = `translateY(${((1 - on) * 60).toFixed(1)}px) rotate(${((1 - on) * -4).toFixed(2)}deg)`;
+    c.querySelector('div').style.transform = `translateX(${((1 - on) * 50).toFixed(1)}px)`;
+    rollAll(c, k % 2 === i ? seg(lt, .2, 1.2) : 0);
+  });
+  const u = s.querySelector('.until'); u.style.opacity = seg(t, 2.4, 2.9) * (1 - seg(t, 28.2, 28.6));
+  cascade([...s.querySelectorAll('.right h2, .right .row')], t, 2.0, .06);
+  rollAll(s.querySelector('.right'), seg(t, 2.3, 3.6));
+  // a gentle pulse on the limited-time badge
+  s.querySelector('.badge').style.transform = `scale(${(1 + .06 * Math.max(0, Math.sin(t * 2.2))).toFixed(4)})`;
+}
+const R = { 1: render1, 2: render2, 3: render3 };
+
+function mountStage(n) {
+  document.body.className = CAP ? 'cap' : '';
+  const wrap = document.createElement('div'); wrap.className = 'full'; const s = build(n); wrap.appendChild(s); document.getElementById('app').appendChild(wrap);
+  const fit = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); s.style.transform = `translate(-50%,-50%) scale(${k})`; };
+  if (!CAP) { fit(); addEventListener('resize', fit); }
+  window.renderAt = t => { t = ((t % LOOP) + LOOP) % LOOP; common(s, t); R[n](s, t); };
+  const imgs = [...s.querySelectorAll('img')];
+  Promise.all([document.fonts.ready, ...imgs.map(i => i.decode().catch(() => { }))]).then(() => {
+    // preload every spotlight photo so capture never waits on a network fetch mid-frame
+    return Promise.all(BURGERS.filter(b => b[3]).map(b => { const i = new Image(); i.src = '../media/menu/' + b[3] + '.webp'; return i.decode().catch(() => { }); }));
+  }).then(() => {
+    window.renderAt(+Q.get('t') || 0); window.__ready = true;
+    if (!CAP) { const t0 = performance.now() - (+Q.get('t') || 0) * 1000; const loop = () => { window.renderAt((performance.now() - t0) / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+  });
+}
+
+function picker() {
+  document.title = "Zo's Good Burger · TV menu concepts";
+  document.getElementById('app').innerHTML = `<main class="pick"><header><img src="../media/logo.svg" alt=""><h1 class="H">TV menu concepts</h1></header>
+    <p>Three animated menu boards for the screens over the counter, one per TV, each a 30 second loop. Same red, maroon, gold and logo as the website, and the real menu and prices.</p>
+    <p class="hint">Tap a board to open it full screen, then turn your phone sideways.</p>
+    <div class="tvs">${BOARDS.map(b => `<article class="tv"><a class="scr" href="?tv=${b.n}" aria-label="Open the ${esc(b.title)} board full screen"><video src="media/tv${b.n}-720.mp4" poster="media/tv${b.n}.jpg" autoplay muted loop playsinline preload="metadata"></video></a>
+      <div class="t"><h2 class="H">${b.n}. ${esc(b.title)}</h2><p>${esc(b.what)}</p><div class="acts"><a href="?tv=${b.n}">Open live</a><a href="media/tv${b.n}.mp4" download>Download the 1080p video</a></div></div></article>`).join('')}</div>
+    <p class="hint" style="margin-top:20px">Prices are from Zo's West Dearborn online menu on Dec 4, 2026. Concept by ElaSystems.</p></main>`;
+}
+TV ? mountStage(TV) : picker();
+</script>
+</body>
+</html>
