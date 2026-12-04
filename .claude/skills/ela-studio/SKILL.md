@@ -5,6 +5,13 @@ description: Build a standout, animated, single-file marketing website for a loc
 
 # ElaSystems Studio: niche websites that people screenshot
 
+> **Fast pipeline (newest, the default for every new site; user asked for ~10-minute builds).**
+> 1. **Research, under 90 s:** `node .claude/skills/ela-studio/kit/research/brand.mjs --ig <handle> [--site <url>] [--shot <user screenshot>] --out <scratch>/brief`. Read `brief.md` and look at `sheet.jpg`. Every fact carries its source. Don't hand-scrape Instagram; `ig.mjs` is deprecated (it used a bot UA and the private API, both off-limits).
+> 2. **Scaffold and engine:** `node .claude/skills/ela-studio/kit/prime/new-site.mjs <folder> --name "<Biz>" --project <vercel-name>`, then trace the real logo with `kit/prime/trace.py`. Use `kit/prime` (`sign.js` intro and live sign, `order.js` bag and hand-offs, `menu.js`, `hours.js`, `ui.js`) for all plumbing. Read `kit/prime/README.md`. The engine is invisible: concept, layout, fonts, colours, the beat choreography and the one interactive idea are still invented per site.
+> 3. **Light QA by default:** `node .claude/skills/ela-studio/kit/qa/quick.mjs <folder> --out <scratch>/qa`. Before deploying, look at `quick.png`, then run it again with `--live` after deploying. Run the full six-size matrix only when the user asks for "full QA".
+> 4. **Never** cut out or mask photos into drawn scenes (see CLAUDE.md). Real photos are shown whole; drawn things are fully drawn.
+
+
 > **House standard (user feedback, newest, overrides everything below about signature interactions, formats and three-direction pitches).** The user wants "clean apple style animations with blender 3d rendered animations scroll based designs that are professional like apple and top creator websites ... I need consistency". Every site follows `kit/scrollfilm/README.md`: a thin nav, then a pinned Blender scroll film with captions, a ScrollGrow photo, a ScrollWords statement, a bento, steps, a CTA and the footer. No toys or mechanics, and no bland template pages. Preview render key frames and fix anything muddy before the final render.
 
 > **Evolve, don't repeat (user feedback, read first).** The user called the sites "repetitive and boring, they aren't evolving". Every build had become the same page: headline left with a 3D object right, a hold/drag-to-fill meter toy, a four-step pinned story, a calculator, a marquee and a letterbox intro. From now on, every build starts by picking a **format** from `references/formats.md`, passes the cooldown bans checked against `references/novelty.md`, and pitches **three different directions** to the user before building (Phase 3). Novelty is part of the job, not a bonus.

@@ -2,6 +2,10 @@
 
 Each folder is a single-file client website built with the `ela-studio` skill (`.claude/skills/ela-studio/`) and deployed to Vercel (team `team_AYB0SFZ1qQkp6TebSji5xEKA`).
 
+## Standing rule: fast pipeline by default (newest)
+
+The user wants sites in about 10 minutes. Every new build uses `kit/research/brand.mjs` for research, `kit/prime/` (scaffold, trace, shared engine) for plumbing, and `kit/qa/quick.mjs` as the default check (plus `--live` after deploy). Run the full multi-size QA matrix only when the user asks for "full QA". The look and concept stay unique per site. See the top of `.claude/skills/ela-studio/SKILL.md`.
+
 ## Standing rule: no photo cut-outs or composites (newest)
 
 The user said: "I don't like cutting pictures and putting them as placeholders. Either make it or don't. It makes it look cheap."
