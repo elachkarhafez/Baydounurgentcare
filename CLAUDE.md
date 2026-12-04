@@ -2,6 +2,14 @@
 
 Each folder is a single-file client website built with the `ela-studio` skill (`.claude/skills/ela-studio/`) and deployed to Vercel (team `team_AYB0SFZ1qQkp6TebSji5xEKA`).
 
+## Standing rule: no photo cut-outs or composites (newest)
+
+The user said: "I don't like cutting pictures and putting them as placeholders. Either make it or don't. It makes it look cheap."
+- Never mask, cut out or feather a photo and paste it into a drawn scene (no loaves cut from a reel and set on a drawn board, no rembg cut-outs as stand-ins).
+- Real photos are shown whole: full frame or a clean rectangle/arch crop. If a source is too low-res to look good large, show it smaller or leave it out.
+- Drawn or illustrated elements are fully drawn (SVG/canvas in the brand's style), never a pasted photo standing in for an object.
+- A 3D render is only used if it is genuinely photoreal (Blender rule).
+
 ## Standing rule: no language toggle unless the user asks (newest)
 
 The user said: "dont js add that to all websites unless i ask for it" (about the English/Arabic toggle). Build every site English only. Add an Arabic (or any other) language toggle only when the user asks for it on that site. Sites that already have one keep it unless the user says to remove it (Custard Mill's was switched off on request).
