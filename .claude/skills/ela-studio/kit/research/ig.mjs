@@ -1,3 +1,6 @@
+// DEPRECATED: use brand.mjs next to this file (node kit/research/brand.mjs --ig <handle> --out <dir>; see README.md).
+// This old tool calls Instagram's private API and uses a crawler user agent, which the research rules no longer allow.
+// Kept only for reference. Don't run it for new builds.
 // One-command Instagram brand read.  usage: node ig.mjs <handle> <outDir>
 // 1) web_profile_info API (bio, links, 12 posts, captions, full-size images) — often rate-limited
 // 2) fallback: render /embed/ in Chromium → name, followers, post images; decode each image's ig_cache_key

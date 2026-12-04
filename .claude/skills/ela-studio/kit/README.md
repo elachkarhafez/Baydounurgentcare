@@ -4,7 +4,9 @@ Everything here is tested and in production (The Fudge Fix, CareMed, The Lab Atl
 
 ```
 kit/
-  research/ig.mjs        one command: name, counts, captions, phone/address, post images, contact sheet (~30 s)
+  research/brand.mjs     one command, one brief (5-25 s): IG profile + embeds + website crawl → brief.md/json (every fact sourced),
+                         fonts, palettes, ranked logos, photos, menu prices, hours, ordering links, gaps, sheet.jpg. See research/README.md
+  research/ig.mjs        DEPRECATED (private API + crawler UA): use brand.mjs
   build3d/               a studio-lit 3D object that builds itself on scroll (the Fudge Fix engine)
   library/               real assets for 3D: 6,308-asset catalog (Poly Haven, ambientCG, Sketchfab), cached CC0 models/materials/HDRIs,
                          photo→texture, image→3D (TRELLIS on HF), GLB split/repaint. Read library/README.md for any 3D design.
@@ -23,6 +25,8 @@ kit/
   intros/intros.js       ElaIntro.drip / .curtain / .fill: compositor-only openers, once per tab, Skip button
   interact/drag.js       ElaDrag: mouse 2D / touch one-axis, idle demo, callout, meter, payoff tap-guard
   interact/paint.js      Paint(): glossy black paint + hex lights + swirl marks (detailing / PPF / tint / wrap)
+  qa/quick.mjs           the light QA default (~10 s): phone 1 / 2.5 / 5 s + mid + tap-to-skip, desktop 5 s → one quick.png,
+                         errors, overflow, scroll unlocked, H1/H2, tallest image %, CTA above fold, PASS/FAIL exit code; --live adds the curl checks
   qa/states.mjs          render a page at scroll states → one contact sheet + errors
   qa/verify-live.sh      after deploy: wait for LIVE-MATCH, GPTBot 403, asset 200s
   lib/                   gsap, ScrollTrigger, lenis (self-host these in every site: assets/lib/)
@@ -90,3 +94,9 @@ A client judges a shop site by whether *their products* are on it. Don't settle 
 
 ## og/card.mjs: link preview cards
 `node kit/og/card.mjs <site> https://<project>.vercel.app [card.html]` renders `<site>/render/og.html` (a 1200x630 page that can use ../media and ../brand files) to `media/og.jpg`, writes a 180px apple-touch-icon from media/icon.png, and rewrites the og/twitter/canonical tags with absolute URLs and a cache-busting version. Run it again whenever the card or the live URL changes.
+
+## research/brand.mjs: the brief
+`node kit/research/brand.mjs --ig <handle> [--site <url>] [--shot <profile screenshot>] --out $S/<slug>`. Everything runs in parallel with timeouts; a re-run with the same `--out` is instant from `cache/`. Read `brief.md`, look at `sheet.jpg`, and cite `source` from `brief.json` for every fact you put on a site. Public pages only: if Instagram shows a login wall, the tool records it and moves on (pass `--shot` for the bio). Details and limits: `research/README.md`.
+
+## qa/quick.mjs: one image, PASS or FAIL
+`node kit/qa/quick.mjs <site folder | index.html | https://…> --out $S/qa [--live]`. A local folder gets its own static server. Fresh contexts (no sessionStorage, no `?qa` hooks), so the intro plays like a first visit. Look at `quick.png`; the exit code is 1 on page/console errors or failed requests, horizontal overflow (measured against the configured width, because `isMobile` widens the layout viewport), or scroll still locked at 5 s. H1/H2 size, tallest image over 55%, CTA below the fold and a skip that doesn't unlock are warnings. Use `scripts/shoot.mjs` or the full formatting pass when you need every breakpoint.
