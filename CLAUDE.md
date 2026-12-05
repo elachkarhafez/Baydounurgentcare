@@ -8,6 +8,10 @@ The user wants sites in about 10 minutes. Every new build uses `kit/research/bra
 
 Fast never means thin. The user said about a "quick" build: "This needs to look like an experience, and it looks like a cheap excuse of a website." Even when asked for speed, every site must feel like an experience: a hero with real motion built from their own content (not just a headline and buttons), choreographed reveals in every section, and a rich signature interaction with smooth transitions. Cut research time and QA breadth to go faster, never the experience.
 
+## Standing rule: always send full links (newest)
+
+The user said: "always send it as a full link". Every time a site is mentioned to the user, write the complete URL with `https://` (for example https://halalfoodguru.vercel.app), never a bare `name.vercel.app`.
+
 ## Standing rule: buyers get a "send us your photos" demo (newest)
 
 The user said: "for any pawn shop or jewelry shop or anything that they like buy stuff from people, you add and attach your picture here ... the demo. Where people can attach their pictures."
