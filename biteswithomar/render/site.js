@@ -63,7 +63,7 @@ lbl('Lake St. Clair', 42.5, -82.8, 'wlbl', 2.2);
 lbl('Lake Erie', 41.9, -83.05, 'wlbl', 2.2);
 lbl('Ontario', 42.2, -82.88, 'lbl', 2.4);
 const big = mk('g', { class: 'biglabels', opacity: 0 }, map);
-[['Lake Michigan', 44.0, -87.1], ['Lake Huron', 44.6, -82.6], ['Lake Superior', 47.5, -86.4]].forEach(([t, a, o]) => { const [x, y] = P(a, o); mk('text', { x, y, class: 'wlbl', 'text-anchor': 'middle', 'font-size': 18 }, big).textContent = t; });
+[['Lake Michigan', 44.0, -87.1], ['Lake Huron', 44.6, -82.6], ['Lake Superior', 47.5, -86.4]].forEach(([t, a, o]) => { const [x, y] = P(a, o); mk('text', { x, y, class: 'wlbl', 'text-anchor': 'middle', style: 'font-size:17px' }, big).textContent = t; });
 const box = P(42.62, -84.0), box2 = P(42.0, -82.8);
 mk('rect', { x: box[0], y: box[1], width: box2[0] - box[0], height: box2[1] - box[1], fill: 'none', stroke: '#C33C31', 'stroke-width': 4, 'stroke-dasharray': '8 6', rx: 4 }, big);
 
