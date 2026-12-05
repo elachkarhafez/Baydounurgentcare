@@ -172,7 +172,7 @@ btnSound.addEventListener('click', () => { soundOn = !soundOn; btnSound.setAttri
 /* pointer: touch, pen and mouse all wipe */
 const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 let down = false;
-cv.addEventListener('pointerdown', e => { if (busy || finished || !introDone) return; // the tap that skips the intro is not a wipe down = true; audio(); cv.setPointerCapture(e.pointerId); last = null; sq.classList.add('on'); hint.textContent = 'Keep going…'; swipe(...pos(e)); });
+cv.addEventListener('pointerdown', e => { if (busy || finished || !introDone) return; down = true; audio(); cv.setPointerCapture(e.pointerId); last = null; sq.classList.add('on'); hint.textContent = 'Keep going…'; swipe(...pos(e)); });
 cv.addEventListener('pointermove', e => {
   if (busy || finished) return;
   if (down) swipe(...pos(e));
