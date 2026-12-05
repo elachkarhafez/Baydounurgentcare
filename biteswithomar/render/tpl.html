@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8CE14">
+<title>Bites with Omar | Finding Michigan's best bites</title>
+<meta name="description" content="Omar's honest food reviews from around Michigan on one map. Tap a pin to see where he ate, what he said and watch the review. Restaurants can ask about a collab here.">
+<meta property="og:title" content="Bites with Omar">
+<meta property="og:description" content="Finding Michigan's best bites. 100% honest reviews, pinned on one map.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+<script>
+/* CONFIG: every fact on the page renders from here. Sources: his Instagram bio and profile counts (the user's screenshot
+   and instagram.com/biteswithomar/embed/), each post's caption and reel cover (instagram.com/p/<code>/embed/captioned/),
+   and his public TikTok page (tiktok.com/@biteswithomar). Checked 5 Dec 2026. */
+window.CONFIG = {
+  name: 'Bites with Omar',
+  ig: 'biteswithomar',
+  tiktok: 'biteswithomar',
+  email: 'biteswithomar@gmail.com',
+  stats: {
+    igFollowers: '6,069', igPosts: '198',
+    ttFollowers: '6,994', ttLikes: '300K', ttVideos: '194',
+    asOf: '5 Dec 2026'
+  },
+  spots: [
+    { id: 'dign', place: "Dig'n Chicken", city: 'Garden City', food: 'Chicken', dish: 'Fried chicken sandwich',
+      said: "The best chicken sandwich I've had in Michigan so far. 🔥", post: 'https://www.instagram.com/p/DgiP7tPhVva/',
+      cover: 'media/reels/dign.jpg', lat: 42.3256, lon: -83.3310, maps: "Dig'n Chicken Garden City MI" },
+    { id: 'bibibop', place: 'BIBIBOP', city: '', food: 'Bowls', dish: 'Build-your-own bowl',
+      said: 'Asian Style Chipotle in Michigan?! 🤯', post: 'https://www.instagram.com/p/DgfwddQPx9J/',
+      cover: 'media/reels/bibibop.jpg', maps: 'BIBIBOP Michigan' },
+    { id: 'pitaway', place: 'Pita Way', city: 'Canton', food: 'Bowls', dish: 'Chicken bowl and a salad',
+      said: 'Review of Pita Way, in Canton, Michigan 🌯', post: 'https://www.instagram.com/p/DgdXKCEBhty/',
+      cover: 'media/reels/pitaway.jpg', lat: 42.3087, lon: -83.4822, maps: 'Pita Way Canton MI' },
+    { id: 'cottage', place: 'Cottage Inn', city: 'Ann Arbor', food: 'Pizza', dish: 'Pizza and breadsticks',
+      said: 'Trying Cottage Inn, in Ann Arbor, Michigan. One of their first locations. 👀', post: 'https://www.instagram.com/p/DgaMwtlBl4y/',
+      cover: 'media/reels/cottage.jpg', lat: 42.2808, lon: -83.7430, maps: 'Cottage Inn Pizza Ann Arbor MI' },
+    { id: 'cookies', place: 'Cookies in Dearborn', city: 'Dearborn', food: 'Sweets', dish: 'Cookies',
+      said: 'The best cookies in Michigan? 👀', note: "The caption doesn't name the shop. Watch the reel to see it.",
+      post: 'https://www.instagram.com/p/DgkiDrTBwSo/', cover: 'media/reels/cookies.jpg', lat: 42.3223, lon: -83.1763, maps: '' }
+  ]
+};
+</script>
+<!--PRIME_HEAD-->
+<style>
+/*SITE_CSS*/
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Bites with Omar, back to top"><span id="sign" class="sign"><img src="media/logo.svg" alt="Bites with Omar" width="28" height="40"></span><span class="handle" data-intro-after>@biteswithomar</span></a>
+  <nav class="links" aria-label="Sections"><a href="#guide">The map</a><a href="#pick">Pick for me</a><a href="#collab">Work with me</a></nav>
+  <a class="follow" href="https://www.instagram.com/biteswithomar/" target="_blank" rel="noopener">Follow</a>
+</header>
+
+<main id="top">
+  <section class="hero" id="guide" aria-labelledby="h1">
+    <div class="hero-copy">
+      <h1 id="h1" data-intro-after>Finding Michigan's best bites</h1>
+      <p class="lede" data-intro-after>100% honest food reviews. Every spot I've reviewed gets a pin. Tap one to see what I ate and what I said.</p>
+      <p class="ctas" data-intro-after><a class="btn red" href="#pick">Where should I eat?</a><a class="btn line" href="#collab">Work with me</a></p>
+    </div>
+
+    <div class="guide" data-intro-after>
+      <div class="mapbox">
+        <svg id="map" role="group" aria-label="Map of the spots Omar has reviewed" viewBox="471 576 86 64" preserveAspectRatio="xMidYMid meet"></svg>
+        <button class="zoom" type="button" id="zoom" aria-pressed="false">See all of Michigan</button>
+        <p class="maptag" id="maptag" aria-live="polite">Metro Detroit</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter the spots">
+        <div class="chips" id="cityChips" role="group" aria-label="City"></div>
+        <div class="chips" id="foodChips" role="group" aria-label="Food"></div>
+      </div>
+      <article class="card" id="card" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <section class="all" aria-labelledby="all-h">
+    <div class="wrap">
+      <h2 id="all-h">Every review on the map</h2>
+      <p class="sub" id="allsub">Swipe through them. Tap one to pin it on the map.</p>
+      <div class="rail" id="rail"></div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <section class="pick" id="pick" aria-labelledby="pick-h">
+    <div class="wrap pickwrap">
+      <div>
+        <h2 id="pick-h">Can't decide? Let me pick</h2>
+        <p class="sub">I'll spin through my list and land on one. It picks from the filters you set on the map.</p>
+        <div class="slot" aria-hidden="true"><div class="slotstrip" id="strip"></div></div>
+        <p class="ctas"><button class="btn red" type="button" id="spin">Where should I eat?</button></p>
+      </div>
+      <article class="card picked" id="picked" aria-live="polite" hidden></article>
+    </div>
+  </section>
+
+  <section class="next" aria-labelledby="next-h">
+    <div class="wrap nextwrap">
+      <div>
+        <h2 id="next-h">Where should I go next?</h2>
+        <p class="sub">Got a spot in Michigan I need to try? Tell me and I'll check it out.</p>
+      </div>
+      <form class="nextform" id="nextform">
+        <label><span>The spot</span><input name="spot" required autocomplete="off" placeholder="Restaurant name"></label>
+        <label><span>City</span><input name="city" autocomplete="off" placeholder="City in Michigan"></label>
+        <button class="btn navy" type="submit">Send it to me on Instagram</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="collab" id="collab" aria-labelledby="collab-h">
+    <div class="wrap">
+      <h2 id="collab-h">Work with Omar</h2>
+      <p class="sub">Restaurants and brands, this is for you. Here's what my page looks like right now and how a collab works.</p>
+      <div class="kit">
+        <div class="stat"><b data-stat="igFollowers"></b><span>followers on Instagram</span></div>
+        <div class="stat"><b data-stat="igPosts"></b><span>posts on Instagram</span></div>
+        <div class="stat"><b data-stat="ttFollowers"></b><span>followers on TikTok</span></div>
+        <div class="stat"><b data-stat="ttLikes"></b><span>likes on TikTok</span></div>
+      </div>
+      <p class="fine">Counts from my public Instagram and TikTok profiles on <span data-stat="asOf"></span>.</p>
+
+      <h3>How a collab works</h3>
+      <ol class="how">
+        <li><b>I come to you.</b> I film at your spot: the counter, the food and me eating it.</li>
+        <li><b>Your name gets pinned.</b> Every review puts your name and city on screen, like 📍 Dig'n Chicken, Garden City.</li>
+        <li><b>It goes up on both.</b> Instagram Reels and TikTok.</li>
+        <li><b>I keep it honest.</b> My bio says 100% honest reviews and that's how every video goes, collab or not.</li>
+      </ol>
+
+      <form class="ask" id="ask" novalidate>
+        <h3>Tell me about your spot</h3>
+        <div class="grid2">
+          <label><span>Your name</span><input name="who" autocomplete="name" required></label>
+          <label><span>Restaurant or brand</span><input name="biz" autocomplete="organization" required></label>
+          <label><span>City</span><input name="city" autocomplete="address-level2" placeholder="Dearborn, Ann Arbor..."></label>
+          <label><span>Dates that work</span><input name="dates" placeholder="Weekdays after 5, or a date"></label>
+        </div>
+        <fieldset class="kinds"><legend>What kind of collab?</legend>
+          <label><input type="radio" name="kind" value="Come try our food" checked><span>Come try our food</span></label>
+          <label><input type="radio" name="kind" value="Grand opening"><span>Grand opening</span></label>
+          <label><input type="radio" name="kind" value="New menu item"><span>New menu item</span></label>
+          <label><input type="radio" name="kind" value="Event"><span>Event</span></label>
+          <label><input type="radio" name="kind" value="Something else"><span>Something else</span></label>
+        </fieldset>
+        <label><span>Notes</span><textarea name="notes" rows="3" placeholder="What should I try? Anything I should know?"></textarea></label>
+        <div class="photos">
+          <p class="ph-t">Send me your menu or food pics <small>(optional)</small></p>
+          <label class="pickbtn"><input type="file" id="files" accept="image/*" multiple><span>Add photos</span></label>
+          <ul class="thumbs" id="thumbs" aria-label="Photos you added"></ul>
+          <p class="demo">Demo: your photos stay on your phone. A link can't carry photos, so on phones that can share files, “Email Omar” opens your share sheet with them. Otherwise attach them in the email that opens.</p>
+        </div>
+        <p class="err" id="askerr" role="alert" hidden></p>
+        <p class="ctas"><button class="btn red" type="submit" id="send">Email Omar</button><button class="btn line" type="button" id="dm">DM on Instagram</button></p>
+        <p class="fine">Goes to <a href="mailto:biteswithomar@gmail.com">biteswithomar@gmail.com</a>, the collab email in my bio.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="closer" id="closer" aria-labelledby="closer-h">
+    <div class="wrap">
+      <img class="closer-badge" src="media/logo.svg" alt="" width="84" height="120" loading="lazy">
+      <h2 id="closer-h">Yalla Beena!</h2>
+      <p class="sub">New spots every week. Follow along so you know where to eat.</p>
+      <p class="ctas"><a class="btn red" href="https://www.instagram.com/biteswithomar/" target="_blank" rel="noopener">Instagram</a><a class="btn navy" href="https://www.tiktok.com/@biteswithomar" target="_blank" rel="noopener">TikTok</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Bites with Omar · Michigan · <a href="mailto:biteswithomar@gmail.com">biteswithomar@gmail.com</a></p>
+  <p>Spots, quotes and covers come from Omar's own Instagram posts. Map is a drawing, not to scale.</p>
+  <p>Site by <a href="https://www.instagram.com/ela.systems/" target="_blank" rel="noopener">ElaSystems</a></p>
+</footer>
+
+<nav class="bar" aria-label="Quick actions">
+  <a class="btn red" href="https://www.instagram.com/biteswithomar/" target="_blank" rel="noopener">Follow</a>
+  <a class="btn navy" href="#collab">Work with me</a>
+</nav>
+
+<!--PRIME_JS-->
+<script>
+/*SITE_JS*/
+</script>
+</body>
+</html>
