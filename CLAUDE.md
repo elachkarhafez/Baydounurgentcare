@@ -6,6 +6,14 @@ Each folder is a single-file client website built with the `ela-studio` skill (`
 
 The user wants sites in about 10 minutes. Every new build uses `kit/research/brand.mjs` for research, `kit/prime/` (scaffold, trace, shared engine) for plumbing, and `kit/qa/quick.mjs` as the default check (plus `--live` after deploy). Run the full multi-size QA matrix only when the user asks for "full QA". The look and concept stay unique per site. See the top of `.claude/skills/ela-studio/SKILL.md`.
 
+## Standing rule: buyers get a "send us your photos" demo (newest)
+
+The user said: "for any pawn shop or jewelry shop or anything that they like buy stuff from people, you add and attach your picture here ... the demo. Where people can attach their pictures."
+- Any business that buys from the public (jewelry, gold buyers, pawn shops, resale, phones/electronics, cars, watches, sneakers) gets a "Sell to us / get an offer" flow where visitors attach photos of their item.
+- The flow has a real file picker that takes photos or the phone camera (`accept="image/*"`, `multiple`), previews the attached photos as thumbnails with remove buttons, and asks a few item details (type, metal/karat or condition, weight or size, what they want for it, contact).
+- It hands off to the business's real channel (WhatsApp/SMS/email/IG DM) with the details prefilled. Without a backend, photos can't travel in a link: on phones use the Web Share API with the files where supported, otherwise tell the visitor to attach the photos in the chat that opens. Label it as a demo where needed.
+- Photos stay on the visitor's device (no uploads to anything we run).
+
 ## Standing rule: no photo cut-outs or composites (newest)
 
 The user said: "I don't like cutting pictures and putting them as placeholders. Either make it or don't. It makes it look cheap."
