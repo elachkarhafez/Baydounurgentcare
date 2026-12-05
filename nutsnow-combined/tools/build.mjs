@@ -14,7 +14,7 @@ const N = require(path.join(ROOT, 'js/order-core.js'));
 const cat = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/catalog.json'), 'utf8'));
 const reviewsPath = path.join(ROOT, 'data/reviews.json');
 const REV = fs.existsSync(reviewsPath) ? JSON.parse(fs.readFileSync(reviewsPath, 'utf8')) : null;
-const SITE = 'https://nutsnow-combined.vercel.app';
+const SITE = 'https://nutsnowheights.com';
 const IG = 'https://www.instagram.com/nutsnow.co/', TT = 'https://www.tiktok.com/@nutsnowco', FB = 'https://www.facebook.com/Nutsnow.co/';
 
 /* ---------- shared helpers ---------- */
