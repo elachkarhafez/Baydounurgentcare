@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Outletbil i Kungälv | Bra begagnade bilar till rätt pris</title>
+<meta name="description" content="Outletbil köper, säljer och byter begagnade bilar på Rattgatan 33 i Kungälv. Se bilarna i lager, räkna på månadskostnaden och få ett pris på din gamla bil.">
+<meta property="og:title" content="Outletbil i Kungälv">
+<meta property="og:description" content="Bra begagnade bilar till rätt pris. Inbyte och finansiering på Rattgatan 33 i Kungälv.">
+<meta name="theme-color" content="#F1F3F3">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Roboto+Condensed:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
+<script>
+/* CONFIG: every fact comes from outletbil.se (start, kontakt, vi-koper-din-bil, bilvard, bilservice, integritetspolicy)
+   and the Santander calculator embedded on their listing pages. Checked 5 Dec 2026. */
+window.CONFIG = {
+  name: 'Outletbil',
+  legal: 'Outletbil Göteborg AB',
+  org: '559422-1920',
+  phone: '+46102070712', phoneLabel: '010-207 07 12',
+  email: 'info@outletbil.se',
+  street: 'Rattgatan 33', city: '442 40 Kungälv',
+  maps: 'https://www.google.com/maps/dir/?api=1&destination=Rattgatan%2033%2C%20442%2040%20Kung%C3%A4lv',
+  ig: 'https://www.instagram.com/outletbil/',
+  fb: 'https://www.facebook.com/profile.php?id=61552047131835',
+  reklamation: 'https://svenskreklamation.se/reklamation/outletbil/',
+  tz: 'Europe/Stockholm',
+  // 0 = Sunday. Vardagar 09-18, Lör 11-15, Sön stängt, övriga tider enligt ök.
+  hours: [null, [9, 18], [9, 18], [9, 18], [9, 18], [9, 18], [11, 15]],
+  // Santander kalkylator on every listing page: cT=2 (lån), cD=20 (% kontantinsats), cI=72 (mån), cR=3,95 (% ränta), step 12
+  loan: { rate: 3.95, dep: 20, months: 72, minDep: 20, maxDep: 60, minM: 12, maxM: 84 },
+  team: [
+    { name: 'Robert Al-Achkar', role: 'Platschef', email: 'robert@outletbil.se', phone: '+46707404912', phoneLabel: '070-740 49 12', photo: 'media/robert.webp' },
+    { name: 'Danijel Todorovic', role: 'Säljare', email: 'danijel@outletbil.se' },
+    { name: 'Axel Borgman', role: 'Säljare', email: 'axel@outletbil.se' },
+    { name: 'Hafez Al-Achkar', role: 'Inköpare', email: 'hafez@outletbil.se' }
+  ]
+};
+window.STOCK = /*STOCK*/;
+</script>
+<!--PRIME_HEAD-->
+<style>
+/*SITE_CSS*/
+</style>
+</head>
+<body>
+<a class="skiplink" href="#bilar">Hoppa till bilarna</a>
+<header class="nav">
+  <i class="nav-bg" data-intro-after></i>
+  <div class="nav-in">
+    <a id="sign" class="brand" href="#top" aria-label="Outletbil, till toppen"><img src="media/logo.svg" alt="Outletbil" width="194" height="32"></a>
+    <nav class="nav-links" aria-label="Huvudmeny">
+      <a href="#bilar">Bilar</a><a href="#finans">Finansiering</a><a href="#salj">Sälj din bil</a><a href="#hitta">Hitta hit</a>
+    </nav>
+    <a class="nav-call" data-tel href="tel:+46102070712" aria-label="Ring Outletbil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.5 4-2 1.3a11 11 0 0 0 5.9 5.9l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.6 5.5a2 2 0 0 1 2-2z"/></svg><span>010-207 07 12</span></a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap hero-txt" data-intro-after>
+      <p class="hero-where"><span class="dot" data-open-dot></span><span data-open-now>Rattgatan 33, Kungälv</span></p>
+      <h1 id="h1">Bra begagnade bilar till rätt pris.</h1>
+      <p class="hero-sub">Just nu står <b data-count>73</b> bilar inne hos oss i Kungälv. Vi tar emot alla inbyten och hjälper dig med finansieringen.</p>
+      <p class="hero-cta"><a class="btn btn-ink" href="#bilar">Se bilarna</a><a class="btn btn-line" data-tel href="tel:+46102070712">Ring 010-207 07 12</a></p>
+    </div>
+    <div class="stage" data-intro-after aria-roledescription="karusell" aria-label="Senast inne">
+      <div class="stage-track" id="stage"></div>
+      <div class="stage-ui wrap">
+        <span class="stage-tag">Senast inne</span>
+        <div class="stage-dots" id="stageDots"></div>
+        <div class="stage-arrows"><button type="button" class="arw" data-stage="-1" aria-label="Föregående bil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="arw" data-stage="1" aria-label="Nästa bil"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="bilar" class="lot" aria-labelledby="lot-h">
+    <div class="wrap">
+      <div class="lot-head">
+        <h2 id="lot-h">Bilarna i lager</h2>
+        <p class="lot-sub"><b data-shown>73</b> av <span data-count>73</span> bilar. Ring gärna innan du åker hit, så kollar vi att bilen står kvar.</p>
+      </div>
+      <div class="lot-grid">
+        <aside class="filters" id="filters" aria-label="Filter">
+          <div class="f-sheet-top"><h3>Filter</h3><button type="button" class="pr-x" data-close aria-label="Stäng filter">×</button></div>
+          <label class="f-block"><span class="f-l">Märke</span><select id="fBrand"><option value="">Alla märken</option></select></label>
+          <div class="f-block"><span class="f-l" id="fMaxL"><span id="fMaxT">Pris högst</span> <b id="fMaxV"></b></span><input type="range" id="fMax" aria-labelledby="fMaxL"></div>
+          <div class="f-block"><span class="f-l" id="fYearL">Årsmodell från <b id="fYearV"></b></span><input type="range" id="fYear" aria-labelledby="fYearL"></div>
+          <div class="f-block"><span class="f-l" id="fMilL">Miltal högst <b id="fMilV"></b></span><input type="range" id="fMil" aria-labelledby="fMilL"></div>
+          <fieldset class="f-block"><legend class="f-l">Kaross</legend><div class="f-opts" id="fBody"></div></fieldset>
+          <fieldset class="f-block"><legend class="f-l">Drivmedel</legend><div class="f-opts" id="fFuel"></div></fieldset>
+          <div class="f-foot"><button type="button" class="btn btn-line" id="fReset">Rensa filter</button><button type="button" class="btn btn-ink f-done" data-close>Visa <span data-shown>73</span> bilar</button></div>
+        </aside>
+        <div class="lot-main">
+          <div class="toolbar">
+            <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Sök märke, modell eller utrustning" aria-label="Sök bland bilarna" autocomplete="off"></label>
+            <div class="seg" role="group" aria-label="Visa pris">
+              <button type="button" data-mode="cash" aria-pressed="true">Kontant</button><button type="button" data-mode="month" aria-pressed="false">Per månad</button><i></i>
+            </div>
+          </div>
+          <div class="quick" role="group" aria-label="Snabbfilter">
+            <button type="button" class="qf more" id="openFilters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Filter<b data-fcount></b></button>
+            <button type="button" class="qf" data-flag="a" aria-pressed="false">Automat</button>
+            <button type="button" class="qf" data-flag="h" aria-pressed="false">Hybrid och el</button>
+            <button type="button" class="qf" data-flag="s" aria-pressed="false">7 platser eller fler</button>
+            <button type="button" class="qf" data-flag="d" aria-pressed="false">Dragkrok</button>
+            <button type="button" class="qf" data-flag="v" aria-pressed="false">Avdragsgill moms</button>
+          </div>
+          <div class="sortrow">
+            <label class="sort"><span>Sortera</span><select id="sort"><option value="new">Senast inne</option><option value="pa">Lägst pris</option><option value="pd">Högst pris</option><option value="mil">Minst mil</option><option value="year">Nyast årsmodell</option></select></label>
+            <p class="budget-note" id="budgetNote" hidden></p>
+          </div>
+          <ul class="cars" id="cars" aria-live="polite"></ul>
+          <p class="empty" id="empty" hidden>Inga bilar passar just nu. Ändra filtret, eller <a data-tel href="tel:+46102070712">ring oss</a> så hjälper våra säljare dig att leta.</p>
+          <p class="more-row"><button type="button" class="btn btn-line" id="more">Visa fler bilar</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="finans" class="finance" aria-labelledby="fin-h">
+    <div class="wrap fin-grid">
+      <div class="fin-txt" data-reveal>
+        <h2 id="fin-h">Vad vill du lägga i månaden?</h2>
+        <p>Vi samarbetar med väletablerade finansbolag och hjälper kunder varje dag att hitta en lösning som passar. Dra i reglaget så ser du vilka bilar som går ihop med din budget.</p>
+      </div>
+      <div class="budget" data-reveal style="--d:.08s">
+        <label class="budget-l" for="budget">Högst <output id="budgetOut">3 000 kr/mån</output></label>
+        <input type="range" id="budget" min="1000" max="12000" step="250" value="3000">
+        <p class="budget-res"><b id="budgetN">0</b> <span id="budgetW">bilar</span> ryms i budgeten</p>
+        <ul class="budget-thumbs" id="budgetThumbs" aria-hidden="true"></ul>
+        <button type="button" class="btn btn-ink" id="budgetGo">Visa bilarna</button>
+        <p class="fine">Räkneexempel med värdena från Santanders kalkylator på outletbil.se: 20 % kontantinsats, 72 månader och 3,95 % ränta. Uppläggnings- och administrationsavgift tillkommer. Fråga säljaren om dagsaktuell ränta.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="salj" class="sell" aria-labelledby="sell-h">
+    <div class="wrap sell-grid">
+      <div class="sell-txt" data-reveal>
+        <h2 id="sell-h">Vi köper din bil</h2>
+        <p>Vi gör en marknadsmässig värdering och du får ett uppskattat inbytes- eller inköpspris redan vid första kontakten.</p>
+        <ol class="howto">
+          <li><b>Värdering</b><span>Skicka regnummer och mätarställning, så tittar vi på bilen och marknaden.</span></li>
+          <li><b>Pris direkt</b><span>Du får ett uppskattat pris redan när vi hörs första gången.</span></li>
+          <li><b>Test av bilen</b><span>Vi provkör och går igenom bilen för att se att skicket stämmer.</span></li>
+          <li><b>Betalt samma stund</b><span>Pengarna kommer via kontoöverföring, ägarbytet gör vi direkt och du får kvitto. Finns det lån på bilen löser vi det med finansbolaget.</span></li>
+        </ol>
+      </div>
+      <form class="sellform" id="sellform" novalidate data-reveal style="--d:.08s">
+        <label class="plate-l" for="reg">Regnummer</label>
+        <div class="plate"><span class="plate-eu" aria-hidden="true"><svg viewBox="0 0 20 20"><g fill="#FFCC00"></g></svg><b>S</b></span><input id="reg" name="reg" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC 123" required><span class="plate-ghost" aria-hidden="true"></span></div>
+        <div class="row2">
+          <label class="fld"><span>Mätarställning (mil)</span><input id="mil" name="mil" inputmode="numeric" placeholder="t.ex. 9 800" required></label>
+          <label class="fld"><span>Telefon</span><input id="tel" name="tel" type="tel" autocomplete="tel" required></label>
+        </div>
+        <label class="fld"><span>Namn</span><input id="nm" name="nm" autocomplete="name" required></label>
+        <label class="fld"><span>E-post</span><input id="em" name="em" type="email" autocomplete="email" required></label>
+        <label class="fld"><span>Beskriv din bil</span><textarea id="desc" name="desc" rows="3" placeholder="Skick, service, vinterdäck, eventuella skador" required></textarea></label>
+        <label class="fld"><span>Bil du är intresserad av (frivilligt)</span><input id="want" name="want" placeholder="Valfritt"></label>
+        <p class="form-err" id="formErr" role="alert" hidden></p>
+        <button class="btn btn-ink btn-wide" type="submit">Skicka till Outletbil</button>
+        <p class="fine">Knappen öppnar ett färdigskrivet mejl till info@outletbil.se. Bifoga gärna bilder i mejlet, eller använd <a href="https://outletbil.se/vi-koper-din-bil/" target="_blank" rel="noopener">formuläret på outletbil.se</a>.</p>
+      </form>
+    </div>
+  </section>
+
+  <section id="hitta" class="visit" aria-labelledby="visit-h">
+    <div class="wrap">
+      <div class="visit-head" data-reveal>
+        <h2 id="visit-h">Hallen på Rattgatan</h2>
+        <p>Det är här bilarna står och fotas. Kom in och titta, eller boka en tid som passar dig.</p>
+      </div>
+      <div class="rail" id="hallRail">
+        <figure class="ph"><img src="media/hall-drone-sm.webp" srcset="media/hall-drone-sm.webp 720w, media/hall-drone.webp 1440w" sizes="(min-width: 900px) 560px, 86vw" width="1440" height="810" loading="lazy" alt="Drönarbild över Outletbils hall på Rattgatan 33 med bilar uppställda utanför"><figcaption>Rattgatan 33 från ovan</figcaption></figure>
+        <figure class="ph"><img src="media/hall-inside.webp" width="960" height="640" loading="lazy" alt="Bilar inne i hallen med entresolen i bakgrunden"><figcaption>Inne i hallen</figcaption></figure>
+        <figure class="ph"><img src="media/hall-showroom.webp" width="960" height="640" loading="lazy" alt="Fotohörnan med den svarta Outletbil-skylten på väggen"><figcaption>Fotohörnan</figcaption></figure>
+      </div>
+      <div class="dots" id="hallDots"></div>
+      <div class="visit-grid">
+        <div class="hours" data-reveal>
+          <h3>Öppettider</h3>
+          <ul id="hours"></ul>
+          <p class="fine">Andra tider går också bra om vi bestämmer det i förväg.</p>
+        </div>
+        <div class="addr" data-reveal style="--d:.06s">
+          <h3>Hitta hit</h3>
+          <p class="addr-l">Rattgatan 33<br>442 40 Kungälv</p>
+          <p class="addr-a"><a class="btn btn-ink" id="mapsLink" href="#" target="_blank" rel="noopener">Vägbeskrivning</a><a class="btn btn-line" data-tel href="tel:+46102070712">Ring</a></p>
+          <p class="addr-m"><a href="mailto:info@outletbil.se">info@outletbil.se</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="team" aria-labelledby="team-h">
+    <div class="wrap team-grid">
+      <div data-reveal>
+        <h2 id="team-h">Vi som jobbar här</h2>
+        <p>Vi finns här för att hjälpa dig med köp, försäljning och finansiering av din nästa bil.</p>
+      </div>
+      <ul class="people" id="people" data-reveal style="--d:.06s"></ul>
+    </div>
+  </section>
+
+  <section class="biz" aria-labelledby="biz-h">
+    <div class="wrap">
+      <h2 id="biz-h" data-reveal>För företag</h2>
+      <div class="rail biz-rail" id="bizRail">
+        <article class="bizcard"><h3>Bilvård</h3><p>Rekonditionering, polering och lackskydd för företag som vill att fordonsflottan ska se representativ ut.</p></article>
+        <article class="bizcard"><h3>Bilservice</h3><p>Regelbunden service och underhåll, och akuta reparationer när något händer, så att bilarna är driftklara.</p></article>
+        <article class="bizcard bizcard-ink"><h3>Hör av dig till Robert</h3><p>Bilvård och bilservice gör vi bara för företagskunder.</p><p class="bizlinks"><a href="tel:+46707404912">070-740 49 12</a><a href="mailto:robert@outletbil.se">robert@outletbil.se</a></p></article>
+      </div>
+      <div class="dots" id="bizDots"></div>
+    </div>
+  </section>
+
+  <section id="closer" class="closer" aria-labelledby="closer-h">
+    <div class="wrap closer-in" data-reveal>
+      <h2 id="closer-h">Hittat en bil du gillar?</h2>
+      <p>Ring innan du åker hit, så kollar vi att den finns kvar och tar fram den åt dig.</p>
+      <p class="closer-cta"><a class="btn btn-sand" data-tel href="tel:+46102070712">Ring 010-207 07 12</a><a class="btn btn-ghost" href="mailto:info@outletbil.se">Mejla oss</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand"><img src="media/logo.svg" alt="Outletbil" width="150" height="25" loading="lazy"><p>Outletbil Göteborg AB<br>Org.nr 559422-1920<br>Rattgatan 33, 442 40 Kungälv</p></div>
+    <div><h3>Kontakt</h3><p><a data-tel href="tel:+46102070712">010-207 07 12</a><br><a href="mailto:info@outletbil.se">info@outletbil.se</a></p></div>
+    <div><h3>Öppet</h3><p>Vardagar 09–18<br>Lördag 11–15<br>Söndag stängt</p></div>
+    <div><h3>Följ oss</h3><p><a href="https://www.instagram.com/outletbil/" target="_blank" rel="noopener">Instagram</a><br><a href="https://www.facebook.com/profile.php?id=61552047131835" target="_blank" rel="noopener">Facebook</a><br><a href="https://svenskreklamation.se/reklamation/outletbil/" target="_blank" rel="noopener">Reklamation</a></p></div>
+  </div>
+  <p class="wrap foot-note">Bilarna på sidan är en ögonblicksbild av lagret på outletbil.se den 5 december 2026 (demo). Priser och tillgänglighet kan ha ändrats, ring oss för det senaste. Hemsida av <a href="https://www.instagram.com/ela.systems/" target="_blank" rel="noopener">ElaSystems</a>.</p>
+</footer>
+
+<nav class="bar" aria-label="Snabbval">
+  <a class="btn btn-line" data-tel href="tel:+46102070712"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.5 4-2 1.3a11 11 0 0 0 5.9 5.9l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.6 5.5a2 2 0 0 1 2-2z"/></svg>Ring</a>
+  <a class="btn btn-ink" href="#bilar">Se bilarna</a>
+</nav>
+
+<div class="tray" id="tray" hidden><span><b id="trayN">0</b> valda</span><button type="button" class="btn btn-sand" id="trayGo">Jämför</button><button type="button" class="tray-x" id="trayClear" aria-label="Rensa jämförelsen">×</button></div>
+
+<section class="detail" id="detail" aria-labelledby="dTitle"></section>
+<section class="compare" id="compare" aria-labelledby="cmpTitle"></section>
+
+<!--PRIME_JS-->
+<script>
+/*SITE_JS*/
+</script>
+</body>
+</html>
