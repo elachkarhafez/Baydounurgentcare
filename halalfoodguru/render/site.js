@@ -153,6 +153,7 @@ $('#files').addEventListener('change', e => {
   [...e.target.files].filter(f => /^image\//.test(f.type)).slice(0, 10 - files.length).forEach(file => files.push({ file, url: URL.createObjectURL(file) }));
   e.target.value = ''; paintThumbs();
 });
+ask.elements.biz.addEventListener('input', e => { if (e.target.value.trim()) { e.target.removeAttribute('aria-invalid'); $('#askerr').hidden = true; } });
 function readAsk() {
   const v = n => (ask.elements[n].value || '').trim();
   return { biz: v('biz'), city: v('city'), notes: v('notes'), kind: (ask.querySelector('[name=kind]:checked') || {}).value || '' };

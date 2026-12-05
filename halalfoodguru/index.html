@@ -194,6 +194,7 @@ legend{font-size:14px;font-weight:500;margin-bottom:6px}
 .kinds input:focus-visible+span{outline:3px solid var(--brown);outline-offset:2px}
 .attach{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .attach input{position:absolute;width:1px;height:1px;opacity:0}
+.ask label.pick{display:inline-flex;font-weight:600}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px}
 .thumbs:empty{display:none}
 .thumbs li{position:relative;width:64px;height:64px}
@@ -1020,6 +1021,7 @@ $('#files').addEventListener('change', e => {
   [...e.target.files].filter(f => /^image\//.test(f.type)).slice(0, 10 - files.length).forEach(file => files.push({ file, url: URL.createObjectURL(file) }));
   e.target.value = ''; paintThumbs();
 });
+ask.elements.biz.addEventListener('input', e => { if (e.target.value.trim()) { e.target.removeAttribute('aria-invalid'); $('#askerr').hidden = true; } });
 function readAsk() {
   const v = n => (ask.elements[n].value || '').trim();
   return { biz: v('biz'), city: v('city'), notes: v('notes'), kind: (ask.querySelector('[name=kind]:checked') || {}).value || '' };
