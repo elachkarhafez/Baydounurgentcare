@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kings Bakery | Home of the Manouwich, Dearborn and Canton</title>
+<meta name="description" content="Kings Bakery makes the Manouwich: fresh manousheh dough, brick oven baked and rolled to order. Two stores, Dearborn on Greenfield and Canton on Ford Rd. Order online or call.">
+<meta property="og:title" content="Kings Bakery">
+<meta property="og:description" content="Home of the Manouwich. Brick oven, fresh dough, rolled to order in Dearborn and Canton.">
+<meta name="theme-color" content="#FDF60A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* Every fact here comes from Kings Bakery's own material:
+   - prices, items, addresses, phones, hours: the printed menu on kingsbakerywholesale.com/pages/our-menu (Kings_Bakery_Menu-1.jpg / -2.jpg)
+   - online ordering: the "Order in Store" links on kingsbakerywholesale.com (order.online, one per store)
+   - MACRODO numbers: kingsbakerywholesale.com/pages/macrodo-manouwich and their Instagram captions
+   - frozen and spice prices: kingsbakerywholesale.com/products.json */
+window.CONFIG = {
+  name: 'Kings Bakery',
+  ig: 'kings_bakery',
+  fb: 'https://www.facebook.com/p/Kings-Bakery-100063605317143/',
+  shop: 'https://kingsbakerywholesale.com',
+  tz: 'America/Detroit',
+  currency: 'USD',
+  stores: {
+    dearborn: {
+      name: 'Dearborn', street: '4618 Greenfield Rd.', city: 'Dearborn, MI 48126',
+      phone: '+13135513027', phoneLabel: '(313) 551-3027',
+      order: 'https://order.online/store/kings-bakery-home-of-the-manouwich-dearborn-24656737/',
+      maps: 'https://www.google.com/maps/search/?api=1&query=Kings+Bakery+4618+Greenfield+Rd+Dearborn+MI+48126',
+      hours: { mon: null, tue: ['07:00', '18:00'], wed: ['07:00', '18:00'], thu: ['07:00', '18:00'], fri: ['07:00', '18:00'], sat: ['07:00', '17:00'], sun: ['07:00', '16:00'] }
+    },
+    canton: {
+      name: 'Canton', street: '42122 Ford Rd.', city: 'Canton, MI 48187',
+      phone: '+17343593838', phoneLabel: '(734) 359-3838',
+      order: 'https://order.online/store/kings-bakery-canton-24600687/',
+      maps: 'https://www.google.com/maps/search/?api=1&query=Kings+Bakery+42122+Ford+Rd+Canton+MI+48187',
+      hours: { mon: null, tue: ['07:00', '18:00'], wed: ['07:00', '18:00'], thu: ['07:00', '18:00'], fri: ['07:00', '18:00'], sat: ['07:00', '17:00'], sun: ['07:00', '17:00'] }
+    }
+  },
+  holidays: {},
+  cats: [['mw', 'Manouwich'], ['man', 'Manaeesh'], ['pizza', 'Personal pizza'], ['sand', 'Sandwiches'], ['plates', 'Plates'], ['sides', 'Sides']],
+  menu: []
+};
+(function (C) {
+  const RL = [['Regular', 0], ['Long', 3], ['Combo, regular', 4], ['Combo, long', 7]];
+  const mw = [ // [no., name, regular price, macros on MACRODO: cal, protein, net carbs] from the board and their nutrition page
+    [1, 'Meat Shawarma', 12, [746, 73, 15]], [2, 'Chicken Shawarma', 12, [746, 81, 9.8]], [3, 'Falafel', 12, [699, 59, 29]], [4, 'Turkey', 12, [508, 55, 16]],
+    [5, 'Turkey & Bacon', 13, [568, 61, 17]], [6, 'Turkey & Pastrami', 13, [544, 60, 16]], [7, 'Chicken Bacon Ranch', 13, [693, 83, 15]], [8, 'Corned Beef', 12, [616, 71, 16]],
+    [9, 'Mixed Shawarma', 13, [770, 85, 15]], [10, 'Soujouk', 12, [644, 57, 14]], [11, 'Basturma', 13, [619, 62, 8]], [12, 'Kings Royal', 15, [781, 90, 17]],
+    [13, 'Kafta', 12, [610, 55, 13]], [14, 'Makanek', 12, [643, 57, 12]], [15, 'Spicy Potato', 12, [703, 51, 28]], [16, 'Bacon Egg & Cheese', 13, [608, 61, 15]],
+    [17, 'Crispy Buffalo Chicken Bacon Ranch', 14, [842, 75, 44]]];
+  mw.forEach(([n, name, p, m]) => C.menu.push({ id: 'mw' + n, no: n, name: name + ' Manouwich', short: name, desc: '#' + n + ' on the board' + (n === 17 ? ', their best seller' : '') + '. Combo comes with fries and a soda can.', price: p, cat: 'mw', macros: m, options: [{ name: 'Size', choices: RL }] }));
+  C.menu.push({ id: 'mw0', no: 0, name: 'Zaatar Manouwich', short: 'Zaatar', desc: 'Manousheh, oven baked, rolled with fresh veggies. Vegan.', price: 7, cat: 'mw', macros: [404, 28, 9], options: [{ name: 'Size', choices: [['Regular', 0], ['Long', 1.5]] }] });
+  const RLm = (r, l) => [{ name: 'Size', choices: [['Regular', 0], ['Large', +(l - r).toFixed(2)]] }];
+  [['Zaatar', 3, 4.5], ['Zaatar w/ Cheese', 4, 6], ['Zaatar w/ Baked Veggies', 4, 6], ['Cheese', 4, 6], ['Cheese w/ Zaatar', 5, 7], ['Half Cheese, Half Zaatar', 4.5, 6.5], ['Ackawi', 5, 7], ['Mixed Cheese', 5, 7], ['Spinach', 4.5, 6.5], ['Spinach w/ Cheese', 5.5, 7.5],
+   ['Meat', 4.25, 6.25], ['Meat w/ Cheese', 5.25, 7.25], ['Kafta w/ Cheese', 6.5, 8], ['Soujouk w/ Cheese', 6.5, 8], ['Makanek w/ Cheese', 6.5, 8], ['Cheese w/ Pepperoni', 5.5, 8]]
+    .forEach(([n, r, l], i) => C.menu.push({ id: 'man' + i, name: n, desc: 'Flatbread', price: r, cat: 'man', options: RLm(r, l) }));
+  [['Cheese (Mozzarella)', 6, 8], ['Five Cheese', 8, 10], ['Feta & Mozzarella', 7.5, 9], ['Pepperoni & Black Olive', 8, 10], ['Veggie & Black Olive', 7.5, 9], ['Mushroom & Black Olive', 7.5, 9]]
+    .forEach(([n, r, l], i) => C.menu.push({ id: 'pz' + i, name: n, desc: 'Kings personal pizza', price: r, cat: 'pizza', options: RLm(r, l) }));
+  ['Chicken Shawarma', 'Meat Shawarma', 'Falafel', 'Kafta', 'Soujouk', 'Shish Tawook', 'Spicy Potato', 'Makanek', 'Hummus & Tabbouleh']
+    .forEach((n, i) => C.menu.push({ id: 'sw' + i, name: n, desc: 'Sandwich. Combo comes with fries or hummus and a soda can.', price: 6.75, cat: 'sand', options: [{ name: 'Size', choices: [['Sandwich', 0], ['Combo', 6.25]] }] }));
+  [['Chicken Shawarma Plate', 16.99, 'With veggies'], ['Meat Shawarma Plate', 16.99, 'With veggies'], ['Foul', 8.99, 'Breakfast plate, small. Large $15.99'], ['Msabaha', 8.99, 'Breakfast plate, small. Large $15.99'], ['Hummus w/ Meat', 11.99, 'Medium, with veggies and fresh bread. Large $16.99'], ['Chicken Fatoush', 7.99, 'Small. Medium $10.99, large $15.99']]
+    .forEach(([n, p, d], i) => C.menu.push({ id: 'pl' + i, name: n, desc: d, price: p, cat: 'plates' }));
+  [['Hummus', 5], ['Fatoush', 5], ['Tabbouleh', 5], ['French Fries', 5], ['Veggie Plate', 5]]
+    .forEach(([n, p], i) => C.menu.push({ id: 'sd' + i, name: n, desc: 'Small. Medium $7, large $10', price: p, cat: 'sides', options: [{ name: 'Size', choices: [['Small', 0], ['Medium', 2], ['Large', 5]] }] }));
+  C.menu.push({ id: 'sd9', name: 'Falafel, a dozen', desc: '$0.90 each or $10 a dozen', price: 10, cat: 'sides' });
+  C.menu.push({ id: 'sd10', name: 'Chicken Tenders (4 piece)', desc: 'New on the board', price: 7.5, cat: 'sides' });
+})(window.CONFIG);
+</script>
+<!--PRIME_HEAD-->
+<style>
+/*SITE_CSS*/
+</style>
+</head>
+<body>
+<header class="nav" data-intro-after>
+  <a class="brand" href="#top" aria-label="Kings Bakery, back to top"><img src="media/logo.svg" alt="" width="40" height="32"><span>Kings Bakery</span></a>
+  <nav class="links" aria-label="Sections"><a href="#line">Build one</a><a href="#menu-sec">Menu</a><a href="#visit">Stores</a><a href="#home">Frozen &amp; spices</a></nav>
+  <button class="bagbtn" type="button" data-bag aria-label="Open your order">Order <b data-bag-count></b></button>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-in">
+      <div class="marquee">
+        <div id="sign" class="sign" aria-label="Kings Bakery sign. Tap to switch it off and on."><img src="media/logo.svg" alt="Kings Bakery, Taste Royalty"></div>
+        <p class="tapnote">Tap the sign</p>
+      </div>
+      <div class="hero-t" data-intro-after>
+        <h1>Home of the Manouwich</h1>
+        <p class="lede">Fresh dough, a brick oven, your filling, rolled up to order. Two brothers started it in Dearborn and now we're in Canton too.</p>
+        <ul class="opens" aria-label="Open now">
+          <li><a href="#visit"><i></i><b>Dearborn</b> <span data-open="dearborn">checking hours</span></a></li>
+          <li><a href="#visit"><i></i><b>Canton</b> <span data-open="canton">checking hours</span></a></li>
+        </ul>
+        <p class="ctas"><a class="cta" href="#line">Build your Manouwich</a><button class="cta ghost" type="button" data-bag>Order online</button></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="line" class="line" aria-labelledby="line-h">
+    <div class="wrap">
+      <h2 id="line-h">Make yours on the line</h2>
+      <p class="sub">Pick the dough and a filling and watch it go in the oven. This is how every one is made at the counter, by hand, one at a time.</p>
+      <div class="bench">
+        <div class="stage" aria-hidden="true">
+          <svg id="stage" viewBox="0 0 400 250" role="img"></svg>
+          <p class="cue" id="cue">Grab a dough ball</p>
+        </div>
+        <div class="panel" id="panel">
+          <div class="pick">
+            <h3>1. Dough</h3>
+            <div class="chips" data-group="dough" role="radiogroup" aria-label="Dough">
+              <button type="button" role="radio" aria-checked="true" data-v="trad">Traditional</button>
+              <button type="button" role="radio" aria-checked="false" data-v="macro">MACRODŌ protein</button>
+            </div>
+          </div>
+          <div class="pick">
+            <h3>2. Filling <small>the numbers from the board</small></h3>
+            <div class="chips scroll" data-group="fill" role="radiogroup" aria-label="Filling" id="fills"></div>
+          </div>
+          <div class="pick">
+            <h3>3. Extras</h3>
+            <div class="chips" data-group="extra" aria-label="Extras" id="extras"></div>
+          </div>
+          <div class="pick">
+            <h3>4. Size</h3>
+            <div class="chips" data-group="size" role="radiogroup" aria-label="Size" id="sizes"></div>
+          </div>
+          <div class="ticket" aria-live="polite">
+            <div class="tk-top"><b id="tk-name">Pick a filling</b><span id="tk-price"></span></div>
+            <p id="tk-meta" class="tk-meta"></p>
+            <div class="tk-act">
+              <button type="button" class="cta" id="bake">Bake it</button>
+              <button type="button" class="cta ghost" id="add" disabled>Add to order</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu-sec" class="board" aria-labelledby="menu-h">
+    <div class="wrap">
+      <h2 id="menu-h">The whole board</h2>
+      <p class="sub">Same prices as the printed menu in the store. Prices can be a little different between Dearborn and Canton.</p>
+      <div id="menu"></div>
+      <figure class="royal"><img src="media/royal.webp" alt="The Kings Royal Manouwich laid open on a wood board, before it gets rolled" width="870" height="336" loading="lazy"><figcaption>#12, the Kings Royal, before it gets rolled</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="story" class="story" aria-labelledby="story-h">
+    <div class="wrap">
+      <h2 id="story-h">Ali, Hassan and a brick oven</h2>
+      <p class="sub">Kings started with family recipes in a small shop on Greenfield. The dough is made fresh every day and every Manouwich gets built when you order it.</p>
+      <div class="rail" id="rail" tabindex="0" aria-label="Photos from the kitchen">
+        <figure><img src="media/brothers.webp" alt="Ali and Hassan in red Kings shirts in front of the brick oven" width="1100" height="822" loading="lazy"><figcaption>The brothers at the oven</figcaption></figure>
+        <figure><img src="media/dough-ball.webp" alt="Holding a fresh dough ball in the kitchen, wearing a Kings Bakery shirt" width="760" height="760" loading="lazy"><figcaption>Every one starts as a dough ball</figcaption></figure>
+        <figure><img src="media/stretch.webp" alt="Stretching flatbread dough out on a long wooden peel" width="760" height="760" loading="lazy"><figcaption>Stretched out on the peel, then into the oven</figcaption></figure>
+      </div>
+      <div class="dots" id="dots"><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section id="macro" class="macro" aria-labelledby="macro-h">
+    <div class="wrap">
+      <h2 id="macro-h">MACRODŌ, our protein dough</h2>
+      <p class="sub">We went back to the drawing board on a healthy dough. You can ask for any regular size item on MACRODŌ.</p>
+      <ul class="stats">
+        <li><b>140</b><span>calories</span></li>
+        <li><b>25g</b><span>protein</span></li>
+        <li><b>2g</b><span>net carbs</span></li>
+        <li><b>0g</b><span>added sugar</span></li>
+      </ul>
+      <p class="fine">Per dough, from Kings' own numbers. MACRODŌ runs at 160% hydration with added fiber, our traditional dough is 60%. <a href="https://kingsbakerywholesale.com/pages/macrodo-manouwich" target="_blank" rel="noopener">Full Manouwich macros</a></p>
+      <a class="press" href="https://www.metrotimes.com/food-drink/kings-bakery-reinvents-the-shawarma-9103160/" target="_blank" rel="noopener">
+        <span class="press-k">Metro Times</span>
+        <span class="press-t">King's Bakery reinvents the shawarma in Dearborn</span>
+        <span class="press-r">Read it</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="visit" class="visit" aria-labelledby="visit-h">
+    <div class="wrap">
+      <h2 id="visit-h">Two stores</h2>
+      <p class="sub">Closed Mondays. Last kitchen call is 30 minutes before close.</p>
+      <div class="rail stores" id="stores" tabindex="0" aria-label="Our stores"></div>
+      <div class="dots" id="sdots"><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section id="home" class="home" aria-labelledby="home-h">
+    <div class="wrap">
+      <h2 id="home-h">Kings in your freezer</h2>
+      <p class="sub">Loved them at the bakery? Our frozen dough, manaeesh and spice mixes ship to you. $30 minimum shipping, shipped Mondays so it gets there fresh. Local delivery within 25 miles, $50 minimum.</p>
+      <div class="rail shop" id="shop" tabindex="0" aria-label="Frozen and spice products">
+        <a href="https://kingsbakerywholesale.com/products/kings-frozen-dough" target="_blank" rel="noopener"><img src="media/shop/kings-frozen-dough.webp" alt="" width="420" height="420" loading="lazy"><b>Frozen dough balls</b><span>6 pcs · $8.00</span></a>
+        <a href="https://kingsbakerywholesale.com/products/frozen-mini-zaatar" target="_blank" rel="noopener"><img src="media/shop/frozen-mini-zaatar.webp" alt="" width="420" height="420" loading="lazy"><b>6" zaatar manaeesh</b><span>3 pcs · $7.00</span></a>
+        <a href="https://kingsbakerywholesale.com/products/frozen-cheese-pies" target="_blank" rel="noopener"><img src="media/shop/frozen-cheese-pies.webp" alt="" width="420" height="420" loading="lazy"><b>6" cheese manaeesh</b><span>3 pcs · $7.50</span></a>
+        <a href="https://kingsbakerywholesale.com/products/spinach-and-feta-cheese-croissant" target="_blank" rel="noopener"><img src="media/shop/spinach-and-feta-cheese-croissant.webp" alt="" width="420" height="420" loading="lazy"><b>Spinach &amp; feta croissant</b><span>2 pcs · $9.00</span></a>
+        <a href="https://kingsbakerywholesale.com/products/zaatar-spice-mix" target="_blank" rel="noopener"><img src="media/shop/zaatar-spice-mix.webp" alt="" width="420" height="420" loading="lazy"><b>Premium zaatar blend</b><span>$7.00</span></a>
+        <a href="https://kingsbakerywholesale.com/products/kings-chicken-shawarma-mix" target="_blank" rel="noopener"><img src="media/shop/kings-chicken-shawarma-mix.webp" alt="" width="420" height="420" loading="lazy"><b>Chicken shawarma mix</b><span>$10.99</span></a>
+        <a href="https://kingsbakerywholesale.com/products/kings-beef-shawarma-mix" target="_blank" rel="noopener"><img src="media/shop/kings-beef-shawarma-mix.webp" alt="" width="420" height="420" loading="lazy"><b>Beef shawarma mix</b><span>$10.99</span></a>
+      </div>
+      <div class="dots" id="pdots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="ctas"><a class="cta" href="https://kingsbakerywholesale.com" target="_blank" rel="noopener">Shop kingsbakerywholesale.com</a></p>
+    </div>
+  </section>
+
+  <section id="closer" class="closer">
+    <div class="wrap">
+      <h2>Come hungry, leave happy</h2>
+      <p class="sub">Halal. Made to order, fresh daily.</p>
+      <p class="ctas"><button class="cta" type="button" data-bag>Start an order</button><button class="cta ghost" type="button" data-callsheet>Call a store</button></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="media/logo.svg" alt="Kings Bakery" width="80" height="64" loading="lazy">
+    <p>4618 Greenfield Rd., Dearborn · 42122 Ford Rd., Canton</p>
+    <p><a href="https://www.instagram.com/kings_bakery/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/p/Kings-Bakery-100063605317143/" target="_blank" rel="noopener">Facebook</a> · <a href="https://kingsbakerywholesale.com" target="_blank" rel="noopener">Wholesale</a></p>
+    <p class="credit">Manouwich® is a Kings Bakery trademark. Site by <a href="https://www.instagram.com/ela.systems/" target="_blank" rel="noopener">ElaSystems</a></p>
+  </div>
+</footer>
+
+<nav class="bar" aria-label="Quick actions">
+  <button class="cta" type="button" data-bag>Order <b data-bag-count></b></button>
+  <button class="cta ghost" type="button" data-callsheet>Call or directions</button>
+</nav>
+
+<div class="callsheet" id="callsheet" aria-labelledby="cs-h">
+  <div class="pr-sheet-top"><h3 id="cs-h">Which Kings?</h3><button type="button" class="pr-x" data-close aria-label="Close">&times;</button></div>
+  <div id="cs-body"></div>
+</div>
+
+<!--PRIME_JS-->
+<script>
+/*SITE_JS*/
+</script>
+</body>
+</html>
