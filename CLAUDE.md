@@ -6,6 +6,8 @@ Each folder is a single-file client website built with the `ela-studio` skill (`
 
 The user wants sites in about 10 minutes. Every new build uses `kit/research/brand.mjs` for research, `kit/prime/` (scaffold, trace, shared engine) for plumbing, and `kit/qa/quick.mjs` as the default check (plus `--live` after deploy). Run the full multi-size QA matrix only when the user asks for "full QA". The look and concept stay unique per site. See the top of `.claude/skills/ela-studio/SKILL.md`.
 
+Fast never means thin. The user said about a "quick" build: "This needs to look like an experience, and it looks like a cheap excuse of a website." Even when asked for speed, every site must feel like an experience: a hero with real motion built from their own content (not just a headline and buttons), choreographed reveals in every section, and a rich signature interaction with smooth transitions. Cut research time and QA breadth to go faster, never the experience.
+
 ## Standing rule: buyers get a "send us your photos" demo (newest)
 
 The user said: "for any pawn shop or jewelry shop or anything that they like buy stuff from people, you add and attach your picture here ... the demo. Where people can attach their pictures."
