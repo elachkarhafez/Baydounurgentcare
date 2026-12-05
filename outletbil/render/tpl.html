@@ -49,11 +49,11 @@ window.STOCK = /*STOCK*/;
 <body>
 <a class="skiplink" href="#bilar">Hoppa till bilarna</a>
 <header class="nav">
-  <i class="nav-bg" data-intro-after></i>
+  <i class="nav-bg" data-intro-after></i><i class="nav-prog" id="navProg"></i>
   <div class="nav-in">
     <a id="sign" class="brand" href="#top" aria-label="Outletbil, till toppen"><img src="media/logo.svg" alt="Outletbil" width="194" height="32"></a>
     <nav class="nav-links" aria-label="Huvudmeny">
-      <a href="#bilar">Bilar</a><a href="#finans">Finansiering</a><a href="#salj">Sälj din bil</a><a href="#hitta">Hitta hit</a>
+      <a href="#bilar">Bilar</a><a href="#finans">Finansiering</a><a href="#salj">Sälj din bil</a><a href="#hitta">Hitta hit</a><a class="nav-cta" href="#bilar">Se bilarna</a>
     </nav>
     <a class="nav-call" data-tel href="tel:+46102070712" aria-label="Ring Outletbil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.5 4-2 1.3a11 11 0 0 0 5.9 5.9l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.6 5.5a2 2 0 0 1 2-2z"/></svg><span>010-207 07 12</span></a>
   </div>
@@ -67,14 +67,20 @@ window.STOCK = /*STOCK*/;
       <p class="hero-sub">Just nu står <b data-count>73</b> bilar inne hos oss i Kungälv. Vi tar emot alla inbyten och hjälper dig med finansieringen.</p>
       <p class="hero-cta"><a class="btn btn-ink" href="#bilar">Se bilarna</a><a class="btn btn-line" data-tel href="tel:+46102070712">Ring 010-207 07 12</a></p>
     </div>
-    <div class="stage" data-intro-after aria-roledescription="karusell" aria-label="Senast inne">
-      <div class="stage-track" id="stage"></div>
-      <div class="stage-ui wrap">
-        <span class="stage-tag">Senast inne</span>
-        <div class="stage-dots" id="stageDots"></div>
-        <div class="stage-arrows"><button type="button" class="arw" data-stage="-1" aria-label="Föregående bil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="arw" data-stage="1" aria-label="Nästa bil"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
-      </div>
+    <div class="show" id="showWrap" data-intro-after aria-roledescription="karusell" aria-label="Senast inne">
+      <div class="show-bg" id="showBg" aria-hidden="true"></div>
+      <div class="show-stage" id="show"></div>
+      <span class="show-tag">Senast inne</span>
     </div>
+    <div class="wrap show-info" data-intro-after>
+      <div class="si-plate" id="showInfo" aria-live="polite"></div>
+      <div class="si-ctl"><div class="stage-dots" id="stageDots"></div><div class="stage-arrows"><button type="button" class="arw" data-stage="-1" aria-label="Föregående bil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="arw" data-stage="1" aria-label="Nästa bil"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+    </div>
+    <ul class="wrap stats" id="stats" aria-label="Lagret just nu">
+      <li><b data-stat="n">0</b><span>bilar i lager</span></li>
+      <li><b><span data-stat="min">0</span> kr</b><span>billigaste bilen</span></li>
+      <li><b data-stat="year">0</b><span>nyaste årsmodell</span></li>
+    </ul>
   </section>
 
   <section id="bilar" class="lot" aria-labelledby="lot-h">
@@ -87,9 +93,9 @@ window.STOCK = /*STOCK*/;
         <aside class="filters" id="filters" aria-label="Filter">
           <div class="f-sheet-top"><h3>Filter</h3><button type="button" class="pr-x" data-close aria-label="Stäng filter">×</button></div>
           <label class="f-block"><span class="f-l">Märke</span><select id="fBrand"><option value="">Alla märken</option></select></label>
-          <div class="f-block"><span class="f-l" id="fMaxL"><span id="fMaxT">Pris högst</span> <b id="fMaxV"></b></span><input type="range" id="fMax" aria-labelledby="fMaxL"></div>
-          <div class="f-block"><span class="f-l" id="fYearL">Årsmodell från <b id="fYearV"></b></span><input type="range" id="fYear" aria-labelledby="fYearL"></div>
-          <div class="f-block"><span class="f-l" id="fMilL">Miltal högst <b id="fMilV"></b></span><input type="range" id="fMil" aria-labelledby="fMilL"></div>
+          <div class="f-block"><span class="f-l" id="fMaxL"><span id="fMaxT">Pris högst</span> <b id="fMaxV"></b></span><div class="hist" id="hMax" aria-hidden="true"></div><input type="range" id="fMax" aria-labelledby="fMaxL"></div>
+          <div class="f-block"><span class="f-l" id="fYearL">Årsmodell från <b id="fYearV"></b></span><div class="hist" id="hYear" aria-hidden="true"></div><input type="range" id="fYear" aria-labelledby="fYearL"></div>
+          <div class="f-block"><span class="f-l" id="fMilL">Miltal högst <b id="fMilV"></b></span><div class="hist" id="hMil" aria-hidden="true"></div><input type="range" id="fMil" aria-labelledby="fMilL"></div>
           <fieldset class="f-block"><legend class="f-l">Kaross</legend><div class="f-opts" id="fBody"></div></fieldset>
           <fieldset class="f-block"><legend class="f-l">Drivmedel</legend><div class="f-opts" id="fFuel"></div></fieldset>
           <div class="f-foot"><button type="button" class="btn btn-line" id="fReset">Rensa filter</button><button type="button" class="btn btn-ink f-done" data-close>Visa <span data-shown>73</span> bilar</button></div>
@@ -131,7 +137,7 @@ window.STOCK = /*STOCK*/;
         <label class="budget-l" for="budget">Högst <output id="budgetOut">3 000 kr/mån</output></label>
         <input type="range" id="budget" min="1000" max="12000" step="250" value="3000">
         <p class="budget-res"><b id="budgetN">0</b> <span id="budgetW">bilar</span> ryms i budgeten</p>
-        <ul class="budget-thumbs" id="budgetThumbs" aria-hidden="true"></ul>
+        <ul class="budget-row" id="budgetThumbs" aria-label="Bilar som ryms i budgeten"></ul>
         <button type="button" class="btn btn-ink" id="budgetGo">Visa bilarna</button>
         <p class="fine">Räkneexempel med värdena från Santanders kalkylator på outletbil.se: 20 % kontantinsats, 72 månader och 3,95 % ränta. Uppläggnings- och administrationsavgift tillkommer. Fråga säljaren om dagsaktuell ränta.</p>
       </div>
@@ -151,19 +157,38 @@ window.STOCK = /*STOCK*/;
         </ol>
       </div>
       <form class="sellform" id="sellform" novalidate data-reveal style="--d:.08s">
-        <label class="plate-l" for="reg">Regnummer</label>
-        <div class="plate"><span class="plate-eu" aria-hidden="true"><svg viewBox="0 0 20 20"><g fill="#FFCC00"></g></svg><b>S</b></span><input id="reg" name="reg" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC 123" required><span class="plate-ghost" aria-hidden="true"></span></div>
-        <div class="row2">
-          <label class="fld"><span>Mätarställning (mil)</span><input id="mil" name="mil" inputmode="numeric" placeholder="t.ex. 9 800" required></label>
-          <label class="fld"><span>Telefon</span><input id="tel" name="tel" type="tel" autocomplete="tel" required></label>
-        </div>
-        <label class="fld"><span>Namn</span><input id="nm" name="nm" autocomplete="name" required></label>
-        <label class="fld"><span>E-post</span><input id="em" name="em" type="email" autocomplete="email" required></label>
-        <label class="fld"><span>Beskriv din bil</span><textarea id="desc" name="desc" rows="3" placeholder="Skick, service, vinterdäck, eventuella skador" required></textarea></label>
-        <label class="fld"><span>Bil du är intresserad av (frivilligt)</span><input id="want" name="want" placeholder="Valfritt"></label>
+        <div class="sf-head"><ol class="stepper" id="stepper"><li class="on">Bilen</li><li>Bilder</li><li>Skick</li><li>Kontakt</li></ol><i class="stepper-bar"><b id="stepBar"></b></i></div>
+        <div class="steps-vp" id="stepsVp"><div class="steps" id="steps">
+          <fieldset class="step" data-step="0"><legend class="vh">Steg 1 av 4, bilen</legend>
+            <label class="plate-l" for="reg">Regnummer</label>
+            <div class="plate" id="plate"><span class="plate-eu" aria-hidden="true"><svg viewBox="0 0 20 20"><g fill="#FFCC00"></g></svg><b>S</b></span><span class="plate-chars" id="plateChars" aria-hidden="true"></span><input id="reg" name="reg" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="regHelp"><i class="plate-shine"></i></div>
+            <p class="fine" id="regHelp">Tre bokstäver och tre siffror, eller två siffror och en bokstav på slutet.</p>
+            <label class="fld"><span>Mätarställning (mil)</span><input id="mil" name="mil" inputmode="numeric" placeholder="t.ex. 9 800"></label>
+          </fieldset>
+          <fieldset class="step" data-step="1"><legend class="vh">Steg 2 av 4, bilder</legend>
+            <label class="drop" for="photos" id="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><b>Lägg till bilder på bilen</b><span>Ta bilder med kameran eller välj från telefonen. Utsidan runt om, interiören och mätaren räcker långt.</span></label>
+            <input class="vh" type="file" id="photos" accept="image/*" multiple>
+            <ul class="shots" id="shots"></ul>
+            <p class="fine">Bilderna stannar i din telefon tills du skickar dem själv. Ingenting laddas upp till oss här.</p>
+          </fieldset>
+          <fieldset class="step" data-step="2"><legend class="vh">Steg 3 av 4, skick</legend>
+            <label class="fld"><span>Beskriv din bil</span><textarea id="desc" name="desc" rows="3" placeholder="Skick, service, vinterdäck, eventuella skador"></textarea></label>
+            <label class="fld"><span>Vad vill du ha för bilen? (frivilligt)</span><input id="ask" name="ask" inputmode="numeric" placeholder="t.ex. 95 000 kr"></label>
+            <label class="fld"><span>Bil du är intresserad av (frivilligt)</span><input id="want" name="want" placeholder="Valfritt"></label>
+          </fieldset>
+          <fieldset class="step" data-step="3"><legend class="vh">Steg 4 av 4, kontakt</legend>
+            <label class="fld"><span>Namn</span><input id="nm" name="nm" autocomplete="name"></label>
+            <div class="row2">
+              <label class="fld"><span>Telefon</span><input id="tel" name="tel" type="tel" autocomplete="tel"></label>
+              <label class="fld"><span>E-post</span><input id="em" name="em" type="email" autocomplete="email"></label>
+            </div>
+            <div class="sum" id="sum"></div>
+          </fieldset>
+        </div></div>
+        <div class="sf-done" id="sfDone" hidden><h3>Klart att skicka</h3><p id="sfDoneTxt"></p><p class="sf-done-a"><a class="btn btn-line" data-tel href="tel:+46102070712">Ring istället</a><button type="button" class="btn btn-ink" id="sfAgain">Skicka igen</button></p></div>
         <p class="form-err" id="formErr" role="alert" hidden></p>
-        <button class="btn btn-ink btn-wide" type="submit">Skicka till Outletbil</button>
-        <p class="fine">Knappen öppnar ett färdigskrivet mejl till info@outletbil.se. Bifoga gärna bilder i mejlet, eller använd <a href="https://outletbil.se/vi-koper-din-bil/" target="_blank" rel="noopener">formuläret på outletbil.se</a>.</p>
+        <div class="step-nav" id="stepNav"><button type="button" class="btn btn-line" id="stepBack">Tillbaka</button><button type="button" class="btn btn-ink" id="stepNext">Nästa</button></div>
+        <p class="fine">Demo: sista steget öppnar ett färdigskrivet mejl till info@outletbil.se, eller delar bilderna direkt där telefonen klarar det. Du kan också använda <a href="https://outletbil.se/vi-koper-din-bil/" target="_blank" rel="noopener">formuläret på outletbil.se</a>.</p>
       </form>
     </div>
   </section>

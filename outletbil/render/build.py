@@ -15,6 +15,10 @@ sys.path.insert(0, kit)
 from sitebuild import build
 
 SITE = os.path.dirname(HERE)
+# site.css is v1 (layout, tokens, sections); site2.css is v2 (showroom, choreography, premium flows). sitebuild reads
+# render/site.css only, so the two are joined into it under a marker on every build.
+css = open(os.path.join(HERE, 'site.css')).read().split('\n/*V2*/\n')[0]
+open(os.path.join(HERE, 'site.css'), 'w').write(css + '\n/*V2*/\n' + open(os.path.join(HERE, 'site2.css')).read())
 # favicon: their own favicon is the white O on black
 build(SITE, key='outletbil', favicon={'parts': ['o'], 'bg': '#030712', 'pad': .18, 'rx': .18})
 
