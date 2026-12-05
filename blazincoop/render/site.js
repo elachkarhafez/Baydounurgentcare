@@ -203,7 +203,7 @@ function pack(first) {
     } else {
       drop(bowl(200, 176), t, 260); t += 600;
     }
-    if (sweet) { drop(sweetCup(deal === 'caesar' ? 330 : 88, deal === 'caesar' ? 246 : 250, sweet), t, 160); t += 260; }
+    if (sweet) { drop(sweetCup(deal === 'caesar' ? 74 : 88, deal === 'caesar' ? 238 : 250, sweet), t, 160); t += 260; }
     built = true;
   }, out);
 }
