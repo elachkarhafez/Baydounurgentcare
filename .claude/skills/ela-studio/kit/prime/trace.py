@@ -188,8 +188,12 @@ def rebox(p):
 for s in spec.get('split', []):
     p = byid(s['from']); x0, y0, x1, y1 = [int(round(v * K)) for v in s['bbox']]
     box = np.zeros_like(p['m']); box[y0:y1, x0:x1] = True
-    q = dict(p, m=p['m'] & box, id=s['id']); p['m'] = p['m'] & ~box
-    rebox(q); rebox(p); parts.insert(next(k for k, x in enumerate(parts) if x is p) + 1, q)
+    q = dict(p, m=p['m'] & box, id=s['id'])
+    if not q['m'].any():  # nothing of that part inside the box: skip it (a later drop/group of the id is skipped too)
+        print('spec: split %s from %s is empty, skipped' % (s['id'], s['from'])); continue
+    p['m'] = p['m'] & ~box
+    if p['m'].any(): rebox(p)
+    rebox(q); parts.insert(next(k for k, x in enumerate(parts) if x is p) + 1, q)
 for s in spec.get('merge', []):
     ps = [byid(i) for i in s['ids']]
     for q in ps[1:]:
@@ -203,7 +207,8 @@ for i, f in spec.get('fills', {}).items():
     byid(i)['fill'] = f
 for g, ids in spec.get('groups', {}).items():
     for i in ids:
-        byid(i)['group'] = g
+        if any(p['id'] == i for p in parts):  # ids of skipped (empty) splits are left out quietly
+            byid(i)['group'] = g
 if spec.get('order'):
     first = [byid(i) for i in spec['order']]
     parts = first + [p for p in parts if not any(p is f for f in first)]
