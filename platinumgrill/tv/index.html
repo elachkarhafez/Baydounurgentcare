@@ -44,7 +44,7 @@ body.full video{object-fit:contain}
     <button role="tab" aria-selected="false" data-i="1">2. Bowls, pitas &amp; salads</button>
     <button role="tab" aria-selected="false" data-i="2">3. Burgers, subs &amp; wraps</button>
   </div>
-  <div class="screen"><video id="v" autoplay muted loop playsinline preload="auto" poster="media/tv1-breakfast.jpg" src="media/tv1-breakfast.mp4"></video></div>
+  <div class="screen"><video id="v" autoplay muted loop playsinline controls preload="metadata" poster="media/tv1-breakfast.jpg" src="media/tv1-breakfast-720.mp4"></video></div>
   <div class="row">
     <a class="dl" id="dl" href="media/tv1-breakfast.mp4" download>Download this screen (1080p MP4)</a>
     <a class="dl alt" id="full" href="?tv=1">Open full screen</a>
@@ -53,10 +53,11 @@ body.full video{object-fit:contain}
 </main>
 <script>
 const S=['tv1-breakfast','tv2-bowls-pitas','tv3-burgers-wraps'],v=document.getElementById('v'),dl=document.getElementById('dl'),full=document.getElementById('full'),tabs=[...document.querySelectorAll('.tabs button')];
-function pick(i){tabs.forEach((b,k)=>b.setAttribute('aria-selected',k===i));v.poster='media/'+S[i]+'.jpg';v.src='media/'+S[i]+'.mp4';v.play().catch(()=>{});dl.href='media/'+S[i]+'.mp4';full.href='?tv='+(i+1)}
+function pick(i){tabs.forEach((b,k)=>b.setAttribute('aria-selected',k===i));v.poster='media/'+S[i]+'.jpg';v.src='media/'+S[i]+(document.body.classList.contains('full')?'':'-720')+'.mp4';v.play().catch(()=>{});dl.href='media/'+S[i]+'.mp4';full.href='?tv='+(i+1)}
 tabs.forEach((b,i)=>b.addEventListener('click',()=>pick(i)));
 const q=+new URLSearchParams(location.search).get('tv');
-if(q>=1&&q<=3){document.body.classList.add('full');pick(q-1)}
+if(q>=1&&q<=3){document.body.classList.add('full');v.removeAttribute('controls');pick(q-1)}
+v.play().catch(()=>{});
 </script>
 </body>
 </html>
