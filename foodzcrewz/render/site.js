@@ -106,6 +106,16 @@ const foodz = S.pick('foodz'), crewz = S.pick('crewz'), dot = S.parts.dot;
 const pullKF = dir => [{ transform: 'translateX(0px)' }, { transform: `translateX(${dir * D}px)`, offset: .46, easing: 'cubic-bezier(.3,0,.2,1)' }, { transform: `translateX(${dir * D * 1.02}px)`, offset: .6, easing: 'cubic-bezier(.5,0,.2,1.4)' }, { transform: `translateX(${-dir * D * .05}px)`, offset: .8 }, { transform: `translateX(${dir * D * .015}px)`, offset: .9 }, { transform: 'translateX(0px)' }];
 const crumbCols = ['#f8c187', '#a64602', '#dccdab', '#8b5937'];
 
+/* a tap or key that lands while the cover waits for the font still skips the opening once it starts */
+let early = false;
+const earlySkip = e => { if (!window.__intro && document.documentElement.classList.contains('pr-intro') && !(e.key && ['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key))) early = true; };
+addEventListener('pointerdown', earlySkip, true); addEventListener('keydown', earlySkip, true);
+const earlyT = setInterval(() => {
+  if (window.__intro && early && !window.__intro.done) window.__intro.finish();
+  if (window.__intro || !document.documentElement.classList.contains('pr-intro')) { if (window.__intro || !early) { clearInterval(earlyT); removeEventListener('pointerdown', earlySkip, true); removeEventListener('keydown', earlySkip, true); } }
+}, 40);
+setTimeout(() => clearInterval(earlyT), 6000);
+
 const PULL = 1.0, PD = .78, SNAP = PULL + PD * .6;
 Sign.intro(sign, LOGO, {
   exit: 'split',
@@ -375,3 +385,9 @@ const sio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersectin
 $$('.sec').forEach(s => RM ? s.classList.add('on') : sio.observe(s));
 UI.bar($('.bar'), '#closer, footer');
 UI.reveal();
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return;
+  const t = a.getAttribute('href') === '#top' ? document.body : $(a.getAttribute('href')); if (!t) return;
+  e.preventDefault();
+  if (t === document.body) scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); else t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+});
