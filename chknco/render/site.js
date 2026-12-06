@@ -27,7 +27,7 @@ function wingBeat(ctx, b) {
   return b.at + b.dur + .14;
 }
 let heroStarted = false;
-const afterIntro = () => startHero();
+const afterIntro = () => setTimeout(startHero, 0);
 Sign.intro(sign, LOGO, {
   mount: { label: C.name, glow: false, strokeColor: '#0E0D0B', strokeWidth: 1.2 },
   exit: 'split',
