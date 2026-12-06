@@ -116,16 +116,16 @@ const earlyT = setInterval(() => {
 }, 40);
 setTimeout(() => clearInterval(earlyT), 6000);
 
-const PULL = 1.0, PD = .78, SNAP = PULL + PD * .6;
+const PULL = .88, PD = .7, SNAP = PULL + PD * .6;
 Sign.intro(sign, LOGO, {
   exit: 'split',
-  handoff: { at: 1.84, dur: .55 },
+  handoff: { at: 1.66, dur: .5 },
   stageWidth: Math.min(innerWidth * .66, 760),
   beats: [
-    { type: 'trace', target: '*', order: 'x', at: 0, dur: .55, stagger: .035 },
-    { type: 'custom', at: .3, run(c) { c.pick('*').forEach((x, k) => c.animate(x.lit, [{ opacity: 0 }, { opacity: 1 }], { at: .3 + k * .035, dur: .3 })); return .95; } },
-    { type: 'rise', target: '*', order: 'x', at: .22, dur: .45, stagger: .035, dy: 120 },
-    { type: 'particles', from: [CX, 60], shape: 'crumb', count: 22, color: crumbCols, angle: 90, spread: 200, speed: 500, gravity: 5200, size: 60, life: .7, at: .45, dur: .4 },
+    { type: 'trace', target: '*', order: 'x', at: 0, dur: .5, stagger: .03 },
+    { type: 'custom', at: .3, run(c) { c.pick('*').forEach((x, k) => c.animate(x.lit, [{ opacity: 0 }, { opacity: 1 }], { at: .26 + k * .03, dur: .28 })); return .85; } },
+    { type: 'rise', target: '*', order: 'x', at: .18, dur: .42, stagger: .03, dy: 120 },
+    { type: 'particles', from: [CX, 60], shape: 'crumb', count: 22, color: crumbCols, angle: 90, spread: 200, speed: 500, gravity: 5200, size: 60, life: .7, at: .4, dur: .35 },
     { type: 'custom', at: PULL, run(c) {
       foodz.forEach(x => c.animate(x.g, pullKF(-1), { at: PULL, dur: PD, ease: 'linear' }));
       crewz.forEach(x => c.animate(x.g, pullKF(1), { at: PULL, dur: PD, ease: 'linear' }));
@@ -139,9 +139,9 @@ Sign.intro(sign, LOGO, {
       });
       return SNAP + .32;
     } },
-    { type: 'particles', from: [CX, CY + 110], shape: 'dot', count: 6, color: ['#f8c187', '#fde7c0'], angle: 90, spread: 40, speed: 120, gravity: 2600, size: 30, life: .6, at: 1.22, dur: .2 },
+    { type: 'particles', from: [CX, CY + 110], shape: 'dot', count: 6, color: ['#f8c187', '#fde7c0'], angle: 90, spread: 40, speed: 120, gravity: 2600, size: 30, life: .6, at: 1.08, dur: .2 },
     { type: 'particles', from: 'dot', shape: 'crumb', count: 20, color: crumbCols, spread: 360, speed: 1500, size: 75, life: .8, at: SNAP, dur: .06 },
-    { type: 'sweep', at: 1.58, dur: .45 }
+    { type: 'sweep', at: 1.4, dur: .42 }
   ],
   onDone: heroIn
 });
