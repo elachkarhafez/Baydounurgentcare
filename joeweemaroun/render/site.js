@@ -46,7 +46,7 @@ Sign.intro(sign, LOGO, {
     { type: 'particles', from: 'word', shape: 'star', count: 10, color: ['#DB4581', '#C99A5B', '#5D6131'], at: 1.05, dur: .3, life: .8, spread: 160, angle: -90 },
     { type: 'sweep', at: 1.3, dur: .45 }
   ],
-  onDone: startHero
+  onDone: () => setTimeout(startHero, 0)
 });
 setTimeout(() => { if (!heroStarted && !H.classList.contains('pr-intro')) startHero(); }, 300);
 const brand = $('.brand');
@@ -105,8 +105,8 @@ turnsEl.innerHTML = C.turns.map(t => `<button class="turn" type="button" role="t
 const tBtns = $$('.turn', turnsEl);
 function drawCoil() {
   const sum = S.reduce((a, s) => a + s.w, 0);
-  let x0 = 8;
-  const span = W - 16;
+  let x0 = 26;
+  const span = W - 52;
   S.forEach((s, i) => {
     const zw = span * s.w / sum;
     const stretch = s.w;
@@ -261,3 +261,15 @@ if (cp.length) {
 /* ---------- page machinery ---------- */
 UI.bar($('.bar'), '.hero-cta, #brief, #closer, footer');
 UI.reveal();
+/* reveal fallback: anything on screen or above it shows, and a jump (anchor link, scrollTo) shows it at once, so no
+   section is ever an empty box waiting for gradual scrolling */
+function sweep(jump) {
+  $$('[data-reveal]:not(.in)').forEach(el => {
+    if (el.getBoundingClientRect().top < innerHeight * .95) { if (jump) el.classList.add('now'); el.classList.add('in'); }
+  });
+}
+let lastY = scrollY;
+addEventListener('scroll', () => { const j = Math.abs(scrollY - lastY) > innerHeight * .5; lastY = scrollY; sweep(j); }, { passive: true });
+addEventListener('hashchange', () => sweep(true));
+addEventListener('load', () => sweep(true));
+sweep(true);
