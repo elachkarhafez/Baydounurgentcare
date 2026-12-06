@@ -70,7 +70,7 @@ section[id]{scroll-margin-top:64px}
 .proofbar b{color:var(--cyan)}
 .wmark{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;background:rgba(13,16,20,.82);color:#fff;font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px;pointer-events:none;transition:transform .3s var(--ease)}
 .wmark i{font-style:normal;color:var(--cyan)}
-body.has-bar .wmark{transform:translateY(-62px)}
+body.has-bar .wmark{transform:translateY(-70px)}
 .wm{position:relative;overflow:hidden}
 .wm::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.16;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='150'%3E%3Ctext x='10' y='80' transform='rotate(-24 130 75)' font-family='Helvetica,Arial' font-weight='700' font-size='15' fill='white'%3EElaSystems · Design proof%3C/text%3E%3C/svg%3E")}
@@ -535,7 +535,7 @@ const cio = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return; cio.unobserve(e.target);
   const el = e.target, to = +el.dataset.count, f = el.dataset.fmt; if (RM) return;
   const t0 = performance.now(), D = 1300;
-  (function tick(t) { const k = Math.min(1, (t - t0) / D), v = to * (1 - Math.pow(1 - k, 3)); el.textContent = fmt(v, f); if (k < 1) requestAnimationFrame(tick); else el.textContent = fmt(to, f); })(t0);
+  (function tick(t) { const k = Math.max(0, Math.min(1, (t - t0) / D)), v = to * (1 - Math.pow(1 - k, 3)); el.textContent = fmt(v, f); if (k < 1) requestAnimationFrame(tick); else el.textContent = fmt(to, f); })(t0);
 }), { threshold: .6 });
 
 /* ---------- hero reel player ---------- */
@@ -572,7 +572,7 @@ $('#chips').addEventListener('click', e => {
   roll();
 });
 function lines() {
-  const b = $('#bName').value.trim() || 'Your brand', p = $('#bProd').value.trim() || 'product';
+  const b = $('#bName').value.trim() || $('#bName').placeholder, p = $('#bProd').value.trim() || $('#bProd').placeholder;
   return scene.lines.map(l => l.replace('{b}', b).replace('{p}', p));
 }
 function roll() {
