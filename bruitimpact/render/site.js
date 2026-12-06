@@ -60,7 +60,7 @@ const pt = id => LOGO.parts.find(p => p.id === id).bbox;
 Sign.intro(sign, LOGO, {
   mount: { label: 'Bruit.', glow: false, strokeColor: COL.white },
   exit: 'split',
-  handoff: { at: 1.85, dur: .45 },
+  handoff: { at: 1.8, dur: .45 },
   beats: [
     { type: 'custom', at: 0, run(c) {
       const lay = D.createElement('div'); lay.className = 'i-noise'; lay.setAttribute('aria-hidden', 'true');
