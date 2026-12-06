@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baking Cloud | Roman pinsa and cloud man'ouche, Okaibe main road</title>
+<meta name="description" content="The first Roman pinsa in Lebanon, plus cloud man'ouche, salads and wraps on the Okaibe main road. Grab it on the go or call 03 955 035 for delivery.">
+<link rel="canonical" href="https://bakingcloudlb.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bakingcloudlb.vercel.app/">
+<meta property="og:title" content="Baking Cloud">
+<meta property="og:description" content="Choose any pinsa, any salad. Roman pinsa on the Okaibe main road, pick up or delivery on 03 955 035.">
+<meta property="og:image" content="https://bakingcloudlb.vercel.app/media/og.jpg?v=mxbl9ab9">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Baking Cloud">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Baking Cloud">
+<meta name="twitter:description" content="Choose any pinsa, any salad. Roman pinsa on the Okaibe main road, pick up or delivery on 03 955 035.">
+<meta name="twitter:image" content="https://bakingcloudlb.vercel.app/media/og.jpg?v=mxbl9ab9">
+<link rel="apple-touch-icon" href="https://bakingcloudlb.vercel.app/media/apple-touch-icon.png">
+<meta name="theme-color" content="#C5B8A7">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic:wdth@75..100&family=Syne:wght@400..800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="media/hero.jpg">
+<script>
+/* CONFIG: every fact on the page renders from here. Sources, all read 6 Dec 2026:
+   - Instagram @bakingcloud.lb bio: "First Roman Pinsa in Lebanon", "Express Dining, pick up and delivery", "Available on @toters_delivery".
+   - Phone 03 955 035: their captions ("call us on 03955035 for delivery", posts Da8fglBClKu, DaUXZ2sBd-O, DXXGa0fihOl).
+   - Address "Main Road, Okaibe" and the map pin 34.056309,35.643547: their public omenu page menu.omegasoftware.ca/bakingcloudokaybe.
+   - Every menu item, description and price (Lebanese pounds): the same omenu page.
+   - Combos "pinsa & salad 15$" and "wrap & salad 13$", "choose any ... any salad", "+ free delivery*": their post DbDKghqiqjS.
+   - "Cloud fatoush with halloumi" as a ready-made salad: post Da3A_uuqxIq (not priced on the omenu page).
+   - Hours: not public (a highlight is titled "7 to 4"), so the page shows a labelled placeholder. WhatsApp on 03 955 035 is assumed, owner to confirm. */
+window.CONFIG = {
+  name: 'Baking Cloud',
+  phone: '+9613955035',
+  phoneLabel: '03 955 035',
+  whatsapp: '9613955035',
+  ig: 'bakingcloud.lb',
+  address: 'Main Road, Okaibe',
+  maps: 'https://www.google.com/maps/search/?api=1&query=34.056309%2C35.643547',
+  currency: 'LBP',
+  combos: {
+    pinsa: { label: 'pinsa & salad', price: '15$', line: 'choose any pinsa, any salad', pick: 'Pick your pinsa' },
+    wrap: { label: 'wrap & salad', price: '13$', line: 'choose any wrap, any salad', pick: 'Pick your wrap' }
+  },
+  /* salads that can go in a combo: the two on the omenu page plus the fatoush from their ready-made salads post */
+  salads: [
+    { id: 'strawberry', name: 'Bulgarian Strawberry Quinoa', short: 'Strawberry quinoa', tile: 'media/t-strawberry.jpg' },
+    { id: 'caesar', name: 'Chicken Caesar Salad', short: 'Chicken Caesar', tile: 'media/t-caesar.jpg' },
+    { id: 'fatoush', name: 'Cloud fatoush with halloumi', short: 'Fatoush with halloumi', tile: 'media/t-fattoush.jpg' }
+  ],
+  cats: [['pinsa', 'Pinsa'], ['cloud', 'Cloud'], ['salads', 'Salads'], ['wraps', 'Wraps & subs'], ['manouche', "Man'ouche"], ['kaak', 'Kaak'], ['bites', 'Small bites'], ['boxes', 'Boxes'], ['drinks', 'Drinks']],
+  menu: []
+};
+(function (C) {
+  const pinsaAdd = { name: 'Add on', multi: true, choices: [['Tomato sauce', 90000], ['Fresh mushroom', 90000], ['Parmigiano', 90000], ['Fresh mozzarella', 180000], ['Truffle', 270000], ['Pepperoni', 270000]] };
+  const manAdd = { name: 'Add on', multi: true, choices: [['Brown dough', 50000], ['Vegetables', 50000], ['Chips', 30000], ['Mozzarella', 100000], ['Kashkawen', 150000], ['Turkey', 150000]] };
+  const T = (cat, rows, extra) => rows.forEach(([id, name, price, desc, photo]) => C.menu.push(Object.assign({ id, name, price, desc: desc || '', cat, photo: photo || '' }, extra || {})));
+  T('pinsa', [
+    ['margarita', 'Margarita', 850000, 'Signature pinsa dough topped with rich tomato sauce, melted mozzarella and fresh basil', 'media/t-margarita.jpg'],
+    ['veggie', 'Veggie', 990000, 'Tomato sauce, melted mozzarella, roasted zucchini and eggplant, fresh mushrooms, shaved Parmesan and a drizzle of balsamic glaze'],
+    ['prosciutto', 'Prosciutto Funghi', 1080000, 'Tomato sauce, mozzarella, savory prosciutto, fresh mushrooms and a sprinkle of basil', 'media/t-prosciutto.jpg'],
+    ['diavola', 'Diavola (spicy)', 1080000, 'Spicy and savory sliced salami, with tomato sauce and mozzarella'],
+    ['truffle', 'Truffle Pinsa', 1080000, 'Balanced truffle sauce with melted cheese and tender fresh mushrooms on our crispy, airy pinsa dough']
+  ], { options: [pinsaAdd] });
+  T('cloud', [
+    ['cloudzaatar', 'Cloud Zaatar', 250000, 'High protein pinsa dough, topped with zaatar and labne'],
+    ['cloudspicy', 'Cloud Spicy Cheese', 350000, 'High protein pinsa dough, cheese, spicy sauce, olive oil, topped with chips', 'media/t-cloudspicy.jpg'],
+    ['cloudmozz', 'Cloud Mozzarella', 450000, 'High protein pinsa dough, pesto sauce, fresh mozzarella, sun-dried tomatoes', 'media/t-cloudmozz.jpg'],
+    ['cloudchoco', 'Cloud Choco Pistachio', 450000, 'High protein pinsa dough, chocolate spread, crispy pistachio drizzle, strawberries']
+  ]);
+  T('salads', [
+    ['strawberry', 'Bulgarian Strawberry Quinoa', 630000, 'Arugula, belghari and romaine, sweet strawberries and quinoa, with a zesty lemon basil dressing', 'media/t-strawberry.jpg'],
+    ['caesar', 'Chicken Caesar Salad', 550000, 'Grilled chicken breast on crisp romaine, crunchy croutons, retinato cheese and our classic Caesar dressing', 'media/t-caesar.jpg']
+  ]);
+  T('wraps', [
+    ['chickencheese', 'Classic Chicken & Cheese', 750000, 'Grilled chicken and melted cheese with lettuce, tomato, pickles and creamy garlic mayo'],
+    ['submarine', 'Submarine', 750000, 'Turkey, salami and Emmental with lettuce, tomatoes, sweet corn, pickles and our creamy house mayo'],
+    ['labnehwrap', 'Labneh Wrap', 250000, 'Creamy labneh with black olives, cucumbers, tomatoes and fresh mint, finished with olive oil'],
+    ['caesarbaguette', 'Chicken Caesar baguette', 450000, 'Chicken, lettuce, tomatoes, pickles, Caesar dressing and retinato cheese on a freshly baked baguette'],
+    ['turkeymulti', 'Turkey Cheese multigrain', 500000, 'Turkey and Emmental with Dijon mustard, mayo and fresh arugula on multigrain bread']
+  ]);
+  T('manouche', [
+    ['zaatar', 'Zaatar', 70000, 'A traditional zaatar mix with oil'],
+    ['spinach', 'Spinach', 150000, 'Seasoned spinach, onions, tomatoes and a hint of tangy sumac'],
+    ['keshek', 'Keshek', 180000, 'Traditional keshek with tomatoes, onions and our house seasoning'],
+    ['zaatarjebneh', 'Zaatar w Jebneh / Half', 220000, 'Smooth cheese on one side, tangy zaatar on the other'],
+    ['zaatarlabneh', 'Zaatar w Labneh', 220000, 'Warm zaatar with chilled labneh, tomato, cucumber, olives and mint on top'],
+    ['lahme', 'Lahme Baajin', 250000, 'Freshly ground beef with ripe tomatoes, onions and our house spice blend'],
+    ['akawi', 'Jebne Akawi', 250000, 'Melted Akkawi cheese mix'],
+    ['turkeyjebneh', 'Turkey w Jebneh', 450000, 'Freshly sliced turkey layered with creamy melted cheese']
+  ], { options: [manAdd] });
+  T('kaak', [
+    ['kaakplain', 'Kaake Plain', 90000],
+    ['kaakcheese', 'Mixed Cheese kaake', 400000, 'Our blend of mixed cheese'],
+    ['kaakturkey', 'Turkey & Cheese Kaake', 450000, 'Freshly sliced turkey layered with creamy melted cheese'],
+    ['minikaakplain', 'Mini Kaak Plain, 6 pcs', 100000],
+    ['minikaakzaatar', 'Mini Kaak w Zaatar, 6 pcs', 120000],
+    ['minikaakfeta', 'Spicy Feta Mini Kaak, 6 pcs', 450000, 'Feta with tomatoes, green peppers, onions, hot paste and olive oil'],
+    ['minikaaktuna', 'Tuna Mini Kaak, 6 pcs', 550000, 'Mayo tuna with sweet corn, pickles, white pepper, lemon and arugula'],
+    ['minikaakhalloumi', 'Halloumi Pesto Mini Kaak, 6 pcs', 550000, 'House-made pesto, Greek halloumi and sun-dried tomatoes'],
+    ['minikaaksub', 'Submarine Mini Kaak, 6 pcs', 550000, 'Turkey, salami and Emmental with lettuce, tomatoes, corn, pickles and house mayo'],
+    ['minikaakchicken', 'Grilled Chicken Mini Kaak, 6 pcs', 550000, 'Grilled chicken with lettuce, pickles and creamy garlic mayo'],
+    ['minikaakchoco', 'Choco Banane Mini Kaak, 6 pcs', 400000, 'Chocolate spread with fresh banana slices']
+  ]);
+  T('bites', [
+    ['zaatarrolls', 'Zaatar Rolls, 12 pcs', 200000], ['zaatarmini', 'Zaatar Mini, 12 pcs', 350000], ['spinachmini', 'Spinach Mini, 12 pcs', 350000],
+    ['keshekmini', 'Keshek Mini, 12 pcs', 350000], ['sfiha', 'Sfiha, 12 pcs', 450000], ['cheesemini', 'Cheese Mini, 12 pcs', 450000],
+    ['hotdogmini', 'Hotdog Mini, 12 pcs', 350000], ['pizzamini', 'Pizza Mini, 12 pcs', 550000], ['belgharimini', 'Belghari w Parsley Mini, 12 pcs', 550000]
+  ]);
+  T('boxes', [
+    ['minipinsa', 'Mini Pinsa, 6 pcs', 900000, 'Margarita, Diavola and Prosciutto. Hosting? Your favorite pinsa, now in minis'],
+    ['box18', 'Mini Kaak, 18 pcs', 1260000, 'Spicy Feta, Submarine and Chocolate'],
+    ['box24', 'Mini Kaak, 24 pcs', 1800000, 'Chicken, Halloumi, Tuna and Chocolate'],
+    ['box48', 'Mouajanet bundle, 48 pcs', 1350000, 'Pizza, Hotdog, Spinach and Zaatar rolls'],
+    ['box60', 'Mouajanet bundle, 60 pcs', 1980000, 'Pizza, Belghari, Sfiha, Spinach and Zaatar rolls']
+  ]);
+  T('drinks', [
+    ['orange', 'Fresh Orange Juice', 150000], ['icetea', 'Ice Tea', 130000], ['iran', 'Iran (ayran)', 100000], ['pepsi', 'Pepsi', 90000],
+    ['pepsidiet', 'Pepsi Diet', 90000], ['7up', '7up', 90000], ['7updiet', '7up Diet', 90000], ['mirinda', 'Mirinda', 90000],
+    ['evervess', 'Evervess Sparkling', 90000], ['juice', 'Juice', 40000], ['watersmall', 'Water, small', 30000], ['waterbig', 'Water, big', 50000],
+    ['raqwa', 'Raqwa', 90000], ['espresso', 'Espresso', 90000]
+  ]);
+})(window.CONFIG);
+</script>
+<script>(function(d){d.classList.add('js');d.dataset.introKey="pr:bakingcloudlb";try{if(!/[?&]nointro\b/.test(location.search)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem("pr:bakingcloudlb")){d.classList.add('pr-intro','pr-lock');setTimeout(function(){if(!d.classList.contains('pr-run'))d.classList.remove('pr-intro','pr-lock')},4000)}}catch(e){}})(document.documentElement);</script>
+<style>html.pr-lock,html.pr-lock body,html.pr-modal,html.pr-modal body{overflow:hidden}html.pr-intro:not(.pr-run) body::before{content:"";position:fixed;inset:0;z-index:9990;background:var(--pr-intro-bg,#000)}.pr-ov{position:fixed;inset:0;z-index:9990;display:flex;pointer-events:none}.pr-ov i{flex:1;background:var(--pr-intro-bg,#000)}.pr-flying{position:relative;z-index:9992}.pr-skip{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9993;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid currentColor;background:transparent;color:var(--pr-intro-fg,#fff);font:inherit;font-size:13px;opacity:.7;cursor:pointer}.pr-skip:focus-visible{opacity:1;outline:2px solid currentColor;outline-offset:2px}.pr-sign{display:block;width:100%;height:auto;overflow:visible}.pr-part{transform-box:fill-box;transform-origin:50% 50%}.pr-glass{opacity:var(--pr-glass,.14)}.pr-halo{opacity:var(--pr-glow,.75);transition:opacity .25s}.pr-hot{opacity:var(--pr-hot,.45)}.pr-stroke{opacity:0;stroke-dasharray:1 1;stroke-linecap:round;stroke-linejoin:round}.pr-shine{opacity:0}.pr-off .pr-lit{opacity:0}.pr-sign-host[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.pr-sign-host:focus-visible{outline:2px solid currentColor;outline-offset:6px;border-radius:8px}html.js [data-reveal]{opacity:0;translate:0 14px;transition:opacity .6s ease var(--d,0s),translate .6s cubic-bezier(.2,.7,.2,1) var(--d,0s)}html.js [data-reveal].in{opacity:1;translate:none}.pr-bar{transition:translate .3s cubic-bezier(.2,.7,.2,1)}.pr-bar.pr-hide,html.pr-intro .pr-bar{translate:0 115%}.pr-toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));z-index:9995;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:var(--pr-radius,12px);background:var(--pr-fg,#111);color:var(--pr-bg,#fff);font-size:14px;line-height:1.35;opacity:0;translate:-50% -16px;transition:opacity .25s,translate .25s;pointer-events:none}.pr-toast.on{opacity:1;translate:-50% 0}.pr-fly{position:fixed;z-index:9994;border-radius:50%;background:var(--pr-accent,currentColor) center/cover;pointer-events:none}.pr-scrim{position:fixed;inset:0;z-index:9970;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s}.pr-scrim.open{opacity:1;pointer-events:auto}.pr-sheet{position:fixed;left:0;right:0;bottom:0;z-index:9971;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;padding:0 16px calc(16px + env(safe-area-inset-bottom));background:var(--pr-bg,#fff);color:var(--pr-fg,#111);border-radius:var(--pr-radius,16px) var(--pr-radius,16px) 0 0;translate:0 105%;transition:translate .3s cubic-bezier(.2,.8,.2,1)}.pr-sheet.open{translate:none}.pr-sheet-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 8px;background:inherit}.pr-sheet-top h2,.pr-sheet-top h3{margin:0;font-size:18px}.pr-x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--pr-soft,rgba(0,0,0,.06));color:inherit;font-size:22px;line-height:1;cursor:pointer}@media (min-width:700px){.pr-sheet{left:50%;right:auto;bottom:16px;width:min(520px,calc(100vw - 32px));border-radius:var(--pr-radius,16px);translate:-50% 110%}.pr-sheet.open{translate:-50% 0}}.pr-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.pr-tabs::-webkit-scrollbar{display:none}.pr-tabs [role=tab]{flex:none;min-height:40px;white-space:nowrap;cursor:pointer}.pr-items{display:grid;gap:8px;margin-top:10px}.pr-item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer}.pr-item img{width:56px;height:56px;object-fit:cover;border-radius:calc(var(--pr-radius,12px) * .6)}.pr-item-t small,.pr-line small{display:block}.pr-item-img{display:block;width:100%;aspect-ratio:4/3;max-height:40vh;object-fit:cover;border-radius:var(--pr-radius,12px)}.pr-item-act,.pr-foot{display:flex;gap:8px;align-items:center;margin-top:16px}.pr-item-act .pr-add,.pr-foot .pr-btn-main{flex:1}.pr-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;border-radius:99px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none;cursor:pointer}.pr-btn-main{background:var(--pr-accent,#111);color:var(--pr-on-accent,#fff);border-color:transparent}.pr-btn[disabled]{opacity:.45;cursor:not-allowed}.pr-qty{display:inline-flex;align-items:center;border:1.5px solid var(--pr-line,rgba(0,0,0,.15));border-radius:99px}.pr-qty button{width:40px;height:40px;border:0;background:none;color:inherit;font-size:18px;cursor:pointer}.pr-qty output{min-width:20px;text-align:center;font-weight:700}.pr-field{display:grid;gap:6px;margin:12px 0;padding:0;border:0;min-width:0}.pr-field legend{padding:0;margin-bottom:6px}.pr-field input,.pr-field textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--pr-line,rgba(0,0,0,.15));border-radius:calc(var(--pr-radius,12px) * .75);background:transparent;color:inherit;font:inherit;font-size:16px}.pr-field [aria-invalid=true]{border-color:var(--pr-err,#b3261e)}.pr-choices{display:flex;flex-wrap:wrap;gap:8px}.pr-choice{position:relative}.pr-choice input{position:absolute;opacity:0;width:1px;height:1px}.pr-choice span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid var(--pr-line,rgba(0,0,0,.15));border-radius:99px;cursor:pointer}.pr-choice input:checked+span{background:var(--pr-accent,#111);color:var(--pr-on-accent,#fff);border-color:transparent}.pr-choice input:focus-visible+span,.pr-btn:focus-visible,.pr-qty button:focus-visible,.pr-x:focus-visible{outline:2px solid var(--pr-accent,currentColor);outline-offset:2px}.pr-err{margin:0;color:var(--pr-err,#b3261e);font-size:13px}.pr-line{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--pr-line,rgba(0,0,0,.1))}.pr-sum{display:flex;justify-content:space-between;margin:12px 0 0}.pr-progress,.pr-note,.pr-empty{margin:0;font-size:13px;opacity:.75}.pr-msg{margin:0;padding:12px;max-height:30vh;overflow:auto;white-space:pre-wrap;font:inherit;font-size:13px;border-radius:calc(var(--pr-radius,12px) * .75);background:var(--pr-soft,rgba(0,0,0,.05))}.pr-chan{display:grid;gap:8px;margin:12px 0}@media (prefers-reduced-motion:reduce){.pr-sheet,.pr-scrim,.pr-toast,.pr-bar,.pr-halo,html.js [data-reveal]{transition:none!important}}</style>
+<style>
+/* Baking Cloud. Their striped awning (logo file), their combo card (post DbDKghqiqjS), their brown dough posters.
+   Colours: --red logo lettering, --ink their omenu text colour, --awn/--stripe the logo's awning, --sand poster ground,
+   --cream combo card, --sage the price sticker. Fonts: League Gothic (condensed display, closest free cut of their
+   poster/logo grotesque) and Syne (their combo card sans). Mobile first: base = 390 phone. */
+:root{
+  --red:#CD4421; --ink:#AB3B1C; --awn:#C5B8A7; --stripe:#DDD3C7; --sand:#DBD3C6; --cream:#FAFAF2; --sage:#BCCCBF;
+  --line:rgba(171,59,28,.22);
+  --disp:'League Gothic',Impact,sans-serif; --sans:'Syne',system-ui,sans-serif;
+  --pr-bg:var(--cream); --pr-fg:var(--ink); --pr-accent:var(--red); --pr-on-accent:var(--cream);
+  --pr-line:var(--line); --pr-soft:rgba(205,68,33,.08); --pr-intro-bg:var(--awn); --pr-intro-fg:var(--ink); --pr-radius:16px;
+}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 var(--sans);color:var(--ink);background:var(--cream);overflow-x:hidden;-webkit-text-size-adjust:100%}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,.combo-h,.ccard h3,.sticker span{font-family:var(--disp);font-stretch:80%;font-weight:400;font-variation-settings:"wdth" 80;letter-spacing:.005em;color:var(--red);text-transform:none}
+h1{font-size:30px;line-height:1.02}
+h2{font-size:28px;line-height:1}
+.sub{margin-top:8px;font-size:14px;max-width:34em}
+.wrap{max-width:1140px;margin:0 auto}
+section{padding:32px 16px;scroll-margin-top:56px}
+
+/* the awning, as in their logo file: wide sand panels, thin pale stripes */
+.awning{position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--awn) 0 64px,var(--stripe) 64px 75px);background-position:-30px 0}
+
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px;background:var(--cream);border-bottom:1px solid var(--line)}
+.brand img{height:32px;width:auto}
+.navr{display:flex;align-items:center;gap:10px}
+.navlink{font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
+.bagbtn{min-height:38px;padding:0 14px;border-radius:99px;border:0;background:var(--red);color:var(--cream);font:700 14px var(--sans);white-space:nowrap;cursor:pointer}
+.bagbtn b,.bar b{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;border-radius:99px;background:var(--cream);color:var(--red);font-size:12px}
+.bagbtn b:empty,.bar b:empty{display:none}
+
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:99px;border:1.5px solid var(--red);background:var(--red);color:var(--cream);font:700 14px var(--sans);white-space:nowrap;text-decoration:none;cursor:pointer;transition:transform .2s,background .2s}
+.cta.ghost{background:transparent;color:var(--red)}
+.cta:active{transform:scale(.97)}
+.cta:focus-visible,.kind button:focus-visible,.chip:focus-visible,.add:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* hero: the awning with their sign on it, the cream card under it */
+.hero{position:relative;padding:18px 16px 28px}
+.hero .awning{bottom:auto;height:190px}
+.hero-sign{position:relative;display:flex;justify-content:center;padding:6px 0 18px}
+.sign{width:146px}
+.sign > img{width:100%}
+.hero-card{position:relative;background:var(--cream);border-radius:18px;padding:18px 16px 18px}
+.lede{margin-top:8px;font-size:14px}
+.hero-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero-acts .cta{flex:1 1 auto}
+.hero-photo{position:relative;margin:12px 0 0}
+.hero-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}
+
+/* pair: their combo card */
+.pair{background:var(--sand)}
+.kind{display:flex;gap:8px;margin:16px 0 18px;overflow-x:auto;scrollbar-width:none}
+.kind button{flex:none;min-height:42px;padding:0 14px;border-radius:99px;border:1.5px solid var(--red);background:transparent;color:var(--red);font:700 14px var(--sans);cursor:pointer;white-space:nowrap}
+.kind button b{font-family:var(--disp);font-weight:400;font-size:22px;line-height:1;margin-left:5px;font-stretch:80%;font-variation-settings:"wdth" 80}
+.kind button[aria-selected=true]{background:var(--red);color:var(--cream)}
+.combo{position:relative;background:var(--cream);border-radius:20px 20px 0 0;padding:18px 16px 14px;margin-bottom:22px}
+.combo::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:radial-gradient(circle at 14px 0,var(--cream) 13.5px,transparent 14px) 0 0/28px 14px repeat-x}
+.combo-logo{height:34px;width:auto}
+.combo-h{margin-top:10px;font-family:var(--sans);font-stretch:normal;font-variation-settings:normal;font-weight:700;font-size:22px;line-height:1.12;letter-spacing:-.01em;min-height:2.24em;padding-right:72px}
+.combo-h em{font-style:normal;font-weight:700}
+.combo-h span{display:inline-block}
+.combo-h span.swap{animation:swapin .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes swapin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sticker{position:absolute;right:12px;top:-14px;width:76px;height:76px}
+.sticker i{position:absolute;left:-14px;top:-12px;width:58px;height:58px;border-radius:50%;background:repeating-linear-gradient(-45deg,var(--awn) 0 7px,#fff 7px 12px)}
+.sticker span{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:var(--sage);font-size:38px;line-height:1;color:var(--red)}
+.sticker.bump span{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{0%{transform:scale(.8) rotate(-8deg)}100%{transform:none}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;perspective:800px}
+.tile{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--sand)}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile .txt{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:10px;background:var(--sage)}
+.tile .txt b{font:400 24px/1 var(--disp);font-stretch:80%;color:var(--red)}
+.tile .txt small{font-size:11.5px;line-height:1.3}
+.tile.flip{animation:flip .5s cubic-bezier(.3,.7,.2,1)}
+@keyframes flip{0%{transform:rotateY(80deg);opacity:.3}100%{transform:none;opacity:1}}
+.combo-line{margin-top:12px;text-align:center;font-size:16px}
+.combo-foot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px}
+.combo-foot a{text-decoration:none;font-weight:600}
+.picker + .picker{margin-top:14px}
+.picker-h{font-weight:700;font-size:14px;margin-bottom:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 -16px;padding-left:16px;padding-right:16px;scroll-padding:0 16px}
+.chips::-webkit-scrollbar,.kind::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--cream);color:var(--ink);font:600 14px var(--sans);white-space:nowrap;cursor:pointer}
+.chip[aria-checked=true]{border-color:var(--red);background:var(--red);color:var(--cream)}
+.pair-acts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:18px}
+.fine{margin-top:10px;font-size:12px;opacity:.85}
+
+/* cloud man'ouche rail */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:12px;margin:16px -16px 0;padding:0 16px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.ccard{scroll-snap-align:start;display:flex;flex-direction:column;background:var(--sand);border-radius:16px;overflow:hidden}
+.ccard img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.ccard > div{display:flex;flex-direction:column;gap:4px;flex:1;padding:12px 14px 14px}
+.ccard h3{font-size:24px;line-height:1}
+.ccard p{font-size:13.5px;flex:1}
+.ccard.text{background:var(--sage)}
+.ccard.text > div{justify-content:flex-end}
+.ccard.text h3{font-size:34px}
+.ccard-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:14px}
+.add{min-height:38px;padding:0 16px;border-radius:99px;border:1.5px solid var(--red);background:var(--cream);color:var(--red);font:700 14px var(--sans);cursor:pointer}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.dots button{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:var(--line);cursor:pointer}
+.dots button[aria-current=true]{background:var(--red);width:20px;border-radius:99px}
+
+/* brown dough: their two posters, whole */
+.brown{background:var(--sand)}
+.posters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.posters img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px}
+.brown-txt{margin-top:16px}
+.brown-txt p{margin-top:8px;font-size:14.5px}
+.brown-price{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.brown-txt .cta{margin-top:14px}
+
+/* the full menu (Prime Menu) */
+.menu-sec #menu{margin-top:16px}
+.pr-tabs{margin:0 -16px;padding:2px 16px}
+.pr-tabs [role=tab]{padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--cream);color:var(--ink);font:600 14px var(--sans)}
+.pr-tabs [role=tab][aria-selected=true]{background:var(--red);border-color:var(--red);color:var(--cream)}
+.pr-items{gap:0}
+.pr-item{padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit}
+.pr-item b{font-weight:700;font-size:15px}
+.pr-item small{font-size:13px;line-height:1.4;opacity:.85;margin-top:2px}
+.pr-item:not(:has(img)){grid-template-columns:1fr auto}
+.pr-item-p{font-size:13px;font-weight:700;white-space:nowrap}
+.pr-sheet{font-family:var(--sans)}
+.pr-sheet-top h2,.pr-sheet-top h3{font:400 28px/1 var(--disp);font-stretch:80%;font-variation-settings:"wdth" 80;color:var(--red)}
+.pr-item-price{margin-top:10px;font-weight:700}
+.pr-item-desc{margin-top:4px;font-size:14px}
+
+/* visit */
+.visit{background:var(--cream)}
+.facts{list-style:none;padding:0;margin-top:16px;border-top:1px solid var(--line)}
+.facts li{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.facts span{font-weight:700}
+.facts a{font-weight:600}
+.ph{font-style:normal;padding:1px 8px;border-radius:6px;background:var(--sage);font-size:13px}
+
+/* closer: back under the awning */
+.closer{position:relative;padding:40px 16px}
+.closer-card{position:relative;max-width:560px;margin:0 auto;background:var(--cream);border-radius:20px;padding:22px 18px;text-align:center}
+.closer-card p{margin-top:8px;font-size:14.5px}
+.closer-card .hero-acts{justify-content:center}
+
+footer{padding:24px 16px 100px;font-size:13px;display:grid;gap:8px;justify-items:start;border-top:1px solid var(--line)}
+footer img{height:40px;width:auto}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:1fr 1.4fr;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--cream);border-top:1px solid var(--line)}
+.bar b{background:var(--cream);color:var(--red)}
+
+@media (min-width:700px){
+  section{padding:56px 32px}
+  h1{font-size:46px}
+  h2{font-size:40px}
+  .sub,.lede{font-size:15.5px}
+  .hero{padding:28px 32px 48px}
+  .hero .awning{height:260px}
+  .sign{width:190px}
+  .rail{grid-auto-columns:calc(33.3% - 8px);margin:20px 0 0;padding:0 0 4px}
+  .ccard.text{grid-column:auto}
+  .chips{margin:0;padding-left:2px;padding-right:2px;flex-wrap:wrap}
+}
+@media (min-width:980px){
+  .hero{display:grid;grid-template-columns:1fr 1.05fr;gap:0 40px;padding:36px max(32px,calc((100vw - 1140px) / 2)) 48px;align-items:center}
+  .hero .awning{height:100%;left:0;right:0;border-radius:0}
+  .hero-sign{grid-column:1;grid-row:1}
+  .hero-card{grid-column:1;grid-row:2;padding:26px 26px}
+  .hero-photo{grid-column:2;grid-row:1 / span 2;margin:0}
+  .hero-photo img{border-radius:20px}
+  .pr-items{grid-template-columns:1fr 1fr;column-gap:40px}
+  .pairgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+  .combo{margin-bottom:0}
+  .pair-acts{grid-template-columns:1fr 1fr}
+  .brown-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+  .brown-txt{margin-top:0}
+  .visit-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+  .facts{margin-top:0}
+  .bar{display:none}
+  footer{padding-bottom:28px;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;max-width:1200px;margin:0 auto;border-top:0}
+}
+@media (prefers-reduced-motion:reduce){.combo-h span.swap,.tile.flip,.sticker.bump span{animation:none}.cta{transition:none}}
+
+</style>
+</head>
+<body>
+<header class="nav" data-intro-after>
+  <a class="brand" href="#top" aria-label="Baking Cloud, back to top"><img src="media/logo.svg" alt="" width="40" height="32"></a>
+  <div class="navr">
+    <a class="navlink" data-call href="tel:+9613955035">03 955 035</a>
+    <button class="bagbtn" type="button" data-bag aria-label="Open your order">Order <b data-bag-count></b></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="awning" aria-hidden="true"></div>
+    <div class="hero-sign"><div id="sign" class="sign"><img src="media/logo.svg" alt="Baking Cloud"></div></div>
+    <div class="hero-card">
+      <h1 id="hero-h" data-intro-after>The first Roman pinsa in Lebanon, on the Okaibe main road</h1>
+      <p class="lede" data-intro-after>Pinsa, cloud man'ouche, salads and wraps. Grab it on the go, or call us and we deliver.</p>
+      <div class="hero-acts" data-intro-after>
+        <a class="cta" href="#pair" data-jump>Pair a pinsa and a salad</a>
+        <a class="cta ghost" data-call href="tel:+9613955035">Call 03 955 035</a>
+      </div>
+    </div>
+    <figure class="hero-photo" data-reveal><img src="media/hero.jpg" width="1100" height="802" alt="A margarita pinsa next to a Bulgarian strawberry quinoa salad, from Baking Cloud's Instagram"></figure>
+  </section>
+
+  <section id="pair" class="pair" aria-labelledby="pair-h">
+    <div class="wrap">
+      <h2 id="pair-h" data-reveal>Choose any pinsa, any salad</h2>
+      <p class="sub" data-reveal>Lunch on the road in one go. Pick the two and send it to us, we'll have it ready or bring it to you.</p>
+      <div class="kind" role="tablist" aria-label="Combo" data-reveal>
+        <button type="button" role="tab" aria-selected="true" data-kind="pinsa">pinsa &amp; salad <b>15$</b></button>
+        <button type="button" role="tab" aria-selected="false" data-kind="wrap">wrap &amp; salad <b>13$</b></button>
+      </div>
+
+      <div class="pairgrid">
+        <article class="combo" aria-live="polite" data-reveal>
+          <div class="sticker" aria-hidden="true"><i></i><span data-combo-price>15$</span></div>
+          <img class="combo-logo" src="media/logo.svg" alt="" width="70" height="56">
+          <h3 class="combo-h"><span data-pick-a>Margarita</span> <em>&amp;</em> <span data-pick-b>Chicken Caesar</span></h3>
+          <div class="tiles">
+            <div class="tile" data-tile-a></div>
+            <div class="tile" data-tile-b></div>
+          </div>
+          <p class="combo-line" data-combo-line>choose any pinsa, any salad</p>
+          <p class="combo-foot"><span>+ free delivery*</span><a data-call href="tel:+9613955035">03955035</a></p>
+        </article>
+
+        <div class="pickers">
+          <div class="picker">
+            <p class="picker-h" data-pick-label>Pick your pinsa</p>
+            <div class="chips" data-chips-a role="radiogroup" aria-label="Pinsa or wrap"></div>
+          </div>
+          <div class="picker">
+            <p class="picker-h">Pick your salad</p>
+            <div class="chips" data-chips-b role="radiogroup" aria-label="Salad"></div>
+          </div>
+          <div class="pair-acts">
+            <a class="cta" data-pair-wa href="#" target="_blank" rel="noopener">Send this pair on WhatsApp</a>
+            <a class="cta ghost" data-call href="tel:+9613955035">Call to order</a>
+          </div>
+          <p class="fine">Combo prices and free delivery are from our Instagram post. *Ask about your area when you order.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cloud" class="cloud" aria-labelledby="cloud-h">
+    <div class="wrap">
+      <h2 id="cloud-h" data-reveal>Cloud man'ouche</h2>
+      <p class="sub" data-reveal>Our signature high protein pinsa dough, loaded with protein and fibers, then topped like a man'ouche.</p>
+      <div class="rail" data-rail>
+        <article class="ccard" data-reveal><img src="media/t-cloudmozz.jpg" width="560" height="560" alt="Cloud mozzarella with pesto and sun-dried tomatoes" loading="lazy"><div><h3>Cloud Mozzarella</h3><p>Pesto, fresh mozzarella, sun-dried tomatoes</p><span class="ccard-row"><b data-price="cloudmozz"></b><button type="button" class="add" data-add="cloudmozz">Add</button></span></div></article>
+        <article class="ccard" data-reveal style="--d:.08s"><img src="media/t-cloudspicy.jpg" width="560" height="560" alt="Cloud spicy cheese topped with chips" loading="lazy"><div><h3>Cloud Spicy Cheese</h3><p>Cheese, spicy sauce, olive oil, topped with chips</p><span class="ccard-row"><b data-price="cloudspicy"></b><button type="button" class="add" data-add="cloudspicy">Add</button></span></div></article>
+        <article class="ccard" data-reveal style="--d:.16s"><img src="media/dough.jpg" width="640" height="480" alt="Their dough stretched out, from a reel titled No, I don't want avocado toast" loading="lazy"><div><h3>Cloud Zaatar</h3><p>Zaatar and labne. Kinda chic to be a cloud zaatar kinda person</p><span class="ccard-row"><b data-price="cloudzaatar"></b><button type="button" class="add" data-add="cloudzaatar">Add</button></span></div></article>
+        <article class="ccard text" data-reveal style="--d:.24s"><div><h3>Cloud Choco Pistachio</h3><p>Chocolate spread, crispy pistachio drizzle and strawberries, on the same high protein dough</p><span class="ccard-row"><b data-price="cloudchoco"></b><button type="button" class="add" data-add="cloudchoco">Add</button></span></div></article>
+      </div>
+      <div class="dots" data-dots></div>
+    </div>
+  </section>
+
+  <section id="brown" class="brown" aria-labelledby="brown-h">
+    <div class="wrap brown-grid">
+      <div class="posters">
+        <img src="media/brown-1.jpg" width="900" height="1125" alt="Their poster: Healthy Brown Dough. No added sugar, natural yeast, no seed oil" loading="lazy" data-reveal>
+        <img src="media/brown-2.jpg" width="900" height="1125" alt="Their poster: Clean, no sugar, dairy free. Real ingredients, high in fiber, simple" loading="lazy" data-reveal style="--d:.1s">
+      </div>
+      <div class="brown-txt">
+        <h2 id="brown-h" data-reveal>Making better choices?</h2>
+        <p data-reveal>You don't have to cut on man'ouche. Just swap the white dough for our brown one: clean, simple ingredients, no added sugar, no dairy, natural yeast and high in fiber.</p>
+        <p class="brown-price" data-reveal>Brown dough on any man'ouche <b data-price-add="Brown dough"></b></p>
+        <a class="cta" href="#menu-sec" data-jump data-reveal data-tab="manouche">See the man'ouche</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu-sec" class="menu-sec" aria-labelledby="menu-h">
+    <div class="wrap">
+      <h2 id="menu-h" data-reveal>The whole menu</h2>
+      <p class="sub" data-reveal>Prices in Lebanese pounds, from our menu. Add what you want and send it to us on WhatsApp.</p>
+      <div id="menu"></div>
+    </div>
+  </section>
+
+  <section id="visit" class="visit" aria-labelledby="visit-h">
+    <div class="wrap visit-grid">
+      <div>
+        <h2 id="visit-h" data-reveal>Your stop on the way to Batroun and Chekka</h2>
+        <p data-reveal>We're on the main road in Okaibe. Express dining, pick up and delivery, and you'll find us on Toters too.</p>
+      </div>
+      <ul class="facts" data-reveal>
+        <li><span>Where</span><a href="https://www.google.com/maps/search/?api=1&amp;query=34.056309%2C35.643547" target="_blank" rel="noopener">Main Road, Okaibe</a></li>
+        <li><span>Call</span><a data-call href="tel:+9613955035">03 955 035</a></li>
+        <li><span>Hours</span><em class="ph">Placeholder: hours to confirm</em></li>
+        <li><span>Instagram</span><a href="https://www.instagram.com/bakingcloud.lb/" target="_blank" rel="noopener">@bakingcloud.lb</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="closer" class="closer" aria-labelledby="closer-h">
+    <div class="awning" aria-hidden="true"></div>
+    <div class="closer-card" data-reveal>
+      <h2 id="closer-h">Hungry on the road?</h2>
+      <p>Call us on 03 955 035 for delivery, or tell us on WhatsApp and grab it on the go.</p>
+      <div class="hero-acts">
+        <a class="cta" data-call href="tel:+9613955035">Call 03 955 035</a>
+        <a class="cta ghost" href="https://www.google.com/maps/search/?api=1&amp;query=34.056309%2C35.643547" target="_blank" rel="noopener">Directions</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <img src="media/logo.svg" alt="Baking Cloud" width="60" height="48">
+  <p>Baking Cloud, Main Road, Okaibe, Lebanon. Demo site: hours and WhatsApp are still to be confirmed by the owner.</p>
+  <p>Site by <a href="https://www.instagram.com/ela.systems/" target="_blank" rel="noopener">ElaSystems</a></p>
+</footer>
+
+<nav class="bar" aria-label="Quick actions">
+  <a class="cta ghost" data-call href="tel:+9613955035">Call</a>
+  <button class="cta" type="button" data-bag>Order <b data-bag-count></b></button>
+</nav>
+
+<script>(function () {
+'use strict';
+const Hours = (() => {
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const mins = t => typeof t === 'number' ? Math.round(t * 60) : (([h, m]) => +h * 60 + +(m || 0))(String(t).split(':'));
+function fmt(m) {
+m = ((m % 1440) + 1440) % 1440;
+const h = Math.floor(m / 60), mm = m % 60;
+return (h % 12 || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h < 12 ? ' AM' : ' PM');
+}
+function spans(v) {
+if (!v || v === 'closed' || !v.length) return [];
+if (!Array.isArray(v[0])) v = [v];
+return v.map(([a, b]) => { const o = mins(a); let c = mins(b); if (c <= o) c += 1440; return [o, c]; }).sort((a, b) => a[0] - b[0]);
+}
+function local(now, tz) {
+const p = {};
+new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+.formatToParts(now).forEach(x => p[x.type] = x.value);
+return { y: +p.year, mo: +p.month, d: +p.day, wd: KEYS.indexOf(p.weekday.toLowerCase().slice(0, 3)), m: (+p.hour % 24) * 60 + +p.minute };
+}
+function day(hours, holidays, L, i) {
+const iso = new Date(Date.UTC(L.y, L.mo - 1, L.d + i)).toISOString().slice(0, 10), wd = (L.wd + i % 7 + 7) % 7;
+if (holidays && iso in holidays) return spans(holidays[iso]);
+const v = hours[KEYS[wd]] !== undefined ? hours[KEYS[wd]] : hours[wd];
+return spans(v);
+}
+function openNow(hours, tz, holidays, now = new Date()) {
+const L = local(now, tz), t = L.m, today = day(hours, holidays, L, 0);
+for (const [, c] of day(hours, holidays, L, -1)) if (c > 1440 && t < c - 1440) return { open: true, soon: c - 1440 - t <= 60, text: 'Open now until ' + fmt(c) };
+for (const [o, c] of today) if (t >= o && t < c) return { open: true, soon: c - t <= 60, text: 'Open now until ' + fmt(c) };
+for (const [o] of today) if (t < o) return { open: false, text: 'Closed now, opens at ' + fmt(o) };
+for (let i = 1; i <= 7; i++) {
+const s = day(hours, holidays, L, i);
+if (s.length) return { open: false, text: (today.length ? 'Closed now' : 'Closed today') + ', opens ' + (i === 1 ? 'tomorrow' : DAYS[(L.wd + i) % 7]) + ' at ' + fmt(s[0][0]) };
+}
+return { open: false, text: 'Closed' };
+}
+function week(hours, tz, holidays, from = 1, now = new Date()) {
+const L = local(now, tz);
+return [0, 1, 2, 3, 4, 5, 6].map(k => {
+const wd = (from + k) % 7, i = (wd - L.wd + 7) % 7, s = day(hours, holidays, L, i);
+return { day: DAYS[wd], today: i === 0, text: s.length ? s.map(([o, c]) => fmt(o) + ' to ' + fmt(c)).join(', ') : 'Closed' };
+});
+}
+function live(fn, hours, tz, holidays) { const f = () => fn(openNow(hours, tz, holidays)); f(); return setInterval(f, 60000); }
+const Hours = { openNow, week, live, fmt };
+return Hours;
+})();
+const UI = (() => {
+const D = document, H = D.documentElement;
+const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+let toastEl, toastT;
+function toast(text, ms = 2400) {
+if (!toastEl) {
+toastEl = D.createElement('div'); toastEl.className = 'pr-toast';
+toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); D.body.appendChild(toastEl);
+}
+toastEl.textContent = text; toastEl.classList.add('on');
+clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms);
+}
+function bar(el, closing) {
+el.classList.add('pr-bar');
+const els = typeof closing === 'string' ? $$(closing) : [].concat(closing).filter(Boolean), on = new Set();
+const io = new IntersectionObserver(es => {
+es.forEach(e => e.isIntersecting ? on.add(e.target) : on.delete(e.target));
+el.classList.toggle('pr-hide', on.size > 0);
+}, { threshold: .15 });
+els.forEach(x => io.observe(x));
+return io;
+}
+function reveal(sel = '[data-reveal]') {
+const els = $$(sel);
+if (RM() || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+const io = new IntersectionObserver(es => es.forEach(e => {
+if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: .12, rootMargin: '0px 0px -5% 0px' });
+els.forEach(e => io.observe(e));
+}
+function rail(el, dots) {
+const cards = [...el.children];
+if (dots) dots.innerHTML = cards.map((_, i) => `<button type="button" aria-label="Show ${i + 1} of ${cards.length}"></button>`).join('');
+const B = dots ? [...dots.children] : [];
+const x0 = () => cards[0].offsetLeft;
+const idx = () => {
+if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 2) return cards.length - 1;
+let best = 0, bd = 1e9;
+cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft - x0() - el.scrollLeft); if (d < bd) { bd = d; best = i; } });
+return best;
+};
+const paint = () => {
+const i = idx(); B.forEach((b, j) => { b.classList.toggle('on', i === j); b.setAttribute('aria-current', i === j ? 'true' : 'false'); });
+if (dots) dots.hidden = el.scrollWidth <= el.clientWidth + 2;
+};
+const go = i => el.scrollTo({ left: cards[i].offsetLeft - x0(), behavior: RM() ? 'auto' : 'smooth' });
+B.forEach((b, i) => b.addEventListener('click', () => go(i)));
+el.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
+addEventListener('resize', paint); paint();
+return { go, index: idx };
+}
+let openSheet = null, scrim = null;
+function sheet(el, o = {}) {
+let last = null;
+el.classList.add('pr-sheet'); el.hidden = true;
+el.setAttribute('role', el.getAttribute('role') || 'dialog'); el.setAttribute('aria-modal', 'true');
+const key = e => {
+if (e.key === 'Escape') { e.preventDefault(); api.close(); return; }
+if (e.key !== 'Tab') return;
+const f = $$(FOCUSABLE, el).filter(x => x.offsetParent !== null || x === D.activeElement);
+if (!f.length) { e.preventDefault(); return; }
+const a = f[0], z = f[f.length - 1];
+if (e.shiftKey && D.activeElement === a) { e.preventDefault(); z.focus(); }
+else if (!e.shiftKey && D.activeElement === z) { e.preventDefault(); a.focus(); }
+else if (!el.contains(D.activeElement)) { e.preventDefault(); a.focus(); }
+};
+const api = {
+el,
+get isOpen() { return openSheet === api; },
+open(from) {
+if (openSheet && openSheet !== api) openSheet.close(true);
+if (!scrim) { scrim = D.createElement('div'); scrim.className = 'pr-scrim'; D.body.appendChild(scrim); }
+last = from || D.activeElement; openSheet = api; scrim.onclick = () => api.close();
+el.hidden = false; void el.offsetWidth;
+el.classList.add('open'); scrim.classList.add('open'); H.classList.add('pr-modal');
+D.addEventListener('keydown', key);
+const f = $(o.focus || '[data-autofocus]', el) || $$(FOCUSABLE, el)[0];
+setTimeout(() => openSheet === api && f && f.focus({ preventScroll: true }), 60);
+},
+close(quiet) {
+if (openSheet !== api) return;
+openSheet = null; el.classList.remove('open'); scrim.classList.remove('open'); H.classList.remove('pr-modal');
+D.removeEventListener('keydown', key);
+setTimeout(() => { if (!el.classList.contains('open')) el.hidden = true; }, RM() ? 0 : 320);
+if (!quiet && last && last.focus) last.focus({ preventScroll: true });
+o.onClose && o.onClose();
+}
+};
+el.addEventListener('click', e => { if (e.target.closest('[data-close]')) api.close(); });
+return api;
+}
+const UI = { $, $$, esc, RM, toast, bar, reveal, rail, sheet };
+return UI;
+})();
+const Menu = (() => {
+const D = document;
+let n = 0;
+function create(root, o) {
+const { esc, $, $$ } = UI, id = 'prm' + (++n), items = o.items;
+const cats = o.cats || [...new Set(items.map(i => i.cat))].map(c => [c, c]);
+const money = o.money || (v => v == null ? '' : '$' + (+v).toFixed(2));
+const choices = g => g.choices.map(c => Array.isArray(c) ? { label: c[0], price: +c[1] || 0 } : { label: c.label, price: +c.price || 0 });
+let cat = o.start || cats[0][0], cur = null, qty = 1;
+root.innerHTML = `<div class="pr-tabs" role="tablist" aria-label="${esc(o.label || 'Menu')}">` +
+cats.map(([k, t]) => `<button type="button" role="tab" id="${id}-t-${esc(k)}" aria-controls="${id}-p" data-cat="${esc(k)}">${esc(t)}</button>`).join('') +
+`</div><div class="pr-items" role="tabpanel" id="${id}-p" tabindex="0"></div>`;
+const tabs = $('.pr-tabs', root), list = $('.pr-items', root);
+function show(k) {
+cat = k;
+$$('[role=tab]', tabs).forEach(b => { const on = b.dataset.cat === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+list.setAttribute('aria-labelledby', `${id}-t-${k}`);
+list.innerHTML = items.filter(i => i.cat === k).map(i =>
+`<button type="button" class="pr-item" data-id="${esc(i.id)}">${i.photo ? `<img src="${esc(i.photo)}" alt="" width="112" height="112" loading="lazy">` : ''}` +
+`<span class="pr-item-t"><b>${esc(i.name)}</b>${i.desc ? `<small>${esc(i.desc)}</small>` : ''}</span><span class="pr-item-p">${esc(money(i.price))}</span></button>`).join('');
+}
+tabs.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) show(b.dataset.cat); });
+tabs.addEventListener('keydown', e => {
+const bs = $$('[role=tab]', tabs), i = bs.indexOf(D.activeElement);
+const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: bs.length - 1 }[e.key];
+if (j === undefined || i < 0) return;
+e.preventDefault(); const b = bs[(j + bs.length) % bs.length]; b.focus(); show(b.dataset.cat);
+});
+list.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) open(b.dataset.id, b); });
+const el = D.createElement('div');
+el.className = 'pr-item-sheet'; el.setAttribute('aria-labelledby', id + '-h');
+D.body.appendChild(el);
+const sh = UI.sheet(el, { focus: '[data-close]' });
+const pick = () => cur.options ? cur.options.flatMap((g, gi) => choices(g).filter((c, ci) => $(`#${id}-o${gi}-${ci}`, el).checked).map(c => ({ group: g.name, label: c.label, price: c.price }))) : [];
+const unit = () => cur.price == null ? null : cur.price + pick().reduce((a, c) => a + c.price, 0);
+const paint = () => { $('output', el).textContent = qty; const u = unit(); $('.pr-add', el).textContent = (o.addLabel || 'Add to bag') + (u == null ? '' : ', ' + money(u * qty)); };
+function open(iid, from) {
+cur = items.find(i => i.id === iid); if (!cur) return; qty = 1;
+el.innerHTML = `<div class="pr-sheet-top"><h3 id="${id}-h">${esc(cur.name)}</h3><button type="button" class="pr-x" data-close aria-label="Close">&times;</button></div>` +
+(cur.photo ? `<img class="pr-item-img" src="${esc(cur.photo)}" alt="${esc(cur.alt || cur.name)}">` : '') +
+`<p class="pr-item-price">${esc(money(cur.price))}</p>${cur.desc ? `<p class="pr-item-desc">${esc(cur.desc)}</p>` : ''}` +
+(cur.options || []).map((g, gi) => `<fieldset class="pr-field"><legend>${esc(g.name)}</legend><div class="pr-choices">` +
+choices(g).map((c, ci) => `<label class="pr-choice"><input type="${g.multi ? 'checkbox' : 'radio'}" name="${id}-o${gi}" id="${id}-o${gi}-${ci}"${!g.multi && ci === 0 ? ' checked' : ''}><span>${esc(c.label)}${c.price ? ' +' + esc(money(c.price)) : ''}</span></label>`).join('') +
+`</div></fieldset>`).join('') +
+`<div class="pr-item-act"><div class="pr-qty"><button type="button" data-d="-1" aria-label="One less">&minus;</button><output aria-live="polite">1</output><button type="button" data-d="1" aria-label="One more">+</button></div>` +
+`<button type="button" class="pr-btn pr-add"></button></div>`;
+paint(); sh.open(from);
+}
+el.addEventListener('change', paint);
+el.addEventListener('click', e => {
+const d = e.target.closest('[data-d]');
+if (d) { qty = Math.max(1, Math.min(50, qty + +d.dataset.d)); paint(); }
+const a = e.target.closest('.pr-add');
+if (a) { o.onAdd && o.onAdd(cur, { qty, opts: pick() }, a); sh.close(); }
+});
+show(cat);
+return { show, open, close: () => sh.close(), sheet: sh, el: root };
+}
+const Menu = { create };
+return Menu;
+})();
+const Order = (() => {
+const D = document, CH = { wa: 'whatsapp', sms: 'sms', tel: 'tel', ig: 'ig', email: 'email', url: 'url' };
+const STEPS = [
+{ id: 'details', title: 'Your details', fields: [{ name: 'name', label: 'Name', required: true, autocomplete: 'given-name' }, { name: 'phone', label: 'Phone', type: 'tel', autocomplete: 'tel' }] },
+{ id: 'when', title: 'Pickup or delivery', fields: [
+{ name: 'mode', label: 'How', type: 'choice', options: ['Pickup', 'Delivery'], required: true },
+{ name: 'address', label: 'Delivery address', showIf: { mode: 'Delivery' }, required: true, autocomplete: 'street-address' },
+{ name: 'time', label: 'When', type: 'choice', options: ['As soon as it is ready', 'Later today'] },
+{ name: 'later', label: 'What time', showIf: { time: 'Later today' }, required: true },
+{ name: 'note', label: 'Anything else', type: 'textarea' }] },
+{ id: 'review', title: 'Review and send', review: true }];
+const LABELS = { wa: 'Send on WhatsApp', sms: 'Send as a text', ig: 'Copy it and DM us on Instagram', tel: 'Call us instead', email: 'Send by email', url: 'Copy it and open the order page' };
+function copy(text) {
+let ok = false;
+try { const t = D.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; D.body.appendChild(t); t.select(); ok = D.execCommand('copy'); t.remove(); } catch (e) { }
+if (!ok && navigator.clipboard) { navigator.clipboard.writeText(text).catch(() => { }); ok = true; }
+return ok;
+}
+function create(cfg) {
+const key = 'pr-bag:' + (cfg.key || location.pathname), ch = cfg.channels || {}, steps = cfg.steps || STEPS, ev = new EventTarget();
+const nf = new Intl.NumberFormat(cfg.locale || 'en-US', { style: 'currency', currency: cfg.currency || 'USD' });
+const money = v => v == null ? 'price to confirm' : nf.format(v), cat = {};
+(cfg.items || []).forEach(i => cat[i.id] = i);
+let st = { lines: [], values: {} };
+try { Object.assign(st, JSON.parse(localStorage.getItem(key))); } catch (e) { }
+if (cfg.items) st.lines = st.lines.filter(l => cat[l.id]).map(l => Object.assign(l, { name: cat[l.id].name, base: cat[l.id].price == null ? null : +cat[l.id].price }));
+const emit = (type, detail = {}) => {
+try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) { }
+ev.dispatchEvent(new CustomEvent(type, { detail }));
+if (type !== 'change') ev.dispatchEvent(new CustomEvent('change', { detail: Object.assign({ type }, detail) }));
+};
+const unit = l => l.base == null ? null : l.base + (l.opts || []).reduce((a, x) => a + (+x.price || 0), 0);
+const find = k => st.lines.find(l => l.key === k), num = n => String(n).replace(/[^\d+]/g, '');
+const val = v => Array.isArray(v) ? v.join(', ') : String(v == null ? '' : v).trim();
+const shown = f => !f.showIf || (typeof f.showIf === 'function' ? f.showIf(st.values) : Object.keys(f.showIf).every(k => st.values[k] === f.showIf[k]));
+const api = {
+money, steps, shown,
+get lines() { return st.lines.map(l => { const u = unit(l); return Object.assign({}, l, { unit: u, total: u == null ? null : u * l.qty }); }); },
+get count() { return st.lines.reduce((a, l) => a + l.qty, 0); },
+get subtotal() { return api.lines.reduce((a, l) => a + (l.total || 0), 0); },
+get unpriced() { return api.lines.some(l => l.total == null); },
+get values() { return st.values; },
+add(item, o = {}) {
+const it = typeof item === 'string' ? cat[item] : item; if (!it) return null;
+const opts = o.opts || [], note = o.note || '', qty = Math.max(1, o.qty || 1), k = [it.id, opts.map(x => x.group + ':' + x.label), note].join('|');
+let l = find(k);
+if (l) l.qty += qty; else st.lines.push(l = { key: k, id: it.id, name: it.name, base: it.price == null ? null : +it.price, opts, note, qty });
+emit('add', { line: l, qty }); return l;
+},
+qty(k, q) { const l = find(k); if (!l) return; l.qty = q; if (q <= 0) st.lines = st.lines.filter(x => x !== l); emit('change'); },
+inc(k, d) { const l = find(k); if (l) api.qty(k, l.qty + d); },
+remove(k) { api.qty(k, 0); },
+clear() { st.lines = []; emit('change'); },
+set(name, v) { st.values[name] = v; emit('field', { name }); },
+validate(s) {
+const step = typeof s === 'number' ? steps[s] : steps.find(x => x.id === s), err = {};
+((step && step.fields) || []).filter(shown).forEach(f => {
+const v = val(st.values[f.name]), lb = f.label.toLowerCase();
+if (!v) { if (f.required) err[f.name] = f.error || 'Please add your ' + lb + '.'; }
+else if (f.type === 'tel' && v.replace(/\D/g, '').length < 7) err[f.name] = 'That number looks too short.';
+else if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) err[f.name] = 'That email doesn\'t look right.';
+else if (f.pattern && !new RegExp(f.pattern).test(v)) err[f.name] = f.error || 'Please check your ' + lb + '.';
+});
+return err;
+},
+message() {
+if (cfg.format) return cfg.format(api);
+const L = api.lines, out = [cfg.greeting || `Hi ${cfg.name || 'there'}! I'd like to order from your website:`];
+if (!L.length) out.push(cfg.empty || '(Nothing picked yet. What do you recommend?)');
+L.forEach(l => out.push(`- ${l.qty}x ${l.name}${l.opts.length ? ' (' + l.opts.map(x => x.label).join(', ') + ')' : ''}${l.note ? ', ' + l.note : ''}: ${money(l.total)}`));
+if (api.subtotal) out.push(`Subtotal: ${money(api.subtotal)}${api.unpriced ? ' plus the items to price' : ''}, before tax`);
+steps.forEach(s => (s.fields || []).forEach(f => { const v = val(st.values[f.name]); if (v && shown(f) && f.msg !== false) out.push((f.msgLabel || f.label) + ': ' + v); }));
+if (cfg.signoff) out.push(cfg.signoff);
+return out.join('\n');
+},
+subject() { return cfg.subject || 'Order for ' + (cfg.name || 'pickup') + (st.values.name ? ' from ' + val(st.values.name) : ''); },
+channels() { return Object.keys(CH).filter(c => ch[CH[c]] || ch[c]); },
+link(c) {
+const v = ch[CH[c]] || ch[c], m = encodeURIComponent(api.message());
+if (!v) return '';
+return c === 'wa' ? 'https://wa.me/' + String(v).replace(/\D/g, '') + '?text=' + m
+: c === 'sms' ? 'sms:' + num(v) + '?&body=' + m // '?&body=' opens prefilled on both iOS and Android
+: c === 'tel' ? 'tel:' + num(v)
+: c === 'ig' ? 'https://ig.me/m/' + String(v).replace(/^@/, '')
+: c === 'email' ? 'mailto:' + v + '?subject=' + encodeURIComponent(api.subject()) + '&body=' + encodeURIComponent(api.message().replace(/\n/g, '\r\n'))
+: v;
+},
+send(c, opened) {
+const url = api.link(c), text = api.message(); if (!url) return false;
+if (c === 'ig' || c === 'url') UI.toast(copy(text) ? 'Order copied. Paste it ' + (c === 'ig' ? 'in the DM.' : 'in the order notes.') : 'Opening it now');
+emit('send', { channel: c, url, text });
+if (!opened) Order.open(url, /^https?:/.test(url));
+return true;
+},
+on(type, fn) { ev.addEventListener(type, e => fn(e.detail)); return api; },
+fly
+};
+return api;
+}
+function fly(from, to, o = {}) {
+const bump = () => to && to.animate && !UI.RM() && to.animate([{ scale: 1 }, { scale: 1.2 }, { scale: 1 }], { duration: 320, easing: 'ease-out' });
+if (!from || !to || UI.RM() || !from.isConnected) return bump();
+const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), s = Math.min(o.size || 44, a.width, a.height) || 28;
+const img = o.src || (from.tagName === 'IMG' ? from : from.querySelector('img') || {}).currentSrc;
+const n = D.createElement('div'), dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2, h = Math.min(160, Math.abs(dx) * .4 + 60);
+n.className = 'pr-fly';
+n.style.cssText = `left:${a.left + a.width / 2 - s / 2}px;top:${a.top + a.height / 2 - s / 2}px;width:${s}px;height:${s}px` + (img ? `;background-image:url("${img}")` : '');
+D.body.appendChild(n);
+n.animate([0, .2, .4, .6, .8, 1].map(t => ({ translate: `${dx * t}px ${dy * t - 4 * h * t * (1 - t)}px`, scale: 1 - .75 * t, opacity: t < .85 ? 1 : .4 })),
+{ duration: 620, easing: 'cubic-bezier(.4,.1,.6,1)' }).onfinish = () => { n.remove(); bump(); };
+}
+function ui(order, o = {}) {
+const { esc, $, $$ } = UI, L = Object.assign({}, LABELS, o.labels), id = 'prb' + Math.random().toString(36).slice(2, 7);
+const steps = [{ title: o.bagTitle || 'Your bag', bag: true }].concat(order.steps), btn = (cls, attr, t) => `<button type="button" class="pr-btn ${cls}" ${attr}>${t}</button>`;
+let at = 0, errs = {};
+const el = D.createElement('div');
+el.className = 'pr-bag'; el.setAttribute('aria-labelledby', id + '-h'); D.body.appendChild(el);
+const sh = UI.sheet(el);
+const field = f => {
+const v = order.values[f.name], e = errs[f.name], fid = `${id}-${f.name}`, multi = f.type === 'multi';
+const inv = e ? ` aria-invalid="true" aria-describedby="${fid}-e"` : '', err = e ? `<p class="pr-err" id="${fid}-e">${esc(e)}</p>` : '';
+if (f.type === 'choice' || multi) return `<fieldset class="pr-field" data-f="${f.name}"${inv}><legend>${esc(f.label)}</legend><div class="pr-choices">` + f.options.map(op =>
+`<label class="pr-choice"><input type="${multi ? 'checkbox' : 'radio'}" name="${fid}" value="${esc(op)}"${(multi ? (v || []).includes(op) : v === op) ? ' checked' : ''}><span>${esc(op)}</span></label>`).join('') + `</div>${err}</fieldset>`;
+const a = `id="${fid}"${f.autocomplete ? ` autocomplete="${f.autocomplete}"` : ''}${f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : ''}${f.required ? ' required' : ''}${inv}`;
+return `<div class="pr-field" data-f="${f.name}"><label for="${fid}">${esc(f.label)}</label>` +
+(f.type === 'textarea' ? `<textarea ${a} rows="3">${esc(v)}</textarea>` : `<input type="${f.type || 'text'}" ${a} value="${esc(v)}">`) + err + '</div>';
+};
+function render() {
+const s = steps[at], n = order.count;
+const body = s.bag ? (n ? order.lines.map(l => `<div class="pr-line"><div><b>${esc(l.name)}</b><small>${esc(l.opts.map(x => x.label).concat(order.money(l.total)).join(', '))}</small></div>` +
+`<div class="pr-qty">${['-1', '1'].map(d => `<button type="button" data-k="${esc(l.key)}" data-d="${d}" aria-label="${d < 0 ? 'One less' : 'One more'} ${esc(l.name)}">${d < 0 ? '&minus;' : '+'}</button>`).join(`<output>${l.qty}</output>`)}</div></div>`).join('') +
+`<p class="pr-sum"><span>Subtotal</span><b>${esc(order.money(order.subtotal))}</b></p>` : `<p class="pr-empty">${esc(o.empty || 'Your bag is empty.')}</p>`)
+: s.review ? `<pre class="pr-msg" aria-label="Your message">${esc(order.message())}</pre><div class="pr-chan">` + (o.channels || order.channels()).map(c => order.link(c) &&
+`<a class="pr-btn${c === (o.primary || 'wa') ? ' pr-btn-main' : ''}" data-ch="${c}" href="${esc(order.link(c))}"${/^https?:/.test(order.link(c)) ? ' target="_blank" rel="noopener"' : ''}>${esc(L[c])}</a>`).join('') +
+`</div><p class="pr-note">${esc(o.note || 'Nothing is sent until you press send in your own app.')}</p>`
+: (s.fields || []).filter(order.shown).map(field).join('');
+el.innerHTML = `<div class="pr-sheet-top"><h2 id="${id}-h">${esc(s.title)}</h2><button type="button" class="pr-x" data-close aria-label="Close">&times;</button></div>` +
+`<p class="pr-progress">Step ${at + 1} of ${steps.length}</p><div class="pr-step">${body}</div><div class="pr-foot">` +
+(at ? btn('', 'data-nav="-1"', 'Back') : '') + (s.review ? '' : btn('pr-btn-main', `data-nav="1"${s.bag && !n ? ' disabled' : ''}`, at === steps.length - 2 ? 'Review' : 'Next')) + '</div>';
+}
+const focus = q => { const f = $(q, el); if (f) f.focus({ preventScroll: true }); return !!f; };
+function go(d) {
+errs = d > 0 && !steps[at].bag ? order.validate(at - 1) : {};
+if (Object.keys(errs).length) { render(); return focus('[aria-invalid] input, [aria-invalid]'); }
+at = Math.max(0, Math.min(steps.length - 1, at + d)); render(); focus('.pr-step input, .pr-step a, .pr-step button, [data-nav]');
+}
+el.addEventListener('input', e => {
+const w = e.target.closest('[data-f]'); if (!w) return;
+const f = steps[at].fields.find(x => x.name === w.dataset.f), box = $$('input', w);
+if (f.type !== 'choice' && f.type !== 'multi') return order.set(f.name, e.target.value);
+order.set(f.name, f.type === 'multi' ? box.filter(b => b.checked).map(b => b.value) : e.target.value);
+render(); focus(`[data-f="${f.name}"] input:checked`); // re-render: a choice can show or hide other fields
+});
+el.addEventListener('click', e => {
+const q = e.target.closest('[data-k]'), nv = e.target.closest('[data-nav]'), c = e.target.closest('[data-ch]');
+if (q) { order.inc(q.dataset.k, +q.dataset.d); render(); focus(`[data-k="${CSS.escape(q.dataset.k)}"][data-d="${q.dataset.d}"]`) || focus('[data-nav], [data-close]'); }
+if (nv) go(+nv.dataset.nav);
+if (c) order.send(c.dataset.ch, true);
+});
+const count = () => $$(o.count || '[data-bag-count]').forEach(c => c.textContent = order.count || '');
+$$(o.open || '[data-bag]').forEach(b => b.addEventListener('click', () => api.open(0, b)));
+order.on('change', count); count();
+const api = { open(step = 0, from) { at = step; errs = {}; render(); sh.open(from); }, close: () => sh.close(), render, sheet: sh, el };
+return api;
+}
+const Order = { create, ui, fly, copy, STEPS, LABELS, open: (url, tab) => tab ? window.open(url, '_blank', 'noopener') : (location.href = url) };
+return Order;
+})();
+const Sign = (() => {
+const NS = 'http://www.w3.org/2000/svg', D = document, H = D.documentElement;
+const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let uid = 0;
+function mk(tag, a, parent) { const e = D.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; }
+function rng(seed) { let s = (seed >>> 0) || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const flick = (vals, r) => vals.map((v, k, a) => ({ opacity: v, offset: k === 0 ? 0 : k === a.length - 1 ? 1 : Math.min(.96, Math.max(.04, k / (a.length - 1) + (r() - .5) * .1)) }));
+const ON = [0, .8, .1, .95, .3, 1], STUTTER = [1, .15, 1, .45, 1, 1];
+function mount(el, P, o = {}) {
+if (el.__sign) return el.__sign;
+const id = 'prs' + (++uid), vb = P.viewBox, [vx, vy, vw, vh] = vb, size = Math.max(vw, vh), glow = o.glow !== false;
+const svg = mk('svg', { viewBox: vb.join(' '), class: 'pr-sign', role: 'img', 'aria-label': o.label || P.name || '', focusable: 'false' });
+const defs = mk('defs', {}, svg);
+mk('feGaussianBlur', { stdDeviation: o.blur != null ? o.blur : +(size * .014).toFixed(2) }, mk('filter', { id: id + 'h', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs));
+const gr = mk('linearGradient', { id: id + 'g' }, defs);
+[[0, 0], [.5, .9], [1, 0]].forEach(([k, a]) => mk('stop', { offset: k, 'stop-color': '#fff', 'stop-opacity': a }, gr));
+const clip = mk('clipPath', { id: id + 'c' }, defs);
+const sw = o.strokeWidth != null ? o.strokeWidth : +(size * .005).toFixed(2), pick1 = (m, p) => m && (m[p.id] || m[p.group]);
+const parts = {};
+P.parts.forEach(p => {
+const pid = id + '-' + p.id, fill = pick1(o.colors, p) || p.fill || 'currentColor', g = mk('g', { class: 'pr-part', 'data-id': p.id }, svg);
+mk('path', { id: pid, d: p.d, pathLength: 1 }, defs);
+mk('use', { href: '#' + pid }, clip);
+const use = (par, a) => mk('use', Object.assign({ href: '#' + pid }, a), par), x = { p, g, fill };
+if (glow && o.glass !== false) x.glass = use(g, { class: 'pr-glass', fill });
+x.lit = mk('g', { class: 'pr-lit' }, g);
+if (glow) x.halo = use(x.lit, { class: 'pr-halo', fill: pick1(o.glowColors, p) || fill, filter: `url(#${id}h)` });
+x.core = use(x.lit, { class: 'pr-core', fill });
+if (glow && o.hot !== false) x.hot = use(x.lit, { class: 'pr-hot', fill: 'none', stroke: o.hotColor || '#fff', 'stroke-width': +(sw * .6).toFixed(2) });
+if (o.stroke !== false) x.stroke = use(g, { class: 'pr-stroke', fill: 'none', stroke: o.strokeColor || fill, 'stroke-width': sw });
+parts[p.id] = x;
+});
+const shineW = vw * .2, shine = mk('rect', { class: 'pr-shine', x: vx - shineW - vh * .4, y: vy - vh * .1, width: shineW, height: vh * 1.2, fill: `url(#${id}g)` },
+mk('g', { transform: 'skewX(-18)' }, mk('g', { 'clip-path': `url(#${id}c)` }, svg)));
+const fx = mk('g', { class: 'pr-fx' }, svg);
+el.textContent = ''; el.appendChild(svg); el.classList.add('pr-sign-host');
+const all = Object.values(parts);
+const one = t => t === '*' ? all : t.endsWith('*') ? all.filter(x => x.p.id.startsWith(t.slice(0, -1))) : all.filter(x => x.p.id === t || x.p.group === t);
+const pick = t => t == null ? all : [...new Set([].concat(t).flatMap(one))];
+return el.__sign = { el, svg, parts, P, vb, fx, shine, travel: vw + shineW + vh * .8, pick, id };
+}
+const box = L => L.reduce((b, x) => [Math.min(b[0], x.p.bbox[0]), Math.min(b[1], x.p.bbox[1]), Math.max(b[2], x.p.bbox[2]), Math.max(b[3], x.p.bbox[3])], [1e9, 1e9, -1e9, -1e9]);
+function order(L, how, seed) {
+const c = x => (x.p.bbox[0] + x.p.bbox[2]) / 2, mid = L.length ? (box(L)[0] + box(L)[2]) / 2 : 0, r = rng(seed || 7);
+if (how === 'x') return L.slice().sort((a, b) => c(a) - c(b));
+if (how === 'y') return L.slice().sort((a, b) => a.p.bbox[1] - b.p.bbox[1]);
+if (how === 'center') return L.slice().sort((a, b) => Math.abs(c(a) - mid) - Math.abs(c(b) - mid));
+if (how === 'reverse') return L.slice().reverse();
+if (how === 'random') return L.map(x => [r(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+return L;
+}
+function each(c, b, dur0, st0, fn) {
+const L = order(c.pick(b.target), b.order, b.seed), st = b.stagger != null ? b.stagger : st0, dur = b.dur != null ? b.dur : dur0, at = b.at || 0;
+L.forEach((x, k) => fn(x, at + k * st, dur, k));
+return at + Math.max(0, L.length - 1) * st + dur;
+}
+function shapeOf(kind, s, col, r, blur) {
+const g = mk('g', blur ? { filter: blur } : {});
+const sh = {
+dot: () => mk('circle', { r: s / 2, fill: col }),
+spark: () => mk('rect', { x: -s * 1.4, y: -s * .12, width: s * 2.8, height: s * .24, rx: s * .12, fill: col }),
+seed: () => mk('ellipse', { rx: s * .55, ry: s * .28, fill: col, transform: `rotate(${r() * 180})` }),
+crumb: () => mk('polygon', { fill: col, points: [0, 1, 2, 3, 4].map(k => { const a = k / 5 * 6.283, d = s * (.3 + r() * .3); return (Math.cos(a) * d).toFixed(2) + ',' + (Math.sin(a) * d).toFixed(2); }).join(' ') }),
+steam: () => mk('ellipse', { rx: s * .9, ry: s * 1.5, fill: col, opacity: .5 }),
+bubble: () => mk('circle', { r: s / 2, fill: 'none', stroke: col, 'stroke-width': s * .12 }),
+star: () => mk('path', { fill: col, d: `M0 ${-s}Q0 0 ${s} 0Q0 0 0 ${s}Q0 0 ${-s} 0Q0 0 0 ${-s}Z` }),
+petal: () => mk('path', { fill: col, d: `M0 ${-s * .7}C${s * .6} ${-s * .3} ${s * .4} ${s * .5} 0 ${s * .7}C${-s * .4} ${s * .5} ${-s * .6} ${-s * .3} 0 ${-s * .7}Z` })
+};
+g.appendChild(typeof kind === 'function' ? kind(s, col, r) : (sh[kind] || sh.dot)());
+return g;
+}
+const BEATS = {
+trace: (c, b) => each(c, b, .9, .05, (x, at, dur) => x.stroke && c.animate(x.stroke, [{ opacity: 1, strokeDashoffset: 1 }, { opacity: 1, strokeDashoffset: 0 }], { at, dur, ease: b.ease || 'cubic-bezier(.45,.05,.35,1)' })),
+fill: (c, b) => each(c, b, .45, .03, (x, at, dur) => { c.animate(x.lit, [{ opacity: 0 }, { opacity: 1 }], { at, dur, ease: b.ease }); if (x.stroke) c.animate(x.stroke, [{ opacity: 1 }, { opacity: 0 }], { at, dur }); }),
+ignite: (c, b, i) => each(c, b, .42, .07, (x, at, dur, k) => c.animate(x.lit, flick(b.values || ON, rng(i * 31 + k + 1)), { at, dur, ease: 'linear' })),
+stutter: (c, b, i) => each(c, b, .36, .05, (x, at, dur, k) => c.animate(x.lit, flick(b.values || STUTTER, rng(i * 17 + k + 3)), { at, dur, ease: 'linear' })),
+rise: (c, b) => each(c, b, .5, .06, (x, at, dur) => c.animate(x.g, [{ opacity: 0, translate: `0px ${b.dy != null ? b.dy : c.vb[3] * .25}px` }, { opacity: 1, translate: '0px 0px' }], { at, dur, ease: b.ease || 'cubic-bezier(.2,.9,.25,1.25)' })),
+pop: (c, b) => each(c, b, .5, .05, (x, at, dur) => c.animate(x.g, [{ opacity: 0, scale: b.from != null ? b.from : 0 }, { opacity: 1, scale: b.over || 1.18, offset: .6 }, { opacity: 1, scale: 1 }], { at, dur, ease: b.ease || 'ease-out' })),
+sweep: (c, b) => { const dur = b.dur || .55; c.animate(c.S.shine, [{ opacity: 1, translate: '0px 0px' }, { opacity: 1, translate: c.S.travel + 'px 0px' }], { at: b.at || 0, dur, ease: b.ease || 'cubic-bezier(.45,0,.3,1)' }); return (b.at || 0) + dur; },
+particles: (c, b, i) => {
+const [, , vw, vh] = c.vb, r = rng(b.seed || i * 97 + 13), n = b.count != null ? b.count : 18, cols = [].concat(b.color || '#fff');
+const src = Array.isArray(b.from) && typeof b.from[0] === 'number' ? [b.from[0], b.from[1], b.from[0], b.from[1]] : box(c.pick(b.from || '*'));
+const shape = b.shape || 'dot', up = shape === 'steam' || shape === 'bubble', size = b.size || Math.max(vw, vh) * (up ? .03 : .012);
+const speed = b.speed != null ? b.speed : Math.max(vw, vh) * (up ? .18 : .55), grav = b.gravity != null ? b.gravity : up ? -speed * .6 : speed * 1.8;
+const ang = (b.angle != null ? b.angle : -90) * Math.PI / 180, spread = (b.spread != null ? b.spread : up ? 50 : 300) * Math.PI / 180, op = b.opacity != null ? b.opacity : 1;
+let end = b.at || 0;
+for (let k = 0; k < n; k++) {
+const x0 = src[0] + (src[2] - src[0]) * r(), y0 = src[1] + (src[3] - src[1]) * r(), a = ang + (r() - .5) * spread, v = speed * (.45 + r() * .55);
+const life = (b.life || (up ? 1.4 : .9)) * (.7 + r() * .5), at = (b.at || 0) + r() * (b.dur != null ? b.dur : .25), spin = shape === 'spark' ? 0 : (r() - .5) * 600;
+const node = shapeOf(shape, size * (.6 + r() * .8), cols[k % cols.length], r, shape === 'steam' && `url(#${c.S.id}h)`), rot = shape === 'spark' ? a * 57.3 : 0;
+c.S.fx.appendChild(node); c.temp(node);
+c.animate(node, [0, 1, 2, 3, 4, 5, 6].map(j => {
+const t = j / 6 * life, sway = up ? Math.sin(t * 4 + k) * size * .8 : 0;
+return { transform: `translate(${(x0 + Math.cos(a) * v * t + sway).toFixed(2)}px,${(y0 + Math.sin(a) * v * t + grav * t * t / 2).toFixed(2)}px) rotate(${(rot + spin * j / 6).toFixed(1)}deg) scale(${up ? (1 + j / 4).toFixed(2) : 1})`, opacity: j === 0 || j === 6 ? 0 : op * (j === 1 ? 1 : 1 - (j - 1) / 7) };
+}), { at, dur: life, ease: 'linear' });
+end = Math.max(end, at + life);
+}
+return end;
+},
+custom: (c, b) => { const e = b.run(c, b); return typeof e === 'number' ? e : (b.at || 0) + (b.dur || 0); }
+};
+const DEFAULT = [{ type: 'trace', at: .05, dur: .8, stagger: .04 }, { type: 'fill', at: .75, stagger: .03 }, { type: 'sweep', at: 1.3 }];
+function intro(el, P, o = {}) {
+const key = o.key || H.dataset.introKey || 'pr-intro:' + location.pathname;
+const S = mount(el, P, o.mount);
+const finish = () => { H.classList.remove('pr-intro', 'pr-lock', 'pr-run'); try { sessionStorage.setItem(key, '1'); } catch (e) { } o.onDone && o.onDone(); };
+let seen = false; try { seen = !!sessionStorage.getItem(key); } catch (e) { }
+if (/[?&]nointro\b/.test(location.search) || RM() || (seen && !o.force) || !el.animate) { finish(); return; }
+H.classList.add('pr-intro', 'pr-lock');
+const go = () => requestAnimationFrame(() => play(S, o, finish));
+D.fonts && D.fonts.status !== 'loaded' ? Promise.race([D.fonts.ready, new Promise(r => setTimeout(r, 600))]).then(go) : go();
+}
+function play(S, o, finish) {
+try { history.scrollRestoration = 'manual'; } catch (e) { }
+scrollTo(0, 0);
+const el = S.el, anims = [], temps = [], touched = new WeakMap();
+const ov = D.createElement('div'); ov.className = 'pr-ov'; ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = '<i></i><i></i>';
+const skip = D.createElement('button'); skip.type = 'button'; skip.className = 'pr-skip'; skip.textContent = o.skipLabel || 'Skip';
+D.body.append(ov, skip); H.classList.add('pr-run'); el.classList.add('pr-flying');
+function animate(node, kf, t = {}) {
+const props = Object.keys(kf[0] || {}).filter(k => k !== 'offset' && k !== 'easing');
+let s = touched.get(node); if (!s) touched.set(node, s = new Set());
+const first = props.some(p => !s.has(p)); props.forEach(p => s.add(p));
+const a = node.animate(kf, { delay: (t.at || 0) * 1000, duration: Math.max(1, (t.dur != null ? t.dur : .4) * 1000), easing: t.ease || 'cubic-bezier(.2,.7,.2,1)', fill: first ? 'both' : 'forwards' });
+a.pause(); anims.push(a); return a;
+}
+const c = { S, el, svg: S.svg, vb: S.vb, pick: S.pick, animate, temp: n => temps.push(n) };
+let end = 0;
+(o.beats || DEFAULT).slice().sort((a, b) => (a.at || 0) - (b.at || 0)).forEach((b, i) => {
+if (!BEATS[b.type]) throw new Error('Sign.intro: unknown beat ' + b.type);
+end = Math.max(end, BEATS[b.type](c, b, i) || 0);
+});
+const ho = o.handoff || {}, at = ho.at != null ? ho.at : end + .1, hd = ho.dur || .6, r0 = el.getBoundingClientRect();
+let T = at + hd;
+if (r0.width && r0.height) {
+const s = Math.min((o.stageWidth || Math.min(innerWidth * .78, 440)) / r0.width, innerHeight * .5 / r0.height);
+const dx = innerWidth / 2 - (r0.left + r0.width / 2), dy = innerHeight / 2 - (r0.top + r0.height / 2), mv = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
+animate(el, [{ translate: mv, scale: s * .94 }, { translate: mv, scale: s, offset: at / T, easing: ho.ease || 'cubic-bezier(.7,0,.2,1)' }, { translate: '0px 0px', scale: 1 }], { at: 0, dur: T, ease: 'linear' });
+}
+const ex = o.exit || 'fade', [ia, ib] = ov.children, ee = 'cubic-bezier(.7,0,.2,1)';
+if (ex === 'split') { animate(ia, [{ translate: '0 0' }, { translate: '-101% 0' }], { at: at + hd * .1, dur: hd, ease: ee }); animate(ib, [{ translate: '0 0' }, { translate: '101% 0' }], { at: at + hd * .1, dur: hd, ease: ee }); }
+else if (ex === 'lift') animate(ov, [{ translate: '0 0' }, { translate: '0 -101%' }], { at: at + hd * .1, dur: hd, ease: ee });
+else animate(ov, [{ opacity: 1 }, { opacity: 0 }], { at: at + hd * .25, dur: hd * .75, ease: 'ease-in-out' });
+D.querySelectorAll(o.after || '[data-intro-after]').forEach((n, k) => {
+const s = at + hd * .55 + k * .05; T = Math.max(T, s + .45);
+animate(n, [{ opacity: 0, translate: '0px 12px' }, { opacity: 1, translate: '0px 0px' }], { at: s, dur: .45 });
+});
+const clock = skip.animate([], { duration: T * 1000 }); clock.pause(); anims.push(clock);
+let done = false, safety;
+const onKey = e => { if (!['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) stop(); };
+const onPtr = () => {
+const eat = e => { e.preventDefault(); e.stopPropagation(); };
+addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, true), 600);
+stop();
+};
+function stop() {
+if (done) return; done = true;
+anims.forEach(a => a.cancel()); temps.forEach(n => n.remove());
+ov.remove(); skip.remove(); el.classList.remove('pr-flying');
+removeEventListener('keydown', onKey); removeEventListener('pointerdown', onPtr, true); clearTimeout(safety);
+scrollTo(0, 0); ctl.done = true; finish();
+}
+const ctl = {
+duration: T, done: false,
+get time() { return (clock.currentTime || 0) / 1000; },
+play() { const now = D.timeline.currentTime, t = clock.currentTime || 0; anims.forEach(a => a.startTime = now - t); },
+pause() { anims.forEach(a => a.pause()); },
+seek(s) { anims.forEach(a => { a.currentTime = Math.max(0, s) * 1000; }); },
+progress(p) { ctl.seek(p * T); },
+finish: stop
+};
+clock.finished.then(stop, () => { });
+addEventListener('keydown', onKey); addEventListener('pointerdown', onPtr, true);
+window.__intro = ctl;
+if (!window.__qaPause) { ctl.play(); safety = setTimeout(() => { if (!window.__qaPause) stop(); }, (T + 4) * 1000); }
+return ctl;
+}
+function live(el, o = {}) {
+const S = el.__sign; if (!S) return null;
+const all = Object.values(S.parts), lits = all.map(x => x.lit);
+let on = true, timer, vis = true;
+const blink = (L, vals, dur) => L.forEach(t => t.animate(flick(vals, rng(Math.random() * 1e9)), { duration: dur * 1000, delay: Math.random() * 120, easing: 'linear', fill: 'backwards' }));
+function set(v) {
+if (v === on || H.classList.contains('pr-intro')) return;
+on = v; el.classList.toggle('pr-off', !on);
+if (o.toggle !== false) el.setAttribute('aria-pressed', on);
+if (!RM()) blink(lits, on ? ON : [1, .3, .9, .15, 0], on ? .45 : .35);
+el.dispatchEvent(new CustomEvent('sign', { detail: { on } }));
+}
+if (o.toggle !== false) {
+el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-pressed', 'true');
+el.setAttribute('aria-label', o.label || (S.svg.getAttribute('aria-label') + ' sign. Tap to switch it off and on'));
+el.addEventListener('click', () => set(!on));
+el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!on); } });
+}
+if (o.pointerGlow !== false && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+const area = o.area || el.closest('section') || D.body; let raf = 0, last;
+area.addEventListener('pointermove', e => {
+last = e; if (raf) return;
+raf = requestAnimationFrame(() => {
+raf = 0; const r = el.getBoundingClientRect(), d = Math.hypot(last.clientX - r.left - r.width / 2, last.clientY - r.top - r.height / 2);
+S.svg.style.setProperty('--pr-glow', (1 - Math.min(1, d / (o.reach || 520)) * .55).toFixed(2));
+});
+});
+area.addEventListener('pointerleave', () => S.svg.style.removeProperty('--pr-glow'));
+}
+if (o.flicker !== false && !RM()) {
+new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(el);
+const pool = o.flickerParts ? S.pick(o.flickerParts) : all;
+const tick = () => { timer = setTimeout(() => {
+if (on && vis && !D.hidden && !H.classList.contains('pr-intro') && pool.length) blink([pool[Math.floor(Math.random() * pool.length)].lit], Math.random() < .5 ? STUTTER : [1, .1, 1], .3);
+tick();
+}, (o.every || 4.5) * 1000 + Math.random() * 6500); };
+tick();
+}
+return { set, toggle: () => set(!on), get on() { return on; }, stop() { clearTimeout(timer); } };
+}
+const Sign = { mount, intro, live, beats: BEATS };
+return Sign;
+})();
+window.Prime = { Hours, UI, Menu, Order, Sign };
+})();</script>
+<script>
+/* Baking Cloud. The engine (window.Prime) gives machinery; the awning, the proofing dough and the combo card are this site's. */
+const { Sign, Order, Menu, UI } = Prime, C = CONFIG, $ = UI.$, $$ = UI.$$, esc = UI.esc;
+const LOGO = {"viewBox":[145.6,378.6,1840.8,1478.8],"parts":[{"id":"b","d":"M795.2 416.9c-2.4 2.4 -3 4.1 -3.6 9.2 -0.7 7.3 -0.7 524.6 0.1 530.1 0.3 2 1.8 5.1 3.3 7l2.8 3.3 21.5 -0c26.8 -0 26.6 0.1 32.6 -16 3.8 -10.2 4.6 -10.4 8.8 -1.7 8.3 16.8 25.2 25.5 43.5 22.2 21.4 -3.7 32.2 -18.3 36.9 -49.5 2.3 -14.9 2 -319.4 -0.3 -332.5 -4.2 -24.1 -11.9 -37.2 -25.8 -43.9 -10.6 -5 -29.8 -4.1 -39.6 2 -5.3 3.2 -12.4 11.7 -15.6 18.5 -2.1 4.6 -3.5 6.4 -4.7 6.2 -1.5 -0.3 -1.6 -7.1 -2.1 -76l-0.5 -75.7 -2.9 -3 -3 -3.1 -24.2 -0 -24.2 -0 -3 2.9z","fill":"#CD4421","group":"baking","bbox":[791.0,414.0,943.0,972.0]},{"id":"a","d":"M1019.5 543.5c-30.5 6.3 -47.4 24.6 -51.5 55.6 -0.7 5.3 -1 23.1 -0.8 48.6l0.3 40.3 3.3 3.2 3.2 3.3 20.8 0.3c23.8 0.4 28 -0.2 31.3 -5 2.3 -3.1 2.3 -3.5 2.3 -38.7 0.1 -44.9 0.9 -47.4 14.1 -47.4 6.2 -0 10 2.2 12 7.1 2.5 5.9 2.1 85.2 -0.4 90.8 -3.3 7.3 -8.2 11.2 -39.1 31.3 -33.5 21.8 -43.6 34.9 -47.1 61.1 -1.7 12.7 -0.6 126.7 1.4 135.5 6.7 30.6 24.8 45.7 49.7 41.6 14.5 -2.4 23.6 -9.8 32 -26.4 2 -4 3.1 -3 6.5 6 5.7 15.2 5.9 15.3 32.2 15.3 23.2 -0 24.3 -0.3 26.9 -6.6 1.8 -4.2 2.1 -345.5 0.4 -357.7 -5.1 -35.1 -19.1 -50.5 -53.3 -58.6 -6.2 -1.5 -36.6 -1.2 -44.2 0.4z","fill":"#CD4421","group":"baking","bbox":[967.0,542.0,1118.0,972.0]},{"id":"k","d":"M1146.7 416.4c-1.4 1.3 -2.9 4.1 -3.4 6.2 -0.4 2.2 -0.8 123.4 -0.8 269.4 0 254.7 0.1 265.6 1.8 268.8 3.2 5.8 6.1 6.4 30.9 6l22 -0.3 3.4 -3.7 3.4 -3.8 0 -83 0 -83 2.5 -1.2c4.8 -2.2 5.5 -0.2 5.5 16.1 0 19.9 3.4 38 12.4 65.5 1.8 5.6 6.1 18.9 9.5 29.6 18 55.7 19.5 59.4 25.1 62.3 5.3 2.7 46.9 2.2 51.7 -0.7 6.1 -3.7 6.4 -6.3 2.2 -19.4 -1.7 -5.3 -4.3 -13.8 -5.9 -18.7 -1.5 -5 -5.5 -17.6 -8.8 -28 -3.3 -10.5 -8.4 -26.4 -11.3 -35.5 -2.8 -9.1 -6.9 -21.9 -9 -28.5 -2.1 -6.6 -5.6 -17.6 -7.7 -24.5 -2.2 -6.9 -6.6 -20.6 -9.7 -30.5 -7.5 -23.1 -7.5 -21.5 1.2 -48.5 3.5 -10.6 7.7 -24.4 11.3 -36.5 2.1 -7.2 5 -16.4 6.3 -20.5 1.4 -4.1 4.8 -15.2 7.7 -24.5 6.1 -20.2 12.5 -40.9 15 -48.5 1.6 -4.9 3.2 -10.3 9.8 -32 4.1 -13.5 3.4 -18.4 -3.1 -21.1 -5 -2.1 -48.1 -1.5 -51.4 0.7 -2.7 1.7 -6.1 8.7 -9.4 19.1 -1.1 3.8 -2.4 7.7 -2.9 8.8 -0.5 1.1 -2.7 7.6 -4.9 14.5 -2.2 6.9 -6.6 20.8 -9.9 31 -8.9 28 -9.2 28.8 -11.9 39 -4.7 17.9 -5.6 24.3 -6.2 42.9 -0.5 16 -0.8 18.5 -2.3 19.5 -1.3 0.8 -2.3 0.8 -3.5 -0 -1.7 -1.1 -1.8 -9.7 -2.3 -151.5 -0.4 -118.2 -0.8 -150.9 -1.8 -152.6 -2.9 -5.1 -4 -5.3 -29.3 -5.3 -23.5 -0 -23.6 -0 -26.2 2.4z","fill":"#CD4421","group":"baking","bbox":[1142.0,414.0,1316.0,967.0]},{"id":"i","d":"M1341.1 415.6c-4.8 3.4 -5.1 6.1 -5.1 39.7 0 44.8 -2.3 41.7 31.1 41.7 33.1 -0 30.9 2.9 30.9 -41.5 0 -44.3 2.1 -41.5 -31.2 -41.5 -20 -0 -23.7 0.2 -25.7 1.6zM1345 547.1c-1.6 0.4 -3.7 1.3 -4.6 2 -4.6 3.8 -4.4 -3.7 -4.4 208.1 0 199.1 0 200.3 2 203.6 3.5 5.8 6.5 6.3 30.5 6 23.9 -0.3 25.7 -0.8 28.2 -7.9 1.6 -4.4 1.8 -398.4 0.3 -404 -2 -7.2 -2.6 -7.3 -27.1 -7.9 -12 -0.3 -23.2 -0.2 -24.9 0.1z","fill":"#CD4421","group":"baking","bbox":[1336.0,414.0,1398.0,967.0]},{"id":"n","d":"M1517.5 543.8c-10.6 3.7 -18.7 11.6 -23.7 22.9 -3.8 8.7 -6.8 7 -6.8 -3.8 0 -6.9 -1.8 -12 -5.1 -14.3 -2.8 -1.9 -47.5 -2.4 -51 -0.6 -5.2 2.8 -4.9 -9.2 -4.9 209 0 202 0 202.2 2 205.1 3 4.2 7.3 4.9 29.1 4.9 21.1 -0 24.3 -0.6 27.4 -4.8 2 -2.7 2 -4.7 2.5 -176.2 0.5 -170 0.5 -173.6 2.5 -176.7 4.9 -8.2 18.7 -8.3 23.2 -0.1 1.7 3.1 1.8 11.5 2.3 176.3 0.4 138.4 0.8 173.5 1.8 175.3 2.6 4.6 4.6 5 26.8 5.8 23.7 0.8 26.9 0.2 30.6 -4.9l2.3 -3.2 0 -181c0 -191.7 0.1 -187 -4.6 -202.5 -5 -16.5 -14.3 -27.5 -27 -31.8 -5.2 -1.8 -21.4 -1.4 -27.4 0.6z","fill":"#CD4421","group":"baking","bbox":[1426.0,542.0,1577.0,967.0]},{"id":"g","d":"M1633.3 544.1c-14.4 5.5 -24.4 21.5 -27.9 44.4 -1.8 12 -2.1 323.1 -0.3 334.7 4.6 29.5 15.9 44.2 36.6 47.9 19 3.3 35.2 -5.1 44 -22.9 6.7 -13.4 7.4 -11.6 7.1 17.8 -0.3 19.8 -0.6 24 -2 26.6 -3.3 6 -2.5 5.9 -35.7 6.4 -34.5 0.6 -35 0.7 -37.1 7.7 -0.7 2.5 -1 11.7 -0.8 26l0.3 22.3 2.8 2.7 2.8 2.8 37.7 -0c36.6 -0.1 38 -0.1 46.2 -2.4 25.7 -7.2 39.7 -22 45.7 -48.8 2.9 -12.6 2.8 -453.4 -0.1 -457.6 -3 -4.4 -3.9 -4.5 -28.3 -4.8 -20.7 -0.3 -23.3 -0.1 -25.7 1.5 -3.7 2.4 -5.6 7.3 -5.6 14.5 0 10.9 -2.7 12.3 -6.6 3.4 -5.4 -12.1 -11.6 -17.9 -24.7 -23.2 -4.8 -1.9 -22.4 -1.3 -28.4 1z","fill":"#CD4421","group":"baking","bbox":[1604.0,542.0,1755.0,1061.0]},{"id":"c","d":"M320.5 1109.6c-1.6 0.2 -7.7 0.9 -13.5 1.5 -38.8 4 -75 18.5 -95.3 38.3 -15.6 15.2 -24.3 33.3 -28.8 60.1 -2 11.5 -2.1 498.1 -0.1 509.5 7.2 41.8 24.3 64.7 61.3 82.4 24.6 11.8 52.6 17.7 91.4 19.4 62.6 2.6 109 -6.1 143 -26.7 22.7 -13.8 38.9 -36.6 44.4 -62.6 0.6 -2.8 1.6 -7 2.2 -9.5 1.7 -6.1 2.5 -172 1 -177.8 -1.6 -5.9 -6.3 -11.6 -11.7 -14.3l-4.9 -2.4 -51.5 -0c-56.9 -0 -57.8 0.1 -64.9 6.2 -7.3 6.2 -7.1 4 -7.1 88.3 0 82.8 0.1 81.5 -6.4 88.2 -6.5 6.7 -11.4 8.3 -25.6 8.3 -19.1 -0 -27 -5.1 -30.9 -20 -0.8 -2.8 -1.1 -75.5 -1.1 -234.2 0 -227 0 -230.3 2 -235.5 4.9 -13 11.9 -17.2 29.5 -17.2 14.5 -0.1 19.4 1.4 25.4 7.9 7.3 7.9 7.1 5.6 7.1 88.9 0 78.1 0.1 79.3 4.7 85.4 5.9 7.9 4.3 7.7 63.7 8 58.7 0.3 59.9 0.2 65.9 -6.2 6.7 -7.2 6.2 -0.2 6.2 -95.1 0 -90.6 0 -90.3 -4.6 -107 -13.6 -48.7 -54.9 -75.8 -126.1 -83 -13.2 -1.3 -65.7 -1.9 -75.3 -0.9z","fill":"#CD4421","group":"cloud","bbox":[181.0,1109.0,527.0,1822.0]},{"id":"l","d":"M604.6 883.7c-4.7 0.8 -10.9 4.8 -14.1 9.3l-3 4.2 0 450.7 0 450.7 2.7 4.2c1.5 2.2 4.9 5.4 7.5 6.9l4.8 2.8 54.5 -0c54.4 -0 54.5 -0 58.7 -2.2 5.3 -2.9 9.8 -8.4 11.2 -13.9 1.6 -6.1 1.5 -891.2 0 -896.9 -1.5 -5.5 -5.1 -9.9 -10.7 -13.2l-4.7 -2.8 -52 -0.1c-28.6 -0.1 -53.3 0.1 -54.9 0.3z","fill":"#CD4421","group":"cloud","bbox":[587.0,883.0,728.0,1813.0]},{"id":"o","d":"M920.1 1110.5c-12.2 1.4 -30.7 4.7 -36.6 6.5 -33.2 10.5 -47.7 18.2 -63.3 34 -14.7 14.8 -21.6 29.6 -27.4 58 -2 9.8 -1.9 501.3 0.1 511.5 1.6 8.5 4.5 19.5 6.5 25.1 6.7 19 21.9 37.3 39.9 48.2 22.3 13.5 41 19.5 79.7 25.4 11.9 1.8 75.8 1.8 90 -0.1 68.4 -8.8 109.7 -36.3 122.3 -81.6 5.5 -19.9 5.2 -3.4 5.2 -273.5l0 -250.5 -2.3 -10.2c-4.8 -21.5 -9.8 -32.7 -20 -44.9 -11.9 -14.4 -24.2 -23.6 -41.2 -31 -4.7 -2 -10.4 -4.5 -12.7 -5.5 -2.4 -1.1 -4.8 -1.9 -5.5 -1.9 -0.7 -0 -3.3 -0.8 -5.8 -1.6 -4.5 -1.7 -6.6 -2.2 -17 -4.3 -22.7 -4.7 -84.7 -6.7 -111.9 -3.6z","fill":"#CD4421","group":"cloud","bbox":[791.0,1109.0,1137.0,1821.0]},{"id":"u","d":"M1218.2 1117.4c-7.3 1.5 -13.7 5.5 -16.7 10.6l-2 3.5 -0.3 289.5c-0.3 300 -0.3 304 3.8 323.5 8.1 39.4 30.3 64 66.1 73.3 15.7 4 51.1 4 66.8 -0.2 25.2 -6.6 45.1 -22.7 55.4 -44.8 1.9 -4 4.9 -5.5 8.6 -4.3 2.6 0.8 2.9 2.2 3.4 17 0.5 15.5 3.2 20.9 12.5 25.3 5.4 2.5 101.9 3.2 111.5 0.7 7.1 -1.8 11.9 -5.7 14.8 -12 1.8 -3.9 1.9 -14.7 1.9 -334.1 0 -250.1 -0.3 -330.9 -1.2 -333.5 -1.8 -5.2 -5.8 -9.7 -10.8 -12.1 -8.5 -4.1 -102.4 -5.2 -113.6 -1.3 -5.6 1.9 -10.5 5.9 -13.2 10.8 -1.6 3 -1.7 19.2 -2.2 287.7l-0.5 284.5 -2.2 4c-5.2 9.8 -12.4 13 -29.3 13 -16.3 -0.1 -23.9 -3.8 -28.6 -14l-2.4 -5 0 -281c0 -226.8 -0.3 -281.8 -1.3 -285.3 -2.8 -9.4 -9.3 -14.2 -21.4 -16.1 -10.2 -1.6 -90.7 -1.3 -99.1 0.3z","fill":"#CD4421","group":"cloud","bbox":[1199.0,1116.0,1544.0,1821.0]},{"id":"d","d":"M1829 897.1c-5.7 1.1 -12.9 5.6 -15.1 9.4 -3.6 6 -3.8 13.6 -3.8 132.9 0 87.1 -0.3 118.2 -1.2 119.2 -0.6 0.8 -2.4 1.4 -4 1.4 -3 -0 -3.1 -0.1 -10.7 -11.7 -18.1 -27.6 -43.3 -39.3 -84.7 -39.3 -33.8 -0 -54.3 7 -72.9 24.8 -16.6 15.9 -25.2 36.8 -29.5 72.2 -0.8 5.8 -1.1 89.3 -1.1 259 0 261.1 -0.1 254.2 3.9 277.3 6.9 39.9 29.7 65.7 66.5 75.5 14 3.6 50.7 3.9 64.6 0.5 23.8 -6 40.8 -17.6 52.8 -36 8 -12.2 8 -12.3 11.1 -12.3 4.3 -0 4.8 1.5 5.3 14 0.7 15.9 3.2 21.5 12.3 26.3 4 2.2 4.6 2.2 58 2.2l54 -0 5 -2.6c3.6 -1.8 5.9 -3.9 8 -7.4l3 -4.8 0.3 -438.6c0.2 -241.2 0 -440.9 -0.3 -443.8 -1 -8.3 -6.5 -14.6 -15.4 -17.5 -4.5 -1.4 -99.3 -2.1 -106.1 -0.7z","fill":"#CD4421","group":"cloud","bbox":[1606.0,896.0,1951.0,1821.0]}]};
+const byId = {}; C.menu.forEach(m => byId[m.id] = m);
+let menu = null;
+
+/* 1. the opening: their awning unrolls, "baking" is drawn and filled, "cloud" proofs up letter by letter like dough,
+   flour puffs off it, a shine, then the awning rolls up and the sign lands on the page */
+const sign = $('#sign');
+function awning(ctx, b) {
+  const ov = document.querySelector('.pr-ov'); if (!ov) return b.at;
+  const fx = document.createElement('div'); fx.className = 'awn-fx';
+  const n = Math.ceil(innerWidth / 75) + 1;
+  fx.style.cssText = 'position:absolute;inset:0;display:flex;gap:64px;padding-left:34px;overflow:hidden;pointer-events:none';
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i');
+    s.style.cssText = 'flex:none;width:11px;height:100%;background:#DDD3C7;transform-origin:50% 0';
+    fx.appendChild(s);
+    ctx.animate(s, [{ scale: '1 0' }, { scale: '1 1' }], { at: b.at + i * .025, dur: .5, ease: 'cubic-bezier(.6,0,.2,1)' });
+  }
+  ov.appendChild(fx);
+  return b.at + n * .025 + .5;
+}
+function proof(ctx, b) {
+  const L = ctx.pick(b.target).slice().sort((p, q) => p.p.bbox[0] - q.p.bbox[0]);
+  L.forEach((x, k) => ctx.animate(x.g, [
+    { opacity: 0, transformOrigin: '50% 100%', scale: '1.06 .1' },
+    { opacity: 1, transformOrigin: '50% 100%', scale: '.96 1.09', offset: .62 },
+    { opacity: 1, transformOrigin: '50% 100%', scale: '1 1' }
+  ], { at: b.at + k * b.stagger, dur: b.dur, ease: 'cubic-bezier(.3,.6,.3,1)' }));
+  return b.at + (L.length - 1) * b.stagger + b.dur;
+}
+Sign.intro(sign, LOGO, {
+  mount: { label: C.name, glow: false, strokeWidth: 7, strokeColor: '#CD4421' },
+  exit: 'lift',
+  handoff: { at: 1.55, dur: .5 },
+  beats: [
+    { type: 'custom', at: 0, run: awning },
+    { type: 'trace', target: 'baking', at: .12, dur: .45, stagger: .045, order: 'x' },
+    { type: 'fill', target: 'baking', at: .42, dur: .3, stagger: .035, order: 'x' },
+    { type: 'custom', target: 'cloud', at: .66, dur: .5, stagger: .075, run: proof },
+    { type: 'particles', from: 'cloud', shape: 'steam', count: 14, color: ['#ffffff', '#FAFAF2', '#DDD3C7'], angle: -90, spread: 110, speed: 170, gravity: -60, size: 30, life: .8, at: .9, dur: .35, opacity: .8, seed: 11 },
+    { type: 'sweep', at: 1.18, dur: .4 }
+  ]
+});
+
+/* 2. the bag and its hand-offs: WhatsApp or a call to 03 955 035 */
+const order = Order.create({
+  key: 'bakingcloudlb', name: C.name, currency: C.currency, items: C.menu,
+  channels: { whatsapp: C.whatsapp, tel: C.phone },
+  greeting: 'Hi Baking Cloud! My order from your website:'
+});
+Order.ui(order, { primary: 'wa' });
+const bagBtn = $('.nav [data-bag]');
+const add = (item, o, btn) => { order.add(item, o); order.fly(btn, bagBtn); UI.toast((o.qty || 1) + ' x ' + item.name + ' in your order'); };
+
+/* 3. the combo card: choose any pinsa (or wrap), any salad */
+const pairState = { kind: 'pinsa', a: 'margarita', b: 'caesar' };
+const listA = k => k === 'pinsa' ? C.menu.filter(m => m.cat === 'pinsa') : ['chickencheese', 'submarine', 'labnehwrap'].map(id => byId[id]);
+const salad = id => C.salads.find(s => s.id === id);
+const tile = (el, photo, name, desc) => {
+  el.innerHTML = photo ? `<img src="${esc(photo)}" alt="${esc(name)}" width="560" height="560">` : `<div class="txt"><b>${esc(name)}</b><small>${esc(desc || '')}</small></div>`;
+  el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip');
+};
+const swapText = (el, t) => { if (el.textContent === t) return; el.textContent = t; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); };
+function chipsA() {
+  $('[data-chips-a]').innerHTML = listA(pairState.kind).map(m => `<button type="button" class="chip" role="radio" data-a="${m.id}" aria-checked="${m.id === pairState.a}">${esc(m.name.replace(' (spicy)', ''))}</button>`).join('');
+}
+$('[data-chips-b]').innerHTML = C.salads.map(s => `<button type="button" class="chip" role="radio" data-b="${s.id}" aria-checked="${s.id === pairState.b}">${esc(s.short)}</button>`).join('');
+function renderPair(which) {
+  const A = byId[pairState.a], B = salad(pairState.b), K = C.combos[pairState.kind];
+  swapText($('[data-pick-a]'), A.name.replace(' Salad', ''));
+  swapText($('[data-pick-b]'), B.short);
+  if (which !== 'b') tile($('[data-tile-a]'), A.photo, A.name, A.desc);
+  if (which !== 'a') tile($('[data-tile-b]'), B.tile, B.name, '');
+  $$('[data-chips-a] .chip').forEach(c => c.setAttribute('aria-checked', c.dataset.a === pairState.a));
+  $$('[data-chips-b] .chip').forEach(c => c.setAttribute('aria-checked', c.dataset.b === pairState.b));
+  const msg = `Hi Baking Cloud! From your website: the ${K.label} combo (${K.price}), ${A.name} with the ${B.name}. Is it still on?`;
+  $('[data-pair-wa]').href = 'https://wa.me/' + C.whatsapp + '?text=' + encodeURIComponent(msg);
+}
+function setKind(k) {
+  if (k === pairState.kind) return;
+  pairState.kind = k; pairState.a = listA(k)[0].id;
+  const K = C.combos[k];
+  $$('[data-kind]').forEach(b => b.setAttribute('aria-selected', b.dataset.kind === k));
+  $('[data-combo-price]').textContent = K.price;
+  const st = $('.sticker'); st.classList.remove('bump'); void st.offsetWidth; st.classList.add('bump');
+  $('[data-combo-line]').textContent = K.line; $('[data-pick-label]').textContent = K.pick;
+  chipsA(); renderPair('a');
+}
+chipsA(); renderPair();
+$$('[data-kind]').forEach(b => b.addEventListener('click', () => setKind(b.dataset.kind)));
+$('.pickers').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  if (c.dataset.a && c.dataset.a !== pairState.a) { pairState.a = c.dataset.a; renderPair('a'); }
+  if (c.dataset.b && c.dataset.b !== pairState.b) { pairState.b = c.dataset.b; renderPair('b'); }
+});
+/* arrow keys move along a chip row like a radio group */
+$$('.chips').forEach(row => row.addEventListener('keydown', e => {
+  if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+  const L = $$('.chip', row), i = L.indexOf(document.activeElement); if (i < 0) return;
+  const n = L[(i + (e.key === 'ArrowRight' ? 1 : -1) + L.length) % L.length]; n.focus(); n.click(); e.preventDefault();
+}));
+
+/* 4. cloud rail and prices from the menu */
+$$('[data-price]').forEach(el => el.textContent = order.money(byId[el.dataset.price].price));
+$$('[data-price-add]').forEach(el => el.textContent = '+' + order.money(50000));
+$$('[data-add]').forEach(b => b.addEventListener('click', () => add(byId[b.dataset.add], { qty: 1 }, b)));
+UI.rail($('[data-rail]'), $('[data-dots]'));
+
+/* 5. the full menu */
+menu = Menu.create($('#menu'), { items: C.menu, cats: C.cats, money: order.money, label: 'Menu', onAdd: (item, o, btn) => add(item, o, btn) });
+
+/* 6. in-page links scroll smoothly (no CSS scroll-behavior), and "See the man'ouche" opens that tab */
+$$('[data-jump]').forEach(a => a.addEventListener('click', e => {
+  const t = $(a.getAttribute('href')); if (!t) return;
+  e.preventDefault();
+  if (a.dataset.tab && menu) menu.show(a.dataset.tab);
+  t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}));
+
+/* 7. page machinery */
+UI.bar($('.bar'), '#closer, footer');
+UI.reveal();
+
+</script>
+</body>
+</html>
