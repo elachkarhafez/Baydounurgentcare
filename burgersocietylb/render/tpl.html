@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Burger Society | Smash burgers in Jbeil, Old Souks and LAU</title>
+<meta name="description" content="Smashed beef on a super soft potato bun, single, double or triple. Order off the board and send it to Old Souks or LAU, Jbeil, on WhatsApp or by phone.">
+<meta property="og:title" content="Burger Society">
+<meta property="og:description" content="Smash the usual! Smash burgers at Old Souks and LAU, Jbeil.">
+<meta name="theme-color" content="#0056B5">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="media/fonts/hubot-sans-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/fonts/aileron-400.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* CONFIG: every fact on the page renders from here. Sources:
+   bio  = instagram.com/burgersocietylb (bio text, Location link, Menu link), read 2026-12-06
+   menu = the "Menu" link in their bio (BURGER SOCIETY menu, Canva PDF on Google Drive), all names, lines and prices
+   post = the caption of one of their posts */
+window.CONFIG = {
+  name: 'Burger Society',
+  ig: 'burgersocietylb',
+  tz: 'Asia/Beirut',
+  currency: 'USD',
+  menuPdf: 'https://drive.google.com/file/d/1KEe87cHAezvZLoI72arBHBz4NmyG4i61/view',
+  branches: [
+    // bio: "Old Souks, Jbeil 76427646". maps = the Location link in the bio (it resolves to 34.1207, 35.6469, in the old town)
+    { id: 'souks', name: 'Old Souks', area: 'Old Souks, Jbeil', phone: '+96176427646', label: '+961 76 427 646', whatsapp: '96176427646',
+      maps: 'https://goo.gl/maps/Up2MFwQ4Nb2dKjnJ7', photos: [['media/p/souks.webp', 'The Burger Society window in the old souk: wooden doors, the menu board and blue stools', 778, 700], ['media/p/stone.webp', 'A burger on Burger Society paper next to a glass bottle of Pepsi on a stone ledge', 900, 810]], line: 'Quick lunch by the souk.' },
+    // bio: "LAU, Jbeil 81232696". No pin in the bio for this one, so the button searches Google Maps by name.
+    { id: 'lau', name: 'LAU', area: 'LAU, Jbeil', phone: '+96181232696', label: '+961 81 232 696', whatsapp: '96181232696',
+      maps: 'https://www.google.com/maps/search/?api=1&query=Burger+Society+LAU+Jbeil', photos: [['media/p/lau.webp', 'The LAU branch: blue Burger Society awning, white tiles and blue chairs in the sun', 1000, 900], ['media/p/till.webp', 'One of the crew in a blue Burger Society cap and apron at the till', 1000, 900], ['media/p/hand.webp', 'A hand holding a smash burger in Burger Society paper', 1000, 900]], line: 'Random sunny day at Burger Society.' }
+  ],
+  sizes: [['Single', '100G', 0], ['Double', '200G', 3], ['Triple', '300G', 6]],
+  cats: [['beef', 'Beef'], ['chicken', 'Chicken'], ['sweet', 'Sweet'], ['sides', 'Sides'], ['drinks', 'Drinks']],
+  menu: [
+    { id: 'classic', cat: 'beef', sized: true, name: 'Classic Smash', price: 7, desc: 'Super soft potato bun, smashed beef patty, American cheese, pickles, iceberg and tomatoes with ketchup and mayo.' },
+    { id: 'fancy', cat: 'beef', sized: true, name: 'Fancy Smash', price: 7, desc: 'Soft potato bun, smashed beef patty, Swiss cheese, caramelized onions with mushroom sauce.' },
+    { id: 'oklie', cat: 'beef', sized: true, name: 'Oklie Smash', price: 7, desc: 'Super soft bun, smashed beef patty, thinly sliced onions, American cheese, Oklie sauce.' },
+    { id: 'smashchicken', cat: 'chicken', name: 'Smash Chicken', price: 9, desc: 'Super soft bun, double smash 200G chicken, Swiss cheese, pickles, iceberg lettuce and mayo dressing.' },
+    { id: 'chickfillet', cat: 'chicken', name: 'Chick Fillet', price: 11, desc: 'Super soft bun, battered 225G chicken breast, American cheese, pickles, iceberg and mayo dressing.' },
+    { id: 'louisiana', cat: 'chicken', name: 'Chicken Louisiana', price: 12, desc: 'Super soft bun, battered 225G chicken breast marinated with Louisiana sauce, pickles, iceberg and mayo dressing.' },
+    { id: 'bbq', cat: 'chicken', name: 'Chicken BBQ', price: 12, desc: 'Super soft bun, battered 225G chicken breast marinated with BBQ sauce, pickles, iceberg and mayo dressing.' },
+    { id: 'sweet', cat: 'sweet', name: 'BS Sweet Burger', price: 7, desc: 'Super soft bun, vanilla ice cream, Nutella and hazelnut.' },
+    { id: 'meal', cat: 'sides', name: 'Make it a meal', price: 3, desc: 'Fries and a soft drink.' },
+    { id: 'fries', cat: 'sides', name: 'Skin on fries', price: 4 },
+    { id: 'bacon', cat: 'sides', name: 'Add bacon', price: 2 },
+    { id: 'cheese', cat: 'sides', name: 'Add cheese', price: 1 },
+    { id: 'water', cat: 'drinks', name: 'Mineral water', price: 1 },
+    { id: 'sparkling', cat: 'drinks', name: 'Sparkling water', price: 2 },
+    { id: 'shraba', cat: 'drinks', name: 'Shraba Reda', price: 2 },
+    { id: 'icedtea', cat: 'drinks', name: 'Iced tea', price: 3 },
+    { id: 'redbull', cat: 'drinks', name: 'Red Bull', price: 4 },
+    { id: 'cider', cat: 'drinks', name: 'Apple cider', price: 6, desc: 'Cidra.' },
+    { id: 'beerlocal', cat: 'drinks', name: 'Local beer', price: 3, desc: 'Almaza.' },
+    { id: 'beercraft', cat: 'drinks', name: 'Craft beer', price: 6, desc: 'Elmir.' },
+    { id: 'beerdraft', cat: 'drinks', name: 'Draft beer', price: 4, desc: 'Heineken.' }
+  ],
+  // post: "BS // Most ordered of Feb26 - Classic Smash - Fancy Smash - Sweet Burger" (instagram.com/p/DVtbmaqgohB), photos are that post's slides
+  most: [
+    { id: 'classic', photo: 'media/p/classic.webp', alt: 'Classic Smash in the middle of its ingredients: beef, American cheese, tomato and pickles' },
+    { id: 'fancy', photo: 'media/p/fancy.webp', alt: 'Fancy Smash in the middle of its ingredients: Swiss cheese, beef, mushrooms and mushroom sauce' },
+    { id: 'sweet', photo: 'media/p/sweet.webp', alt: 'BS Sweet Burger cut in half over vanilla ice cream, bun, hazelnuts and Nutella' }
+  ]
+};
+</script>
+<!--PRIME_HEAD-->
+<style>
+/*SITE_CSS*/
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="h-burgers" viewBox="0 0 2537 417"><path transform="translate(0,417) scale(1,-1)" d="M1277 416 c-81 -6 -140 -41 -172 -101 l-5 -9 0 6 c-6 42 -32 74 -73 87 -25 8 -17 7 -161 8 -71 0 -156 0 -189 0 l-59 0 0 -123 c0 -129 0 -131 -5 -146 -7 -26 -26 -38 -60 -40 -43 -1 -66 12 -74 44 -4 15 -4 27 -4 148 l0 117 -60 0 -60 0 0 -28 0 -28 -4 6 c-14 26 -42 43 -80 48 -9 2 -31 2 -141 2 l-130 0 0 -198 0 -199 125 0 c144 0 149 0 174 9 36 12 58 34 67 69 l1 4 4 -8 c26 -55 85 -83 176 -83 107 0 169 38 186 116 1 5 2 10 3 10 0 0 0 -26 0 -58 l0 -59 61 0 60 0 0 68 0 67 37 0 c41 -1 43 -1 54 -8 12 -6 19 -16 21 -28 0 -3 1 -20 2 -38 1 -32 2 -41 6 -58 l0 -3 61 0 61 0 -2 10 c-3 18 -5 36 -6 66 0 39 -2 50 -13 65 -12 18 -29 29 -56 36 l-9 3 4 1 c27 7 48 20 63 40 l3 3 -1 -20 c-2 -113 51 -191 142 -210 21 -4 57 -5 81 -1 43 6 76 29 94 66 l5 9 0 -34 0 -34 50 0 49 0 0 112 0 112 -114 0 -115 0 0 -36 0 -37 58 0 c53 0 57 0 57 -2 0 -3 -4 -18 -8 -25 -9 -21 -24 -32 -48 -39 -13 -3 -50 -4 -62 0 -44 12 -64 47 -64 112 0 65 19 99 63 113 22 7 57 7 77 0 17 -7 32 -22 36 -37 l1 -5 60 0 59 0 0 4 c0 2 -1 9 -2 14 -13 68 -66 109 -150 118 -18 2 -57 3 -74 2z m-1062 -98 c3 -1 6 -3 8 -3 22 -12 21 -53 -1 -63 l-5 -2 -49 -1 -48 0 0 35 0 35 45 0 c36 0 46 0 50 -1z m732 -3 c17 -4 26 -13 28 -32 3 -21 -4 -40 -19 -48 -10 -5 -14 -5 -58 -5 l-41 0 0 43 0 43 41 0 c33 0 43 0 49 -1z m-592 -96 l0 -44 -4 5 c-11 14 -31 24 -61 32 l-11 2 11 4 c28 8 50 22 60 37 2 5 5 8 5 8 0 0 0 -20 0 -44z m-132 -49 c8 -3 13 -6 17 -14 10 -19 4 -47 -13 -54 -8 -3 -17 -4 -63 -4 l-44 0 0 37 c0 20 0 37 1 37 0 1 22 1 48 1 45 -1 48 -1 54 -3z M2327 416 c-69 -5 -115 -29 -137 -72 l-4 -7 -4 9 c-16 32 -43 50 -84 58 -11 2 -14 2 -140 3 -71 0 -202 0 -290 0 l-161 0 0 -199 0 -198 221 0 221 0 0 68 0 67 37 0 c41 -1 43 -1 54 -8 12 -6 19 -16 21 -28 0 -3 1 -20 2 -38 1 -32 2 -41 6 -58 l0 -3 61 0 61 0 -1 4 c-3 15 -8 70 -6 72 0 0 1 -3 3 -6 29 -58 98 -86 197 -79 100 7 152 52 152 132 0 67 -32 107 -98 120 -16 4 -22 4 -69 9 -43 3 -46 4 -55 8 -19 9 -23 35 -7 48 16 15 60 17 83 6 11 -6 22 -19 24 -31 l1 -5 59 0 59 0 0 6 c-1 4 -2 11 -4 17 -17 75 -89 112 -202 105z m-288 -101 c17 -4 26 -13 28 -32 3 -21 -4 -40 -19 -48 -10 -5 -14 -5 -58 -5 l-41 0 0 43 0 43 41 0 c33 0 43 0 49 -1z m-211 -106 l0 -104 -101 -1 -100 0 0 32 0 32 93 0 93 0 0 44 0 43 -93 0 -93 0 0 29 0 29 101 0 100 0 0 -104z m365 16 c9 -16 29 -34 47 -41 23 -11 31 -13 96 -19 47 -6 50 -6 58 -9 16 -6 23 -17 22 -34 -1 -18 -12 -29 -34 -34 -11 -2 -41 -2 -50 0 -23 7 -39 23 -44 45 l-1 5 -55 0 -55 0 -1 3 c-2 6 -10 17 -16 23 -10 10 -26 18 -46 23 l-9 3 4 1 c32 8 56 26 70 51 l3 5 3 -7 c2 -4 5 -11 8 -15z"/></symbol><symbol id="h-beef" viewBox="0 0 366 132"><path transform="translate(0,132) scale(1,-1)" d="M0 67 l0 -64 18 0 19 1 0 5 c0 3 1 4 1 3 1 -3 11 -9 17 -10 21 -6 40 2 49 19 l2 4 3 -4 c9 -15 22 -20 46 -20 23 0 37 5 45 18 l3 4 3 -5 c9 -12 24 -18 45 -18 23 0 39 8 46 23 2 3 3 6 3 7 0 2 -37 2 -37 0 -1 -3 -8 -5 -14 -5 -8 0 -14 4 -16 12 l0 3 33 0 34 0 0 4 c1 5 0 17 -2 21 0 3 0 3 3 3 l4 0 0 -32 0 -33 19 0 18 0 0 33 0 32 10 0 10 0 0 14 0 14 -13 0 -13 0 0 5 0 5 15 0 15 0 0 13 0 13 -19 0 c-18 0 -20 -1 -24 -3 -10 -4 -15 -12 -17 -25 l-1 -9 -8 -5 -8 -5 -7 5 c-9 6 -15 8 -33 8 -14 0 -16 -1 -23 -3 -9 -4 -16 -9 -21 -17 l-4 -5 -2 4 c-9 15 -23 21 -45 21 -22 0 -36 -6 -44 -19 -4 -6 -4 -6 -6 -1 -3 6 -10 13 -17 17 -5 2 -6 2 -19 2 -15 1 -19 -1 -27 -8 l-4 -3 0 23 0 23 -18 0 -19 0 0 -65z m163 6 c3 -2 7 -8 7 -11 l0 -2 -16 0 c-18 0 -17 0 -15 6 3 8 15 11 24 7z m96 -1 c3 -2 6 -6 6 -9 l1 -2 -17 -1 c-14 0 -16 0 -16 2 0 2 4 9 6 10 6 3 16 3 20 0z m-193 -4 c5 -3 7 -9 7 -21 -1 -14 -5 -18 -19 -18 -13 1 -17 5 -17 20 0 16 5 21 20 21 3 -1 7 -2 9 -2z m131 -29 c1 0 1 -2 1 -4 l1 -4 -15 0 c-13 0 -16 0 -17 -1 -1 -4 -13 -6 -19 -4 -5 1 -8 5 -10 11 l-1 3 30 0 c16 0 30 0 30 -1z"/></symbol><symbol id="h-chicken" viewBox="0 0 633 132"><path transform="translate(0,132) scale(1,-1)" d="M101 104 l0 -27 -3 3 c-10 13 -23 18 -44 18 -33 0 -51 -15 -54 -45 -1 -20 8 -39 24 -46 9 -5 15 -6 31 -6 20 0 30 3 41 14 l5 6 0 -9 0 -9 19 0 18 0 0 26 c0 26 0 27 2 31 6 11 21 12 27 2 1 -3 2 -7 2 -31 l0 -28 35 0 35 0 0 11 c0 10 0 10 2 8 10 -15 24 -22 48 -21 20 0 31 4 41 15 l4 4 0 -8 0 -9 19 0 18 0 0 9 0 10 6 5 6 5 10 -15 10 -14 22 0 c17 0 21 0 20 1 0 1 -9 13 -20 26 l-19 25 20 20 c13 14 19 20 18 20 -1 1 -11 1 -22 1 l-20 0 -11 -13 c-5 -7 -12 -15 -15 -19 l-4 -6 -1 37 0 37 -19 0 -18 0 0 -27 0 -27 -5 5 c-10 11 -22 15 -42 15 -22 0 -36 -6 -45 -20 l-3 -4 0 11 0 11 -18 0 -18 0 -1 -8 0 -8 -3 4 c-6 10 -13 13 -27 14 -14 0 -20 -2 -28 -10 l-6 -6 0 25 0 25 -18 0 -19 0 0 -28z m-41 -35 c5 -1 9 -6 10 -11 l0 -3 16 0 15 0 0 -5 0 -6 -15 0 -15 0 -1 -4 c-2 -8 -8 -12 -18 -11 -10 1 -14 5 -15 18 -1 17 8 26 23 22z m234 0 c5 -1 9 -6 10 -11 l0 -3 15 0 15 0 0 -5 0 -6 -15 0 -15 0 -1 -4 c-2 -7 -6 -10 -14 -11 -13 0 -18 5 -18 20 0 17 8 24 23 20z M202 125 c0 -1 0 -6 0 -11 l1 -8 18 -1 18 0 0 10 0 11 -18 0 c-14 0 -18 0 -19 -1z M464 96 c-21 -5 -34 -23 -33 -47 0 -24 11 -40 33 -47 7 -2 31 -2 39 0 8 2 18 7 22 12 l4 4 0 -8 0 -7 19 0 18 0 0 26 c0 26 0 27 2 31 6 11 21 12 27 2 1 -3 2 -7 2 -31 l0 -28 18 0 18 0 0 35 c-1 39 -1 41 -9 50 -6 7 -12 9 -24 10 -14 0 -20 -2 -28 -10 l-6 -6 0 7 0 7 -18 0 -18 0 -1 -10 c0 -10 -1 -10 -2 -7 -5 8 -16 15 -28 18 -8 2 -27 1 -35 -1z m28 -23 c3 -2 7 -8 7 -11 l0 -2 -16 0 c-18 0 -17 0 -15 6 3 8 15 11 24 7z m37 -37 l0 -5 -16 0 c-13 0 -16 0 -17 -1 -1 -4 -13 -6 -19 -4 -5 1 -8 5 -10 11 l-1 3 32 0 31 0 0 -4z"/></symbol><symbol id="h-burger" viewBox="0 0 2192 417"><path transform="translate(0,417) scale(1,-1)" d="M1277 416 c-81 -6 -140 -41 -172 -101 l-5 -9 0 6 c-6 42 -32 74 -73 87 -25 8 -17 7 -161 8 -71 0 -156 0 -189 0 l-59 0 0 -123 c0 -129 0 -131 -5 -146 -7 -26 -26 -38 -60 -40 -43 -1 -66 12 -74 44 -4 15 -4 27 -4 148 l0 117 -60 0 -60 0 0 -28 0 -28 -4 6 c-14 26 -42 43 -80 48 -9 2 -31 2 -141 2 l-130 0 0 -198 0 -199 125 0 c144 0 149 0 174 9 36 12 58 34 67 69 l1 4 4 -8 c26 -55 85 -83 176 -83 107 0 169 38 186 116 1 5 2 10 3 10 0 0 0 -26 0 -58 l0 -59 61 0 60 0 0 68 0 67 37 0 c41 -1 43 -1 54 -8 12 -6 19 -16 21 -28 0 -3 1 -20 2 -38 1 -32 2 -41 6 -58 l0 -3 61 0 61 0 -2 10 c-3 18 -5 36 -6 66 0 39 -2 50 -13 65 -12 18 -29 29 -56 36 l-9 3 4 1 c27 7 48 20 63 40 l3 3 -1 -20 c-2 -113 51 -191 142 -210 21 -4 56 -5 81 -1 43 6 76 30 94 66 l5 9 0 -34 0 -34 50 0 49 0 0 112 0 112 -114 0 -115 0 0 -36 0 -37 58 0 c53 0 57 0 57 -2 0 -3 -4 -18 -8 -25 -11 -24 -29 -36 -58 -41 -14 -2 -41 -1 -52 2 -44 11 -65 48 -64 114 0 64 19 98 63 111 22 7 57 7 77 0 17 -7 32 -22 36 -37 l1 -5 60 0 59 0 0 4 c0 6 -4 24 -7 33 -17 53 -65 88 -134 98 -26 4 -58 5 -85 3z m-1062 -98 c2 -1 6 -2 8 -3 22 -12 21 -53 -1 -63 -5 -2 -6 -3 -54 -3 l-48 0 0 35 0 35 45 0 c34 0 46 0 50 -1z m732 -3 c17 -4 26 -13 28 -32 3 -21 -4 -40 -19 -48 -10 -5 -14 -5 -58 -5 l-41 0 0 43 0 43 41 0 c33 0 43 0 49 -1z m-592 -96 l0 -44 -4 5 c-11 14 -31 24 -61 32 l-11 2 11 4 c28 8 50 22 60 37 2 5 5 8 5 8 0 0 0 -20 0 -44z m-132 -49 c8 -3 13 -6 17 -14 10 -19 4 -47 -13 -54 -8 -3 -17 -4 -63 -4 l-44 0 0 37 c0 20 0 37 1 37 0 1 22 1 48 1 45 -1 48 -1 54 -3z M1667 407 l-160 0 0 -199 0 -198 221 0 221 0 0 68 0 67 37 0 c40 -1 43 -1 53 -7 8 -5 12 -8 15 -13 7 -10 7 -11 9 -50 1 -35 1 -42 5 -57 l1 -8 61 0 61 0 -2 10 c-3 18 -5 36 -6 66 0 39 -2 50 -13 65 -12 18 -29 29 -56 36 l-9 3 4 1 c43 11 70 38 80 77 3 10 4 43 1 53 -9 40 -33 66 -71 78 -24 7 -22 7 -124 8 -51 0 -109 0 -130 0 -21 0 -110 0 -198 0z m372 -92 c17 -4 26 -13 28 -32 3 -21 -4 -40 -19 -48 -10 -5 -14 -5 -58 -5 l-41 0 0 43 0 43 41 0 c33 0 43 0 49 -1z m-211 -106 l0 -104 -101 -1 -100 0 0 32 0 32 93 0 93 0 0 44 0 43 -93 0 -93 0 0 29 0 29 101 0 100 0 0 -104z"/></symbol><symbol id="h-sweet" viewBox="0 0 503 118"><path transform="translate(0,118) scale(1,-1)" d="M453 106 l-7 -12 -9 -4 -9 -5 -4 3 c-11 9 -32 13 -51 9 -12 -2 -26 -12 -31 -21 l-2 -4 -2 5 c-8 14 -23 21 -45 21 -18 0 -31 -4 -40 -14 -3 -3 -3 -4 -2 4 1 4 2 7 1 7 0 1 -7 1 -16 1 l-17 0 -1 -5 c0 -2 -3 -16 -6 -29 -2 -14 -5 -26 -5 -26 0 -1 -4 11 -8 25 -4 14 -8 28 -9 30 l-1 5 -19 0 -19 0 -1 -3 c-1 -2 -5 -16 -10 -31 -4 -15 -8 -28 -8 -28 0 1 -3 14 -6 31 -3 16 -6 30 -7 30 0 1 -8 1 -18 1 l-17 0 0 -3 0 -3 -5 3 c-16 8 -52 6 -65 -3 -8 -6 -10 -12 -10 -24 0 -19 8 -26 37 -29 17 -2 20 -3 20 -9 0 -4 -4 -6 -11 -6 -8 -1 -12 2 -15 7 l-2 4 -17 0 -16 0 1 -4 c3 -18 17 -27 43 -29 32 -1 52 10 52 31 0 4 1 1 4 -11 l4 -16 25 -1 26 0 6 27 c4 15 7 27 7 27 0 0 3 -12 7 -27 l7 -26 25 -1 c23 0 25 0 25 2 1 1 3 9 5 18 2 9 4 17 4 17 0 -1 1 -3 2 -7 4 -15 14 -26 31 -31 7 -2 31 -2 39 0 12 3 21 9 26 17 l3 4 3 -4 c13 -19 49 -25 74 -13 10 4 20 16 20 23 0 3 -34 3 -38 0 -5 -5 -16 -6 -23 -2 -2 2 -6 9 -6 12 0 1 7 1 33 1 l34 0 1 3 c0 2 -1 20 -3 23 0 2 0 2 3 2 l3 0 0 -20 c1 -15 1 -21 2 -24 6 -15 17 -21 43 -21 l12 0 0 15 0 14 -10 0 -10 0 0 18 0 18 12 0 11 0 0 14 0 14 -11 0 -12 0 0 11 0 11 -10 0 -10 0 -7 -12z m-397 -30 c3 -1 5 -3 6 -7 1 -2 2 -2 14 -2 l13 0 2 -8 c3 -10 3 -11 -2 -6 -6 5 -14 8 -33 9 -8 1 -16 2 -17 3 -4 2 -3 9 1 11 3 1 12 1 16 0z m246 -3 c3 -2 7 -8 7 -11 l0 -2 -16 0 c-18 0 -17 0 -15 6 3 8 15 11 24 7z m96 -1 c3 -1 7 -8 7 -11 0 -1 -4 -1 -16 -1 -18 0 -18 0 -16 5 4 9 16 12 25 7z m-61 -33 c0 -1 0 -3 1 -5 l0 -3 -15 0 c-13 0 -16 0 -17 -1 -1 -4 -13 -6 -19 -4 -5 1 -8 5 -10 11 l-1 3 31 0 c25 0 30 0 30 -1z"/></symbol><symbol id="h-sides" viewBox="0 0 2600 874"><path transform="translate(0,874) scale(1,-1)" d="M159 873 c-95 -7 -150 -55 -150 -131 0 -57 29 -97 82 -114 13 -4 26 -7 53 -9 12 -2 35 -4 50 -6 42 -5 54 -10 59 -27 6 -23 -5 -41 -31 -48 -11 -3 -37 -4 -49 -2 -24 5 -41 20 -49 43 l-2 9 -60 0 -59 0 0 -6 c5 -46 31 -86 68 -108 33 -19 68 -27 122 -27 90 0 146 24 171 74 l4 8 0 -36 0 -36 129 0 129 0 0 49 0 48 -34 0 -34 0 0 107 0 107 34 0 34 0 0 49 0 48 -129 0 -129 0 0 -44 0 -44 -2 6 c-21 52 -68 83 -141 89 -14 2 -53 2 -66 1z m55 -89 c20 -6 34 -19 38 -36 l1 -6 61 0 60 0 0 4 c0 2 -1 8 -2 13 l-2 9 33 0 33 0 0 -107 0 -107 -30 0 -31 0 1 5 c2 8 2 42 0 53 -8 42 -31 71 -69 86 -21 8 -40 12 -88 16 -62 5 -63 6 -73 12 -12 7 -17 26 -11 38 4 9 16 16 30 19 3 1 7 2 9 2 4 2 35 0 40 -1z M1499 873 c-32 -3 -53 -7 -70 -15 -30 -12 -53 -32 -67 -57 l-4 -7 0 35 0 36 -166 0 -166 0 0 -65 0 -64 -4 9 c-21 60 -71 103 -134 115 -20 4 -38 5 -154 5 l-107 0 0 -204 0 -204 112 0 c71 0 118 0 126 1 75 6 132 50 157 120 l4 10 0 -66 0 -65 167 0 167 0 0 34 1 34 6 -9 c22 -35 61 -57 111 -65 35 -6 89 -5 127 3 76 15 117 66 112 141 -4 55 -31 90 -80 106 -22 7 -31 9 -90 14 -51 5 -56 6 -65 13 -7 7 -9 13 -9 24 0 12 4 20 17 26 11 6 19 7 39 7 37 1 57 -12 63 -40 l1 -3 61 0 60 0 -1 5 c-9 72 -57 115 -141 125 -9 1 -66 2 -73 1z m-669 -106 c46 -4 70 -30 77 -79 2 -12 2 -42 0 -55 -8 -47 -32 -73 -75 -78 -5 -1 -25 -1 -45 -1 l-37 0 0 107 0 107 35 0 c20 0 40 0 45 -1z m519 -8 c-6 -65 23 -111 80 -130 16 -6 28 -8 78 -13 56 -6 53 -6 62 -9 18 -6 24 -15 24 -33 1 -19 -11 -31 -34 -37 -10 -2 -41 -2 -50 0 -23 6 -41 23 -46 45 l-2 6 -59 0 -60 0 1 -4 c1 -8 3 -20 5 -25 l1 -5 -100 0 -100 0 0 33 0 33 95 0 95 0 0 44 0 44 -95 0 -95 0 0 30 0 30 101 0 100 0 -1 -9z M2350 873 c-41 -4 -79 -23 -98 -48 -30 -39 -26 -103 8 -147 l5 -6 -8 -5 c-35 -23 -53 -55 -56 -96 -4 -76 54 -123 152 -123 48 0 88 12 121 37 l5 4 29 -25 c17 -14 30 -25 31 -25 0 0 11 12 24 27 13 14 26 28 27 30 l3 3 -32 27 c-18 15 -33 28 -33 28 0 0 2 6 5 13 5 14 10 30 12 43 l1 7 27 0 27 0 0 36 0 36 -28 0 c-44 0 -57 -2 -72 -10 -17 -10 -27 -27 -32 -55 -1 -6 -3 -13 -3 -14 l-1 -3 -30 25 c-17 14 -31 25 -31 26 0 0 8 5 18 10 48 25 64 39 77 65 12 24 13 57 3 80 -14 34 -50 55 -99 60 -12 1 -40 1 -52 0z m39 -74 c14 -3 23 -12 26 -26 2 -15 -3 -24 -19 -35 -9 -6 -47 -25 -50 -25 -3 0 -13 20 -16 31 -7 28 4 48 29 54 7 2 23 2 30 1z m-16 -222 c24 -20 44 -37 44 -37 -1 -4 -26 -14 -38 -16 -9 -2 -30 -1 -39 0 -37 8 -53 37 -37 67 5 9 21 26 24 24 1 -1 22 -18 46 -38z M1530 426 c-51 -4 -86 -16 -119 -40 -68 -49 -96 -150 -68 -247 19 -69 72 -117 145 -132 40 -9 94 -9 134 0 72 15 124 62 145 131 l2 8 0 -68 0 -68 59 0 58 0 0 152 0 152 3 -8 c8 -27 19 -57 63 -170 l49 -125 100 -1 100 0 0 41 0 41 4 -8 c22 -44 64 -72 126 -82 17 -2 79 -2 98 0 45 7 75 19 99 41 24 22 39 62 37 101 -5 72 -44 110 -125 119 -7 1 -29 3 -48 5 -39 3 -47 4 -55 9 -19 8 -24 33 -10 47 16 16 61 20 87 7 13 -6 22 -18 25 -31 l1 -5 61 0 60 0 0 6 c-7 60 -47 102 -111 118 -36 9 -94 10 -134 3 -57 -10 -95 -37 -112 -79 l-3 -7 0 40 0 41 -58 0 -58 0 0 -152 c0 -84 0 -151 -1 -150 0 0 -2 6 -4 13 -2 7 -28 74 -57 150 l-54 139 -100 0 -100 0 0 -69 c0 -38 0 -68 -1 -66 -2 8 -9 27 -14 37 -30 60 -82 96 -157 106 -12 1 -56 2 -67 1z m53 -101 c48 -7 66 -38 66 -111 0 -49 -7 -76 -25 -93 -14 -14 -33 -20 -64 -21 -77 -2 -104 32 -100 128 3 69 26 96 84 99 9 1 29 0 39 -2z m624 -86 c17 -35 52 -58 98 -64 6 -1 28 -4 49 -6 50 -5 54 -6 61 -8 17 -6 25 -15 26 -32 1 -19 -10 -32 -31 -38 -11 -3 -37 -4 -51 -2 -24 5 -44 23 -49 47 l-1 5 -54 0 -54 0 0 57 c0 47 0 56 1 52 1 -2 3 -7 5 -11z M135 416 c-1 -1 -135 -405 -135 -405 0 -1 28 -1 61 -1 l62 0 11 35 12 35 83 0 84 0 12 -35 11 -35 167 0 c175 0 183 0 205 5 62 12 110 55 132 116 l4 10 0 -66 0 -65 120 0 c124 1 124 1 145 5 87 18 143 96 143 200 0 99 -52 174 -135 196 -25 6 -17 5 -151 6 l-122 0 0 -64 0 -64 -3 8 c-24 67 -81 111 -153 119 -6 1 -56 1 -126 1 l-117 0 0 -181 0 -181 -60 181 -61 181 -94 0 c-52 0 -95 0 -95 -1z m121 -165 c14 -42 26 -78 26 -78 0 -1 -24 -1 -52 -1 -29 0 -53 0 -53 1 0 1 51 155 52 156 0 1 0 1 1 1 0 -1 12 -36 26 -79z m392 69 c53 -5 78 -39 78 -105 0 -54 -17 -88 -50 -101 -17 -6 -18 -6 -65 -7 l-43 0 0 107 0 107 35 0 c20 0 40 0 45 -1z m411 -2 c38 -9 56 -29 64 -71 2 -15 2 -52 -1 -67 -8 -39 -26 -61 -59 -70 -10 -2 -11 -2 -53 -3 l-43 0 0 107 0 107 42 0 c37 -1 42 -1 50 -3z"/></symbol><symbol id="h-drinks" viewBox="0 0 2208 874"><path transform="translate(0,874) scale(1,-1)" d="M1636 873 c-51 -5 -92 -29 -108 -65 -8 -15 -9 -25 -9 -47 0 -35 8 -59 29 -85 l3 -4 -8 -5 c-41 -27 -60 -69 -55 -116 7 -65 62 -103 151 -103 49 0 87 12 122 38 l4 3 29 -25 c17 -14 31 -25 31 -25 0 0 38 42 50 55 l4 5 -31 26 c-17 14 -31 26 -32 27 -2 2 -2 2 2 13 6 14 11 32 13 44 l1 8 28 0 27 0 0 36 0 36 -27 0 c-53 0 -69 -3 -86 -19 -10 -11 -16 -24 -20 -46 -1 -6 -3 -13 -3 -14 l-1 -3 -30 25 c-17 14 -31 25 -31 26 0 0 8 5 18 10 33 17 46 25 58 38 16 16 26 37 28 60 7 59 -33 100 -105 107 -12 1 -40 1 -52 0z m39 -74 c16 -4 26 -15 26 -31 0 -13 -4 -19 -19 -30 -8 -5 -47 -25 -50 -25 -3 0 -14 22 -17 33 -7 33 10 54 45 54 6 0 12 -1 15 -1z m-17 -221 c25 -21 45 -38 45 -38 0 -2 -19 -11 -31 -14 -13 -4 -37 -4 -51 -1 -33 9 -46 37 -32 65 3 7 21 27 23 26 0 0 21 -17 46 -38z M0 661 l0 -204 133 0 c95 1 135 1 141 2 43 6 71 21 89 49 l4 6 0 -28 0 -29 391 0 390 0 0 69 0 69 36 0 c40 0 43 0 55 -5 11 -6 19 -14 23 -26 2 -5 2 -9 3 -36 1 -32 2 -47 5 -58 0 -4 1 -9 2 -10 l0 -3 62 0 63 0 -2 11 c-4 21 -5 36 -6 69 -1 37 -2 42 -8 56 -11 23 -36 41 -67 47 -6 1 -6 2 7 5 36 10 64 38 74 75 3 11 4 45 1 56 -5 23 -14 39 -29 54 -21 21 -49 32 -93 34 -11 1 -187 1 -462 1 l-445 0 0 -34 0 -33 -4 7 c-13 31 -39 49 -78 56 -16 3 -39 4 -162 4 l-123 0 0 -204z m220 112 c11 -3 16 -8 21 -18 2 -5 2 -7 2 -17 0 -22 -7 -32 -24 -35 -4 -1 -25 -1 -51 -1 l-45 0 0 36 0 36 46 0 c35 0 47 0 51 -1z m1019 -3 c19 -3 29 -14 31 -33 3 -22 -4 -40 -19 -48 -11 -6 -14 -6 -60 -6 l-42 0 -1 44 0 44 42 0 c26 0 45 0 49 -1z m-543 -109 l0 -107 -103 0 -103 0 0 33 0 33 96 0 95 0 0 44 0 44 -95 0 -96 0 0 30 0 30 103 0 103 0 0 -107z m328 0 l0 -107 -102 0 -103 0 0 33 0 33 95 0 95 0 0 44 0 44 -95 0 -95 0 0 30 0 30 103 0 102 0 0 -107z m-657 -13 l0 -26 -6 7 c-12 16 -35 29 -67 36 l-8 2 4 1 c36 10 62 27 72 48 l5 9 0 -26 c0 -14 0 -37 0 -51z m-147 -25 c10 -1 16 -4 21 -9 15 -17 11 -52 -7 -61 -8 -5 -13 -5 -63 -5 l-48 0 0 38 0 38 45 0 c25 0 49 0 52 -1z M1983 425 c-88 -8 -139 -50 -144 -119 -5 -71 36 -121 109 -131 6 -1 28 -4 49 -6 58 -6 59 -6 69 -12 13 -6 17 -14 17 -30 0 -9 0 -11 -2 -15 -5 -10 -15 -17 -28 -21 -11 -3 -45 -4 -56 -1 -22 6 -39 24 -44 45 l-1 6 -60 0 -60 0 1 -4 c10 -76 58 -122 141 -135 17 -2 79 -2 98 0 43 6 72 18 96 39 28 23 43 64 39 108 -6 69 -45 105 -124 114 -8 1 -29 3 -49 5 -48 4 -55 6 -64 15 -14 16 -9 39 10 48 16 8 44 10 62 6 21 -5 35 -18 40 -36 l1 -6 61 0 c56 0 60 0 60 2 0 1 -1 6 -1 11 -10 56 -48 95 -109 111 -29 7 -75 10 -111 6z M0 214 l0 -204 112 0 c65 0 118 0 125 1 75 6 132 49 158 120 l3 9 0 -65 0 -65 62 0 62 0 0 69 1 69 38 -1 c42 0 44 0 56 -7 17 -9 22 -22 22 -50 0 -32 2 -57 6 -73 l1 -7 188 0 187 0 0 49 0 48 -34 0 -34 0 0 107 0 107 34 0 34 0 0 48 0 48 -129 0 -130 0 0 -32 0 -31 -5 8 c-13 24 -38 41 -67 49 -24 6 -15 5 -159 6 l-133 0 0 -64 0 -63 -4 10 c-21 56 -66 97 -122 111 -24 6 -16 5 -149 6 l-123 0 0 -203z m611 109 c20 -3 31 -13 33 -34 3 -21 -5 -40 -19 -48 -11 -5 -14 -5 -60 -5 l-42 0 -1 43 c0 23 0 43 0 44 1 1 77 2 89 0z m-409 -3 c52 -5 77 -36 79 -97 2 -59 -16 -97 -52 -110 -16 -5 -17 -5 -63 -6 l-43 0 0 107 0 107 35 0 c19 0 39 0 44 -1z m629 -106 l0 -107 -34 0 -34 0 0 8 c-3 39 -27 65 -70 77 -5 1 -10 2 -10 2 0 1 4 2 9 3 33 8 62 34 74 66 4 13 6 24 6 42 l0 16 29 0 30 0 0 -107z M1022 214 l0 -204 58 0 58 0 0 152 c0 140 0 152 2 148 10 -34 22 -65 64 -173 l49 -127 100 0 100 0 0 204 0 203 -58 0 -58 0 0 -152 c0 -110 -1 -152 -1 -149 -6 20 -16 46 -62 164 l-52 137 -100 0 -100 0 0 -203z M1454 214 l0 -204 62 0 61 0 0 40 0 41 28 30 27 31 3 -4 c1 -2 20 -34 43 -71 l41 -67 73 0 74 0 0 3 c0 2 -22 35 -76 117 l-76 115 3 3 c4 4 147 165 149 167 1 2 -3 2 -78 2 l-79 0 -66 -83 -65 -83 -1 83 0 83 -62 0 -61 0 0 -203z"/></symbol></defs></svg>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Burger Society, back to top"><span id="sign" class="sign"><img src="media/logo.svg" alt="Burger Society" width="88" height="34"></span></a>
+  <button class="topbtn" type="button" data-bag>Your order <b data-bag-count></b></button>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-txt">
+        <h1 class="d smash">Smash the usual!</h1>
+        <div data-intro-after>
+          <p class="lede">We press 100 g beef patties flat on the hot plate and stack them one, two or three high on a super soft potato bun.</p>
+          <p class="where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Old Souks and LAU, Jbeil</p>
+          <p class="cta-row"><a class="btn btn-w" href="#board">Order off the board</a><button class="btn btn-o" type="button" data-branches>Call a branch</button></p>
+        </div>
+      </div>
+      <figure class="reel" data-intro-after>
+        <video id="pov" muted loop playsinline preload="metadata" poster="media/p/pov.jpg" aria-label="Burger Society reel filmed from the grill: a patty is pressed onto the hot plate, cheese goes on, the burger is built and held up to the camera">
+          <source src="media/pov.mp4" type="video/mp4">
+        </video>
+      </figure>
+    </div>
+  </section>
+
+  <section id="board" class="wall" aria-labelledby="board-h">
+    <div class="wrap board-grid">
+      <div class="board-side">
+        <div class="poster">
+          <h2 id="board-h" class="d smash" data-reveal>Order off the board</h2>
+          <p data-reveal style="--d:.15s">Same board as over the counter. Tap a price and it lands on your order. Beef comes single, double or triple.</p>
+        </div>
+        <div class="tabstrip" id="tabstrip" data-reveal style="--d:.2s" aria-live="polite"></div>
+      </div>
+      <div class="board-main" data-reveal style="--d:.1s">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Menu sections"></div>
+        <div id="panels"></div>
+        <noscript><p class="poster">The board needs JavaScript. Their menu is here: <a href="https://drive.google.com/file/d/1KEe87cHAezvZLoI72arBHBz4NmyG4i61/view">Burger Society menu (PDF)</a>.</p></noscript>
+        <p class="board-note">Prices in USD, from the menu linked in their Instagram bio.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="most" aria-labelledby="most-h">
+    <div class="wrap">
+      <h2 id="most-h" class="d smash" data-reveal>Most ordered</h2>
+      <p class="sub" data-reveal style="--d:.15s">Our top three from the February 2026 count.</p>
+      <div class="rail" id="most-rail"></div>
+      <div class="dots" id="most-dots"></div>
+    </div>
+  </section>
+
+  <section id="kitchen" aria-labelledby="kitchen-h">
+    <div class="wrap kitchen-grid">
+      <div class="kitchen-txt">
+        <h2 id="kitchen-h" class="d smash" data-reveal><span>Crowded kitchen.</span> <span>Serious burgers.</span></h2>
+        <p data-reveal style="--d:.15s">The patty goes on the hot plate and gets pressed thin under paper until the edges crisp. Cheese on, steel lid down, and the steam does the melting.</p>
+        <p data-reveal style="--d:.2s">We filmed it with no trendy audio on top. Turn the sound on and you get the plate.</p>
+      </div>
+      <figure class="kreel" data-reveal style="--d:.1s">
+        <video id="kvid" muted loop playsinline preload="none" poster="media/p/kitchen.jpg" aria-label="Burger Society kitchen reel: sauce on a toasted bun, a patty pressed on the hot plate, cheese melting in the steam under a steel lid">
+          <source src="media/kitchen.mp4" type="video/mp4">
+        </video>
+        <button class="sound" type="button" id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="w1" d="M15 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M17.5 7a7 7 0 0 1 0 10"/></svg><span>Hear the grill</span></button>
+      </figure>
+    </div>
+  </section>
+
+  <section id="swipe" class="liner" aria-labelledby="swipe-h">
+    <div class="wrap">
+      <h2 id="swipe-h" class="d smash" data-reveal>Don&rsquo;t swipe</h2>
+      <div class="rail" id="swipe-rail">
+        <figure class="sw"><img src="media/p/swipe1.webp" alt="A double smash burger and skin on fries on a tray with blue checked paper. The photo says: don't swipe right" width="800" height="1000" loading="lazy"></figure>
+        <figure class="sw"><img src="media/p/swipe2.webp" alt="The same burger closer up. The photo says: seriously don't swipe" width="800" height="1000" loading="lazy"></figure>
+        <figure class="sw"><img src="media/p/swipe3.webp" alt="The burger filling the frame, cheese running over the patties. The photo says: why are you still swiping" width="800" height="1000" loading="lazy"></figure>
+        <div class="sw sw-end"><p class="d">Fine. You win.</p><a class="btn btn-w" href="#board">Order off the board</a></div>
+      </div>
+      <div class="dots dots-ink" id="swipe-dots"></div>
+    </div>
+  </section>
+
+  <section id="branches" aria-labelledby="branches-h">
+    <div class="wrap">
+      <h2 id="branches-h" class="d smash" data-reveal>Two spots in Jbeil</h2>
+      <p class="sub" data-reveal style="--d:.15s">Come by, call, or message the one closer to you and we'll send it over.</p>
+      <div class="branches" id="branch-list"></div>
+    </div>
+  </section>
+
+  <section id="closer" aria-labelledby="closer-h">
+    <div class="wrap">
+      <h2 id="closer-h" class="d smash" data-reveal>We fix attitudes</h2>
+      <p data-reveal style="--d:.15s">Bring yours to Old Souks or LAU, or tell us where to send the fix.</p>
+      <p class="cta-row" data-reveal style="--d:.2s"><button class="btn btn-w" type="button" data-bag>Send an order</button><button class="btn btn-o" type="button" data-branches>Call a branch</button></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <img class="foot-logo" src="media/logo.svg" alt="Burger Society" width="110" height="42" loading="lazy">
+    <ul>
+      <li><a href="https://www.instagram.com/burgersocietylb/" target="_blank" rel="noopener">Instagram @burgersocietylb</a></li>
+      <li><a href="https://drive.google.com/file/d/1KEe87cHAezvZLoI72arBHBz4NmyG4i61/view" target="_blank" rel="noopener">The full menu (PDF)</a></li>
+      <li><a href="tel:+96176427646">Old Souks +961 76 427 646</a></li>
+      <li><a href="tel:+96181232696">LAU +961 81 232 696</a></li>
+    </ul>
+    <p class="fine">Preview site built from Burger Society's public Instagram and menu. Prices and items are the ones on the menu linked in their bio, so check with the branch if anything looks different.</p>
+    <p class="fine">Site by <a href="https://www.instagram.com/ela.systems/" target="_blank" rel="noopener">ElaSystems</a></p>
+  </div>
+</footer>
+
+<nav class="bar" aria-label="Quick actions">
+  <button class="btn btn-o" type="button" data-branches>Call a branch</button>
+  <button class="btn btn-w" type="button" data-bag>Your order <b data-bag-count></b></button>
+</nav>
+
+<!--PRIME_JS-->
+<script>
+/*SITE_JS*/
+</script>
+</body>
+</html>
