@@ -1,0 +1,148 @@
+/* Juicy Joy: the page hangs off their logo. Their mark is a pink splat inside a yellow ring that drips; here the hero
+   is the pink, the band under it is the yellow ring, and every drip off the band is one thing they make. Tap a drip and
+   it runs down into the photo.
+   Colours (all theirs): pink #E94091 and yellow #F1C14D sampled from the Instagram avatar, plum #2E1028 from the dark
+   "Pure" lettering on their box lid, white from the tissue that lines the box.
+   Type: Shrikhand, the closest free face to their 1970s swash italic lettering (logo itself is traced). Small text uses
+   the phone's own system font because the brand has no text face of its own. */
+:root{
+  --pink:#E94091; --yellow:#F1C14D; --plum:#2E1028; --paper:#fff;
+  --bg:var(--pink); --fg:#fff; --head:var(--yellow);
+  --disp:Shrikhand,"Cooper Black",Georgia,serif;
+  --pr-bg:#fff; --pr-fg:var(--plum); --pr-accent:var(--pink); --pr-on-accent:#fff; --pr-line:rgba(46,16,40,.16);
+  --pr-intro-bg:var(--pink); --pr-intro-fg:#fff; --pr-radius:18px;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--fg);background:var(--bg);overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+.wrap{max-width:1152px;margin:0 auto;padding:0 16px}
+h1,h2,.big,.dr b{font-family:var(--disp);font-weight:400;letter-spacing:.005em}
+h1,h2,.big{color:var(--head);text-shadow:2px 2px 0 var(--plum)}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px;border-radius:8px}
+
+/* hero: the pink inside the ring */
+.hero{padding:14px 0 18px;text-align:center}
+.sign{width:96px;margin:0 auto 8px}
+.sign img{width:100%;height:auto}
+html:not(.pr-intro) .sign svg{filter:drop-shadow(2px 2px 0 var(--plum))}
+h1{font-size:28px;line-height:1.1;text-wrap:balance;max-width:15em;margin:0 auto}
+.sub{margin-top:8px;font-size:15px;font-weight:600;text-wrap:pretty}
+
+/* buttons */
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:99px;border:2px solid var(--yellow);background:var(--yellow);color:var(--plum);font:inherit;font-weight:700;font-size:14px;white-space:nowrap;text-decoration:none;cursor:pointer;transition:translate .15s,box-shadow .15s}
+.cta.ghost{background:transparent;color:#fff;border-color:#fff}
+.pick .cta,.paper .cta{background:var(--plum);border-color:var(--plum);color:#fff}
+
+/* the band: the yellow ring, with a drip hanging off every label */
+.pick{position:relative;background-color:var(--paper);background-image:var(--liner);background-size:240px auto;color:var(--plum);padding-bottom:34px}
+.band{position:relative;z-index:2;background:var(--yellow);border-bottom:0}
+.band::before{content:"";position:absolute;left:0;right:0;top:-9px;height:10px;background:var(--yellow);
+  -webkit-mask:radial-gradient(14px 9px at 50% 100%,#000 98%,transparent) 0 0/34px 10px repeat-x;mask:radial-gradient(14px 9px at 50% 100%,#000 98%,transparent) 0 0/34px 10px repeat-x}
+.band-in{display:grid;grid-template-columns:repeat(6,1fr);max-width:760px;margin:0 auto;padding:6px 6px 8px}
+.dr{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px;padding:2px 2px 4px;border:0;background:none;color:var(--plum);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dr b{display:block;font-size:14px;line-height:1.05;text-align:center;transition:color .2s,translate .2s}
+.dr[aria-selected=true] b{color:var(--pink);translate:0 -1px}
+/* the drip itself: hangs below the band, longer and rounder when picked */
+.dr i{position:absolute;left:50%;top:calc(100% + 7px);width:18px;height:var(--len,14px);margin-left:-9px;border-radius:0 0 12px 12px;background:var(--yellow);transform-origin:50% 0;transition:height .55s cubic-bezier(.5,0,.3,1.25),width .3s}
+.dr i::after{content:"";position:absolute;left:50%;bottom:-6px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:inherit}
+.dr[aria-selected=true] i{height:var(--run,40px);width:20px;margin-left:-10px}
+.dr[aria-selected=true] i::after{width:20px;height:20px;margin-left:-10px}
+.dr:focus-visible{outline-offset:-2px}
+
+/* the stage: their photo, whole, in a frame the drip runs into */
+.stage{display:grid;justify-items:center;gap:14px;padding-top:44px}
+.frame{position:relative;width:clamp(200px,calc((100svh - 450px) * .8),252px);max-width:100%;aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:#f6d9e7;border:4px solid var(--yellow);box-shadow:5px 5px 0 var(--plum)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
+.frame img.on{opacity:1}
+.frame .run{position:absolute;z-index:2;left:var(--x,50%);top:-4px;width:20px;height:0;margin-left:-10px;border-radius:0 0 12px 12px;background:var(--yellow);pointer-events:none}
+.frame .run.go{animation:run .75s cubic-bezier(.45,0,.4,1) both}
+@keyframes run{0%{height:0;opacity:1}55%{height:62%;opacity:1}100%{height:100%;opacity:0}}
+.info{width:100%;max-width:420px;text-align:center;background:var(--paper);border-radius:16px;padding:2px 4px}
+.info h2{font-size:21px;line-height:1.15;color:var(--pink);text-shadow:none;text-wrap:balance}
+.info .line{margin-top:4px;font-size:15px;font-weight:500;text-wrap:pretty}
+.info .line::before{content:"\201C"}.info .line::after{content:"\201D"}
+.acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 16px;margin-top:12px}
+.post{font-size:13.5px;font-weight:600}
+.info.swap{animation:swap .45s ease both}
+@keyframes swap{from{opacity:0;translate:0 8px}}
+
+/* kitchen: their photos whole, as prints, with their own caption under each */
+#kitchen{padding:34px 0 28px}
+h2{font-size:23px;line-height:1.15;text-wrap:balance}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:16px;padding:16px 16px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rail::-webkit-scrollbar{display:none}
+.rail>*{flex:0 0 68%;max-width:260px;scroll-snap-align:start}
+.dots{display:flex;justify-content:center;gap:2px;margin-top:2px;color:#fff}
+.dots button{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer;position:relative}
+.dots button::after{content:"";position:absolute;inset:7px;border-radius:50%;background:currentColor;opacity:.35;transition:opacity .2s,scale .2s}
+.dots button.on::after{opacity:1;scale:1.25}
+.print{background:var(--paper);color:var(--plum);border-radius:16px;padding:8px 8px 12px;box-shadow:4px 4px 0 var(--plum)}
+.print img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:10px}
+.print figcaption{padding:10px 6px 0;font-size:14px;font-weight:600;line-height:1.35}
+.print figcaption a{display:block;margin-top:2px;font-size:12.5px;font-weight:500;opacity:.75}
+
+/* how to get it: on the box tissue */
+.paper{position:relative;background-color:var(--paper);background-image:var(--liner);background-size:240px auto;color:var(--plum);padding:60px 0 34px}
+.paper h2{color:var(--pink);text-shadow:none;display:table;background:var(--paper);padding:2px 8px;margin-left:-8px;border-radius:8px}
+.drip{position:absolute;left:0;top:-1px;width:100%;height:46px;display:block;fill:var(--bg)}
+.ways{list-style:none;padding:0;margin-top:14px;display:grid;gap:10px}
+.ways li{display:flex;flex-direction:column;gap:3px;padding:14px 16px;background:var(--paper);border:2px solid var(--plum);border-radius:16px;font-size:14.5px}
+.ways b{font-family:var(--disp);font-weight:400;font-size:17px;color:var(--pink)}
+.ways a{font-weight:700}
+
+/* closer */
+#closer{padding:40px 0 34px;text-align:center}
+.big{font-size:34px;line-height:1.05}
+#closer .cta{margin-top:16px}
+.where{margin-top:12px;font-size:14px;font-weight:600}
+footer{padding:20px 16px 96px;text-align:center;font-size:13px;font-weight:500}
+footer p+p{margin-top:4px}
+
+/* phone bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:1fr 1.6fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--plum)}
+
+@media (hover:hover) and (pointer:fine){
+  .cta:hover{translate:-1px -1px;box-shadow:3px 3px 0 var(--plum)}
+  .dr:hover b{color:var(--pink)}
+}
+@media (min-width:600px){
+  .dr b{font-size:16px}
+  .rail>*{flex-basis:44%}
+}
+@media (min-width:900px){
+  .hero{padding:24px 0 34px}
+  .hero .wrap{display:flex;align-items:center;justify-content:center;gap:36px;text-align:left}
+  .sign{width:150px;margin:0;flex:none}
+  .say{max-width:600px}
+  h1{font-size:44px;margin:0}
+  .sub{font-size:17px;margin-top:10px}
+  .band-in{padding:10px 10px 12px}
+  .dr{min-height:54px}
+  .dr b{font-size:19px}
+  .dr i{width:22px;margin-left:-11px}
+  .stage{grid-template-columns:auto minmax(0,420px);justify-content:center;align-items:center;gap:48px;padding-top:50px}
+  .frame{width:clamp(260px,calc((100vh - 400px) * .8),340px)}
+  .info{text-align:left;padding:8px 12px}
+  .info h2{font-size:30px}
+  .info .line{font-size:17px}
+  .acts{justify-content:flex-start}
+  .pick{padding-bottom:56px}
+  h2{font-size:34px}
+  #kitchen{padding:56px 0}
+  .rail{max-width:1152px;margin:0 auto;padding:22px 16px 6px;gap:16px;overflow:visible}
+  .rail>*{flex:1 1 0;max-width:230px}
+  .dots{display:none}
+  .paper{padding:92px 0 56px;background-size:300px auto}
+  .ways{grid-template-columns:repeat(3,1fr);gap:16px}
+  #closer{padding:72px 0 60px}
+  .big{font-size:56px}
+  .big br{display:none}
+  .bar{display:none}
+  footer{padding-bottom:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  .frame img,.dr i,.dr b{transition:none}
+  .frame .run.go,.info.swap{animation:none}
+}
