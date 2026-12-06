@@ -862,6 +862,16 @@ function pixelExit(c, b) {
   return at + .5;
 }
 
+/* a tap or key before the engine starts (fonts still loading) also skips the opening */
+let early = false;
+const earlySkip = e => { if (!window.__intro && document.documentElement.classList.contains('pr-intro') && !(e.key && ['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key))) early = true; };
+addEventListener('pointerdown', earlySkip, true); addEventListener('keydown', earlySkip, true);
+const earlyT = setInterval(() => {
+  if (window.__intro && early && !window.__intro.done) window.__intro.finish();
+  if (window.__intro || !document.documentElement.classList.contains('pr-intro')) { clearInterval(earlyT); removeEventListener('pointerdown', earlySkip, true); removeEventListener('keydown', earlySkip, true); }
+}, 50);
+setTimeout(() => clearInterval(earlyT), 6000);
+
 const sign = $('#sign');
 Sign.intro(sign, LOGO, {
   mount: { label: C.name, glow: false, strokeColor: GOLD, strokeWidth: 7 },
