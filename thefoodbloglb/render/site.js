@@ -17,6 +17,14 @@ const nav = $('.nav');
 const onScroll = () => nav.classList.toggle('scrolled', scrollY > 150);
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
+/* in-page links glide (in JS, so programmatic scrolls stay instant) */
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const t = a.getAttribute('href') === '#top' ? document.body : $(a.getAttribute('href')); if (!t) return;
+  e.preventDefault();
+  scrollTo({ top: t === document.body ? 0 : t.getBoundingClientRect().top + scrollY - 60, behavior: RM() ? 'auto' : 'smooth' });
+});
+
 /* 2. counters */
 function count(el) {
   const to = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), suf = el.dataset.suffix || '';
