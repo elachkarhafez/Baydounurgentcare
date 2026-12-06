@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reflekt | Low-calorie burgers, pizza and manakish in Beirut</title>
+<meta name="description" content="Reflekt in Beirut makes whole wheat burgers, pizzas, manakish and salads with the calories and protein written on every one. Open 8 AM to midnight. Delivery on 81 831 148.">
+<link rel="canonical" href="https://reflektlb.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://reflektlb.vercel.app/">
+<meta property="og:title" content="Reflekt, Beirut">
+<meta property="og:description" content="Where flavour meets smart calories. Ring up your meal in kcal and send it on WhatsApp.">
+<meta property="og:image" content="https://reflektlb.vercel.app/media/og.jpg?v=mxbl2owh">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Reflekt, Beirut">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reflekt, Beirut">
+<meta name="twitter:description" content="Where flavour meets smart calories. Ring up your meal in kcal and send it on WhatsApp.">
+<meta name="twitter:image" content="https://reflektlb.vercel.app/media/og.jpg?v=mxbl2owh">
+<link rel="apple-touch-icon" href="https://reflektlb.vercel.app/media/apple-touch-icon.png">
+<meta name="theme-color" content="#CAD6A6">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Courier+Prime:wght@700&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+<script>
+/* CONFIG. Sources: Instagram bio @reflekt.leb (tagline, delivery number, hours, Toters, map pin), their menu flipbook
+   https://heyzine.com/flip-book/2ae2048987.html (every item, kcal, macros and USD price below), their own post captions
+   (Buffalo combo 510 kcal, El Mama slip, chicken ranch 27 g protein, mozzarella sticks), reflektlb.com (their ordering store).
+   k = kcal, p = protein in grams, m = the menu's own macro line. price null = not on the public menu. */
+window.CONFIG = {
+  name: 'Reflekt',
+  phone: '+96181831148',
+  phoneLabel: '81 831 148',
+  whatsapp: '96181831148',     /* the delivery mobile from the bio; WhatsApp on this number is assumed, owner to confirm */
+  ig: 'reflekt.leb',
+  email: '',
+  orderUrl: 'https://reflektlb.com/',
+  orderLabel: 'open reflektlb.com',
+  address: 'Jnah, Beirut',
+  maps: 'https://maps.app.goo.gl/odQWLnjZmaEVsHiM6',
+  tz: 'Asia/Beirut',
+  hours: { mon: ['08:00', '00:00'], tue: ['08:00', '00:00'], wed: ['08:00', '00:00'], thu: ['08:00', '00:00'], fri: ['08:00', '00:00'], sat: ['08:00', '00:00'], sun: ['08:00', '00:00'] },
+  holidays: {},
+  currency: 'USD',
+  cats: [['burgers', 'Burgers'], ['sandwiches', 'Sandwiches'], ['pizzas', 'Pizzas'], ['manakish', 'Manakish'], ['appetizers', 'Appetizers'], ['salads', 'Salads'], ['desserts', 'Desserts'], ['drinks', 'Drinks'], ['kids', "Kid's menu"]],
+  menu: [
+    { id: 'elmama', cat: 'burgers', name: 'Burger El Mama', k: 393, p: 31, price: null, desc: 'The Lebanese burger: whole wheat bun, beef patty, air-fried fries, coleslaw and light ketchup. New on the menu.' },
+    { id: 'buffalo', cat: 'burgers', name: 'Buffalo burger', k: 390, p: 30, m: 'P: 30g F: 22g C: 22g', price: 11, desc: 'Crispy air-fried chicken breast tossed in zesty buffalo sauce, topped with light ranch on a soft whole wheat bun.' },
+    { id: 'honeybeef', cat: 'burgers', name: 'Honey beef bliss', k: 374, p: 31, m: 'P: 31g F: 18g C: 23g', price: 11, desc: 'A juicy 120g beef patty, crispy onions, fresh rocca and burger sauce on a whole wheat bun.' },
+    { id: 'guac', cat: 'burgers', name: 'Guac and cluck', k: 330, p: 34, m: 'P: 34g F: 10g C: 26g', price: 10, desc: 'Grilled chicken breast marinated overnight, creamy guacamole sauce, slightly spicy, a light drizzle of mayo, whole wheat bun.' },
+    { id: 'katsu', cat: 'burgers', name: 'Katsu burger', k: 375, p: 27, m: 'P: 27g F: 11g C: 42g', price: 11, desc: 'Breaded chicken breast air-fried with a classic Japanese coating, pomegranate and fresh greens, whole wheat bun.' },
+    { id: 'swiss', cat: 'burgers', name: 'Swiss mushroom burger', k: 375, p: 34, m: 'P: 34g F: 22g C: 22g', price: 12.5, desc: 'Lean grilled beef patty, lightly sautéed mushrooms, melted Swiss cheese and our light mushroom Swiss sauce.' },
+    { id: 'bbq', cat: 'burgers', name: 'BBQ burger', k: 393, p: 27, m: 'P: 27g F: 14g C: 42g', price: 11, desc: 'Air-fried breaded chicken dipped in light bbq sauce on a whole grain bun with fresh greens.' },
+
+    { id: 'labneh', cat: 'sandwiches', name: 'Zesty labneh', k: 240, p: 13, m: 'P: 13g F: 6g C: 35g', price: 7, desc: 'Toasted sourdough, creamy labneh, sweet pomegranate, cherry tomatoes, cucumber and greens.' },
+    { id: 'halloumi', cat: 'sandwiches', name: 'Halloumi hero', k: 325, p: 20, m: 'P: 20g F: 13g C: 32g', price: 8, desc: 'Crispy light halloumi, tapenade, sun-dried tomatoes, fresh basil and thyme on toasted sourdough.' },
+    { id: 'philly', cat: 'sandwiches', name: 'Philly fusion', k: 460, p: 37, m: 'P: 37g F: 19g C: 36g', price: 15.75, desc: 'Tender steak, melted Edam, sautéed mushrooms and onions on a whole wheat baguette.' },
+    { id: 'wrap', cat: 'sandwiches', name: 'Crunchy chicken wrap', k: 391, p: 34, m: 'P: 34g F: 15g C: 30g', price: 12, desc: 'Air-fried chicken strips, shredded lettuce, melted cheese, light honey mustard and light ranch in our tortilla.' },
+    { id: 'chickadilla', cat: 'sandwiches', name: 'Chickadilla fit', k: 450, p: 34, m: 'P: 34g F: 22g C: 22g', price: 11.75, desc: 'Grilled chicken, green bell pepper and melted cheese in our high protein tortilla, with a side of guacamole.' },
+    { id: 'plate', cat: 'sandwiches', name: 'Power protein plate', k: 412, p: 47, m: 'P: 47g F: 10g C: 31g', price: 16, desc: 'Grilled chicken breast with a fresh side salad and crispy baked potato wedges.' },
+
+    { id: 'margherita', cat: 'pizzas', name: 'Fit margherita pizza', k: 250, price: 11, desc: 'Our whole wheat dough, homemade tomato sauce, light mozzarella and a sprinkle of oregano.' },
+    { id: 'veggie', cat: 'pizzas', name: 'Veggie lite pizza', k: 263, price: 11.5, desc: 'Whole wheat dough, homemade tomato sauce, light mozzarella, mushrooms, olives, green peppers and onions.' },
+    { id: 'ranch', cat: 'pizzas', name: 'Chicken ranch pizza', k: 366, p: 27, price: 13.5, desc: 'Whole wheat dough, our light ranch sauce, chicken, onions, a light mix of cheese and a drizzle of bbq glaze.' },
+    { id: 'wannabe', cat: 'pizzas', name: 'Wanna be pizza', k: 335, price: 13.5, desc: 'Our dough topped with lean minced beef, homemade vegetable sauce and our light cheese blend.' },
+    { id: 'pizzella', cat: 'pizzas', name: 'Pizzella', k: 205, price: 7, desc: 'A warm, freshly baked crust layered with melted light chocolate.' },
+
+    { id: 'cheesecrust', cat: 'manakish', name: 'Cheese crust mankoushe', k: 250, price: 5.5, desc: 'Crunchy whole wheat mankoushe on our jrish and sesame seed dough, topped with light akkawi cheese.' },
+    { id: 'keshek', cat: 'manakish', name: 'Keshek crave', k: 235, price: 5, desc: 'Our jrish and sesame seed dough topped with creamy keshek.' },
+    { id: 'zaatarcheese', cat: 'manakish', name: 'Zaatar cheese twist', k: 246, price: 5.25, desc: 'Our jrish and sesame seed dough topped with cheese and zaatar.' },
+    { id: 'zaatar', cat: 'manakish', name: 'Zaatar crunch', k: 220, price: 4.5, desc: 'Our jrish and sesame seed dough topped with our premium zaatar mix.' },
+
+    { id: 'strips', cat: 'appetizers', name: 'Golden strips', k: 270, p: 30, m: 'P: 30g F: 10g C: 15g', price: 7.75, desc: 'Air-fried chicken strips made with 100% natural white-meat chicken.' },
+    { id: 'wedges', cat: 'appetizers', name: 'Wellness wedges', k: 140, p: 4, m: 'P: 4g F: 3g C: 24g', price: 4.75, desc: 'Golden potato wedges, air-fried and seasoned with herbs.' },
+    { id: 'curls', cat: 'appetizers', name: 'Skinny curls', k: 120, p: 2, m: 'P: 2g F: 1g C: 26g', price: 5.9, desc: 'Curly potato spirals, seasoned and baked until crisp.' },
+    { id: 'mozz', cat: 'appetizers', name: 'Mozzarella sticks', k: 188, p: 18, m: 'P: 18g F: 8g C: 11g', price: 5.75, desc: 'Three pieces, air-fried. Low-fat mozzarella in a golden breadcrumb coating.' },
+    { id: 'trio', cat: 'appetizers', name: 'Trio crunch', k: 598, p: 52, m: 'P: 52g C: 50g F: 21g', price: 16, desc: 'Chicken strips, mozzarella sticks, potato wedges and curly fries, all baked.' },
+    { id: 'sauce', cat: 'appetizers', name: 'Add sauce', price: 1, desc: 'A sauce on the side for any appetizer.' },
+
+    { id: 'caesar', cat: 'salads', name: "Caesar's favorite", k: 365, p: 37, m: 'P: 37g F: 13g C: 23g', price: 11.5, desc: 'Chicken, romaine, freshly prepared croutons, light Caesar dressing and Parmesan.' },
+    { id: 'caesar-h', cat: 'salads', name: "Caesar's favorite, half portion", k: 152, price: 5.75 },
+    { id: 'green', cat: 'salads', name: 'Green feast', k: 437, p: 20, m: 'P: 20g F: 30g C: 21g', price: 11.75, desc: 'Arugula, mixed lettuces, baby spinach, herbs, seeds, dried figs, pomegranate, goat cheese, orange balsamic dressing.' },
+    { id: 'green-h', cat: 'salads', name: 'Green feast, half portion', k: 195, price: 5.75 },
+    { id: 'asian', cat: 'salads', name: 'Crispy Asian harmony', k: 360, p: 20, m: 'P: 20g F: 17g C: 32g', price: 11.5, desc: 'Cabbage, carrots, edamame, rice noodles, crab sticks, peanuts, Asian sauce and black sesame.' },
+    { id: 'asian-h', cat: 'salads', name: 'Crispy Asian harmony, half portion', k: 143, price: 5.75 },
+    { id: 'kale', cat: 'salads', name: 'Chicken kale fiesta', k: 479, p: 39, m: 'P: 39g F: 23g C: 29g', price: 11, desc: 'Grilled chicken, kale, red quinoa, dried cranberries, walnut glaze, orange slices, orange balsamic vinaigrette.' },
+    { id: 'kale-h', cat: 'salads', name: 'Chicken kale fiesta, half portion', k: 176, price: 5.75 },
+
+    { id: 'crinkle', cat: 'desserts', name: 'Crinkle magic', k: 140, price: 5, desc: 'A soft, chewy crinkle cookie with a fudgy chocolate flavor.' },
+    { id: 'cookie', cat: 'desserts', name: 'Cookie craze', k: 150, price: 5, desc: 'A soft and chewy chocolate chip cookie with melty chocolate chunks.' },
+    { id: 'fudgy', cat: 'desserts', name: 'Fudgy delight', k: 155, price: 5.5, desc: 'A rich, fudgy chocolate brownie.' },
+
+    { id: 'lemonade', cat: 'drinks', name: 'Pink lemonade', k: 5, price: 3.75 },
+    { id: 'juice', cat: 'drinks', name: 'Innocent juice', k: 2, price: 3.75 },
+    { id: 'cappuccino', cat: 'drinks', name: 'Cappuccino', k: 50, price: 3 },
+    { id: 'latte', cat: 'drinks', name: 'Latte', k: 70, price: 3.5 },
+    { id: 'espresso', cat: 'drinks', name: 'Espresso', price: 2 },
+    { id: 'icedlatte', cat: 'drinks', name: 'Iced latte', price: 3.5, desc: 'Add a pump of iced mocha, sugar free vanilla or sugar free caramel for $1.00.' },
+
+    { id: 'beet-c', cat: 'kids', name: 'Beetroot manoushe, cheese', k: 185, price: 4, desc: 'Multigrain dough naturally infused with beetroot.' },
+    { id: 'beet-z', cat: 'kids', name: 'Beetroot manoushe, zaatar', k: 160, price: 4 },
+    { id: 'spir-c', cat: 'kids', name: 'Spirulina manoushe, cheese', k: 194, price: 4, desc: 'Multigrain dough naturally infused with spirulina.' },
+    { id: 'spir-z', cat: 'kids', name: 'Spirulina manoushe, zaatar', k: 169, price: 4 }
+  ]
+};
+</script>
+<script>(function(d){d.classList.add('js');d.dataset.introKey="pr:reflektlb";try{if(!/[?&]nointro\b/.test(location.search)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem("pr:reflektlb")){d.classList.add('pr-intro','pr-lock');setTimeout(function(){if(!d.classList.contains('pr-run'))d.classList.remove('pr-intro','pr-lock')},4000)}}catch(e){}})(document.documentElement);</script>
+<style>html.pr-lock,html.pr-lock body,html.pr-modal,html.pr-modal body{overflow:hidden}html.pr-intro:not(.pr-run) body::before{content:"";position:fixed;inset:0;z-index:9990;background:var(--pr-intro-bg,#000)}.pr-ov{position:fixed;inset:0;z-index:9990;display:flex;pointer-events:none}.pr-ov i{flex:1;background:var(--pr-intro-bg,#000)}.pr-flying{position:relative;z-index:9992}.pr-skip{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9993;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid currentColor;background:transparent;color:var(--pr-intro-fg,#fff);font:inherit;font-size:13px;opacity:.7;cursor:pointer}.pr-skip:focus-visible{opacity:1;outline:2px solid currentColor;outline-offset:2px}.pr-sign{display:block;width:100%;height:auto;overflow:visible}.pr-part{transform-box:fill-box;transform-origin:50% 50%}.pr-glass{opacity:var(--pr-glass,.14)}.pr-halo{opacity:var(--pr-glow,.75);transition:opacity .25s}.pr-hot{opacity:var(--pr-hot,.45)}.pr-stroke{opacity:0;stroke-dasharray:1 1;stroke-linecap:round;stroke-linejoin:round}.pr-shine{opacity:0}.pr-off .pr-lit{opacity:0}.pr-sign-host[role=button]{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.pr-sign-host:focus-visible{outline:2px solid currentColor;outline-offset:6px;border-radius:8px}html.js [data-reveal]{opacity:0;translate:0 14px;transition:opacity .6s ease var(--d,0s),translate .6s cubic-bezier(.2,.7,.2,1) var(--d,0s)}html.js [data-reveal].in{opacity:1;translate:none}.pr-bar{transition:translate .3s cubic-bezier(.2,.7,.2,1)}.pr-bar.pr-hide,html.pr-intro .pr-bar{translate:0 115%}.pr-toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));z-index:9995;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:var(--pr-radius,12px);background:var(--pr-fg,#111);color:var(--pr-bg,#fff);font-size:14px;line-height:1.35;opacity:0;translate:-50% -16px;transition:opacity .25s,translate .25s;pointer-events:none}.pr-toast.on{opacity:1;translate:-50% 0}.pr-fly{position:fixed;z-index:9994;border-radius:50%;background:var(--pr-accent,currentColor) center/cover;pointer-events:none}.pr-scrim{position:fixed;inset:0;z-index:9970;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s}.pr-scrim.open{opacity:1;pointer-events:auto}.pr-sheet{position:fixed;left:0;right:0;bottom:0;z-index:9971;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;padding:0 16px calc(16px + env(safe-area-inset-bottom));background:var(--pr-bg,#fff);color:var(--pr-fg,#111);border-radius:var(--pr-radius,16px) var(--pr-radius,16px) 0 0;translate:0 105%;transition:translate .3s cubic-bezier(.2,.8,.2,1)}.pr-sheet.open{translate:none}.pr-sheet-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 8px;background:inherit}.pr-sheet-top h2,.pr-sheet-top h3{margin:0;font-size:18px}.pr-x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--pr-soft,rgba(0,0,0,.06));color:inherit;font-size:22px;line-height:1;cursor:pointer}@media (min-width:700px){.pr-sheet{left:50%;right:auto;bottom:16px;width:min(520px,calc(100vw - 32px));border-radius:var(--pr-radius,16px);translate:-50% 110%}.pr-sheet.open{translate:-50% 0}}.pr-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.pr-tabs::-webkit-scrollbar{display:none}.pr-tabs [role=tab]{flex:none;min-height:40px;white-space:nowrap;cursor:pointer}.pr-items{display:grid;gap:8px;margin-top:10px}.pr-item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer}.pr-item img{width:56px;height:56px;object-fit:cover;border-radius:calc(var(--pr-radius,12px) * .6)}.pr-item-t small,.pr-line small{display:block}.pr-item-img{display:block;width:100%;aspect-ratio:4/3;max-height:40vh;object-fit:cover;border-radius:var(--pr-radius,12px)}.pr-item-act,.pr-foot{display:flex;gap:8px;align-items:center;margin-top:16px}.pr-item-act .pr-add,.pr-foot .pr-btn-main{flex:1}.pr-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;border-radius:99px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none;cursor:pointer}.pr-btn-main{background:var(--pr-accent,#111);color:var(--pr-on-accent,#fff);border-color:transparent}.pr-btn[disabled]{opacity:.45;cursor:not-allowed}.pr-qty{display:inline-flex;align-items:center;border:1.5px solid var(--pr-line,rgba(0,0,0,.15));border-radius:99px}.pr-qty button{width:40px;height:40px;border:0;background:none;color:inherit;font-size:18px;cursor:pointer}.pr-qty output{min-width:20px;text-align:center;font-weight:700}.pr-field{display:grid;gap:6px;margin:12px 0;padding:0;border:0;min-width:0}.pr-field legend{padding:0;margin-bottom:6px}.pr-field input,.pr-field textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--pr-line,rgba(0,0,0,.15));border-radius:calc(var(--pr-radius,12px) * .75);background:transparent;color:inherit;font:inherit;font-size:16px}.pr-field [aria-invalid=true]{border-color:var(--pr-err,#b3261e)}.pr-choices{display:flex;flex-wrap:wrap;gap:8px}.pr-choice{position:relative}.pr-choice input{position:absolute;opacity:0;width:1px;height:1px}.pr-choice span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid var(--pr-line,rgba(0,0,0,.15));border-radius:99px;cursor:pointer}.pr-choice input:checked+span{background:var(--pr-accent,#111);color:var(--pr-on-accent,#fff);border-color:transparent}.pr-choice input:focus-visible+span,.pr-btn:focus-visible,.pr-qty button:focus-visible,.pr-x:focus-visible{outline:2px solid var(--pr-accent,currentColor);outline-offset:2px}.pr-err{margin:0;color:var(--pr-err,#b3261e);font-size:13px}.pr-line{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--pr-line,rgba(0,0,0,.1))}.pr-sum{display:flex;justify-content:space-between;margin:12px 0 0}.pr-progress,.pr-note,.pr-empty{margin:0;font-size:13px;opacity:.75}.pr-msg{margin:0;padding:12px;max-height:30vh;overflow:auto;white-space:pre-wrap;font:inherit;font-size:13px;border-radius:calc(var(--pr-radius,12px) * .75);background:var(--pr-soft,rgba(0,0,0,.05))}.pr-chan{display:grid;gap:8px;margin:12px 0}@media (prefers-reduced-motion:reduce){.pr-sheet,.pr-scrim,.pr-toast,.pr-bar,.pr-halo,html.js [data-reveal]{transition:none!important}}</style>
+<style>
+/* Reflekt. The page is their calorie slip: they printed Burger El Mama as a till receipt billed in kcal with a "protein tax",
+   so the menu rings up in calories first. Mobile first (390), min-width adds desktop.
+   Fonts (their menu booklet PDF embeds them): Chewy for headings and item names, Montserrat for text.
+   Courier Prime only on the slips, the closest free cut of the Courier face on their El Mama receipt artwork.
+   Colours: sage #CAD6A6 (menu cover), olive #485126 (logo), pink #F487B0 (cover swirl and pink menu pages),
+   hot pink #EA6690 (the El Mama lettering), slip ink #2A3618 and paper #FAF8F4 (their receipt artwork). */
+:root{
+  --sage:#CAD6A6; --olive:#485126; --pink:#F487B0; --hot:#EA6690; --ink:#2A3618; --paper:#FAF8F4;
+  --line:rgba(72,81,38,.22);
+  --pr-bg:var(--paper); --pr-fg:var(--ink); --pr-accent:var(--olive); --pr-on-accent:var(--sage);
+  --pr-line:var(--line); --pr-soft:rgba(72,81,38,.1); --pr-err:#A3243B; --pr-intro-bg:var(--sage); --pr-intro-fg:var(--olive); --pr-radius:16px;
+  --head:'Chewy','Montserrat',system-ui,sans-serif; --text:'Montserrat',system-ui,sans-serif; --till:'Courier Prime','Courier New',Courier,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:500 14.5px/1.55 var(--text);color:var(--olive);background:var(--sage);overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--head);font-weight:400;letter-spacing:.01em;line-height:1.1}
+h1{font-size:29px}
+h2{font-size:24px}
+h3{font-size:18px}
+:focus-visible{outline:2px solid var(--olive);outline-offset:3px;border-radius:6px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px;background:var(--sage);border-bottom:1.5px dashed var(--line)}
+.brand{display:block;color:var(--olive)}
+.brand img,.brand svg{height:32px;width:auto;display:block}
+.tillbtn{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 6px 0 14px;border:0;border-radius:99px;background:var(--olive);color:var(--sage);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.tillbtn b{font:700 13px/1 var(--till);background:var(--paper);color:var(--ink);border-radius:99px;padding:7px 9px 5px}
+
+/* buttons */
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:99px;border:2px solid var(--olive);background:var(--olive);color:var(--sage);font:700 14px/1 var(--text);white-space:nowrap;text-decoration:none;cursor:pointer;transition:transform .15s,background .15s}
+.cta.ghost{background:transparent;color:var(--olive)}
+.cta:active{transform:scale(.97)}
+.act{display:flex;flex-wrap:wrap;gap:8px}
+.now{display:inline-flex;align-items:center;gap:7px;font-weight:700;white-space:nowrap}
+.now i{width:9px;height:9px;border-radius:50%;background:var(--hot);flex:none}
+.now:has(.is-open) i{background:#3F8A2B;box-shadow:0 0 0 0 rgba(63,138,43,.5);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(63,138,43,0)}100%{box-shadow:0 0 0 0 rgba(63,138,43,0)}}
+.sub{max-width:52ch}
+
+section{padding:36px 16px}
+
+/* hero */
+.hero{position:relative;padding-top:18px;padding-bottom:30px;overflow:hidden;display:grid;gap:16px}
+.hero::before{content:"";position:absolute;z-index:0;right:-120px;top:-40px;width:420px;height:620px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 620' fill='none'%3E%3Cpath d='M330 -20C250 70 420 150 330 250S110 330 170 440s190 60 150 200' stroke='%23F487B0' stroke-width='58' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain}
+.hero>*{position:relative}
+.hero-txt{display:grid;gap:10px;justify-items:start}
+.sign{width:min(212px,56vw);color:var(--olive)}
+.sign img{width:100%}
+.lede{max-width:44ch}
+.lede .now{margin-left:2px}
+.hero-shot{position:relative;padding-bottom:86px}
+.hero-shot img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;border:2px solid var(--olive)}
+
+/* the slip: paper with a scalloped tear top and bottom, like their El Mama receipt */
+.slip{position:relative;background:var(--paper);color:var(--ink);font:700 13px/1.5 var(--till);padding:22px 16px 20px;
+  --sc:radial-gradient(5px at 50% 0,#0000 97%,#000);--sc2:radial-gradient(5px at 50% 100%,#0000 97%,#000);
+  -webkit-mask:var(--sc) 0 0/12px 51% repeat-x,var(--sc2) 0 100%/12px 51% repeat-x;mask:var(--sc) 0 0/12px 51% repeat-x,var(--sc2) 0 100%/12px 51% repeat-x}
+.s-row,.s-meta{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.s-row span:first-child{min-width:0}
+.s-row b{font-weight:700;white-space:nowrap}
+.s-meta{justify-content:flex-start;font-size:12.5px}
+.s-meta span:first-child{width:11ch;flex:none}
+.s-rule{height:0;border-top:2px dashed var(--ink);margin:9px 0;opacity:.85}
+.s-rule.dbl{height:6px;border-bottom:2px dashed var(--ink)}
+.s-total{font-size:15px}
+.s-head{font:400 22px/1 var(--head);letter-spacing:.02em;color:var(--olive);margin-bottom:8px}
+.stamp{width:max-content;max-width:100%;margin:12px auto 4px;padding:6px 14px 4px;border:2.5px solid var(--olive);border-radius:9px;color:var(--olive);text-align:center;font:700 15px/1.15 var(--till);letter-spacing:.04em;rotate:-3deg;outline:1.5px solid var(--olive);outline-offset:-6px}
+.s-add{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;margin-top:10px;border:0;border-radius:99px;background:var(--pink);color:var(--ink);font:700 13.5px/1 var(--text);cursor:pointer;white-space:nowrap}
+.s-add:active,.add:active{transform:scale(.97)}
+
+.hero-slip{position:absolute;right:10px;bottom:0;width:min(250px,72%);rotate:2.2deg;filter:none;padding:18px 14px 16px}
+.hero-shot::after{content:"";position:absolute;right:14px;bottom:-6px;width:min(250px,72%);height:120px;background:rgba(42,54,24,.18);filter:blur(10px);z-index:-1;rotate:2.2deg}
+html.js .hero-slip:not(.print){visibility:hidden}
+html.js .hero-shot::after{opacity:0;transition:opacity .5s .3s}
+html.js .hero-shot.printed::after{opacity:1}
+html.js .hero-slip.print .s-row,html.js .hero-slip.print .s-rule,html.js .hero-slip.print .s-add{animation:printin .32s both cubic-bezier(.2,.7,.2,1)}
+html.js .hero-slip.print>*:nth-child(1){animation-delay:.1s}
+html.js .hero-slip.print>*:nth-child(2){animation-delay:.38s}
+html.js .hero-slip.print>*:nth-child(3){animation-delay:.62s}
+html.js .hero-slip.print>*:nth-child(4){animation-delay:.76s}
+html.js .hero-slip.print>*:nth-child(5){animation-delay:1.25s}
+html.js .hero-slip.print{animation:feed .9s both cubic-bezier(.2,.7,.2,1)}
+@keyframes printin{from{opacity:0;translate:0 -8px}to{opacity:1;translate:none}}
+@keyframes feed{from{clip-path:inset(0 0 100% 0);translate:0 -26px}to{clip-path:inset(0 0 0 0);translate:none}}
+
+/* photo rail */
+.shots{background:var(--paper);padding-right:0}
+.shots h2,.shots .sub{padding-right:16px}
+.shots .sub{margin-top:6px}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:16px 16px 6px 0;margin-top:2px}
+.rail::-webkit-scrollbar{display:none}
+.shot{flex:none;width:232px;scroll-snap-align:start;display:flex;flex-direction:column}
+.ph{position:relative}
+.ph img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px}
+.tag{position:absolute;left:10px;top:10px;display:flex;align-items:baseline;gap:2px;padding:7px 10px 4px;border-radius:9px;background:var(--paper);color:var(--ink);font:700 12px/1 var(--till);rotate:-4deg;box-shadow:0 2px 0 rgba(42,54,24,.25)}
+.tag b{font-size:19px}
+.shot figcaption{display:flex;flex-direction:column;gap:5px;padding-top:10px;flex:1}
+.shot p{font-size:13.5px;line-height:1.45}
+.add{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:40px;margin-top:auto;padding:0 16px;border:2px solid var(--olive);border-radius:99px;background:transparent;color:var(--olive);font:700 13.5px/1 var(--text);text-decoration:none;cursor:pointer;white-space:nowrap}
+.shot figcaption .add{margin-top:6px}
+.dots{display:flex;gap:6px;justify-content:center;padding:10px 16px 0 0}
+.dots button,.dots i,.dots span{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:var(--line)}
+.dots .on{background:var(--olive)}
+.dots[hidden]{display:none}
+
+/* El Mama */
+.mama{background:var(--pink);color:var(--ink);display:grid;gap:16px}
+.mama h2{color:var(--ink)}
+.mama-txt p{margin-top:8px;max-width:54ch}
+.mama-pair{display:grid;gap:0;justify-items:center}
+.mama-ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;border:2px solid var(--ink)}
+.mama-slip{width:min(300px,88%);margin-top:-34px;rotate:-1.6deg}
+.mama-slip .s-head{display:inline-block;background:var(--hot);color:var(--paper);padding:7px 10px 4px;border-radius:8px;font-size:20px}
+
+/* the till: menu rows and your slip */
+.till{padding-top:38px}
+.till-head .sub{margin-top:6px}
+.till-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin-top:14px}
+.till-grid>*{min-width:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;position:sticky;top:56px;z-index:5;background:var(--sage)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:38px;padding:0 14px;border-radius:99px;border:2px solid var(--olive);background:transparent;color:var(--olive);font:700 13px/1 var(--text);white-space:nowrap;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--olive);color:var(--sage)}
+.rows{list-style:none;padding:0;margin-top:6px}
+.row{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;padding:12px 0;border-bottom:1.5px dashed var(--line)}
+.row h3{font-size:18px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:7px}
+.row h3 small{font:700 13px/1.2 var(--text);letter-spacing:0;white-space:nowrap}
+.row p{font-size:13px;line-height:1.45;margin-top:3px}
+.row .mac{font-weight:700;font-size:12px;margin-top:3px}
+.row .side{display:flex;align-items:center;gap:10px}
+.row .pr{font-weight:700;font-size:14px;white-space:nowrap}
+.plus{position:relative;width:42px;height:42px;flex:none;border-radius:50%;border:0;background:var(--pink);color:var(--ink);font:700 22px/1 var(--text);cursor:pointer;transition:transform .15s}
+.plus:active{transform:scale(.9)}
+.plus i{position:absolute;right:-4px;top:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--olive);color:var(--sage);font:700 11px/19px var(--text);font-style:normal}
+.plus i:empty{display:none}
+.fine{font-size:12px;line-height:1.5;margin-top:12px;opacity:.85}
+html.js .rows.swap .row{animation:printin .3s both;animation-delay:calc(var(--i)*.035s)}
+
+.my-slip{padding:24px 18px 22px;max-width:420px;width:100%;justify-self:center;scroll-margin-top:72px}
+.s-logo{width:120px;margin:0 auto 10px;color:var(--olive)}
+.s-logo svg{display:block;width:100%;height:auto}
+.my-slip .s-head{text-align:center;font-size:20px}
+.l-empty{padding:6px 0;font-size:12.5px;opacity:.8}
+.l-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:3px 0}
+.l-row span{text-transform:uppercase;min-width:0}
+.l-row b{white-space:nowrap}
+.l-row button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:700 16px/1 var(--till);cursor:pointer}
+html.js .l-row.new{animation:printin .3s both}
+.s-act{display:grid;gap:8px;margin-top:14px}
+.s-act .cta{width:100%;font-size:13.5px;padding:0 12px}
+.my-slip .cta{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.my-slip .cta.ghost{background:transparent;color:var(--ink)}
+.barcode{height:44px;margin:16px auto 4px;width:78%;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,#0000 2px 4px,var(--ink) 4px 5px,#0000 5px 9px,var(--ink) 9px 12px,#0000 12px 14px,var(--ink) 14px 15px,#0000 15px 17px)}
+.s-num{text-align:center;letter-spacing:.16em;font-size:12.5px}
+.bump{animation:bump .35s}
+@keyframes bump{40%{scale:1.14}}
+
+/* visit */
+.visit{background:var(--olive);color:var(--sage);display:grid;gap:18px}
+.visit h2{color:var(--sage)}
+.visit .now{margin-top:8px}
+.visit .sub{margin-top:8px}
+.ways{display:grid;gap:8px}
+.way{display:flex;flex-direction:column;gap:1px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(202,214,166,.45);text-decoration:none}
+.way b{font:400 18px/1.2 var(--head);letter-spacing:.01em}
+.way span{font-size:13.5px}
+
+.closer{background:var(--olive);color:var(--sage);text-align:center;padding-top:8px;padding-bottom:40px;display:grid;gap:10px;justify-items:center}
+.you{font:400 30px/1.05 var(--head);color:var(--pink)}
+.closer .cta{background:var(--sage);color:var(--olive);border-color:var(--sage)}
+.closer .cta.ghost{background:transparent;color:var(--sage)}
+.closer .act{justify-content:center;margin-top:6px}
+
+footer{background:var(--olive);color:var(--sage);padding:18px 16px 96px;font-size:12.5px;display:grid;gap:4px;border-top:1.5px dashed rgba(202,214,166,.4)}
+
+/* phone bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:auto 1fr;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--sage);border-top:1.5px dashed var(--line)}
+.bar .cta b{font:700 13px/1 var(--till);background:var(--paper);color:var(--ink);border-radius:99px;padding:6px 8px 4px}
+.bar .cta b:empty{display:none}
+
+/* engine sheet in their type */
+.pr-sheet{font-family:var(--text)}
+.pr-sheet-top h2,.pr-sheet-top h3{font-family:var(--head);font-weight:400;font-size:22px}
+.pr-toast{font:700 13px/1.35 var(--till)}
+
+@media (min-width:700px){
+  section{padding:48px 28px}
+  .rail{padding-right:28px}
+  .shot{width:250px}
+  .tabs{margin:0 -28px;padding-left:28px;padding-right:28px}
+  .ways{grid-template-columns:repeat(2,1fr)}
+  .mama-pair{grid-template-columns:minmax(0,420px) auto;justify-content:center;align-items:center}
+  .mama-slip{margin:0 0 0 -40px;width:300px}
+}
+@media (min-width:900px){
+  body{font-size:16px}
+  h1{font-size:46px}
+  h2{font-size:34px}
+  .nav{padding:0 max(28px,calc(50vw - 560px))}
+  section{padding:60px max(28px,calc(50vw - 560px))}
+  .hero{grid-template-columns:1fr minmax(0,520px);align-items:center;gap:40px;padding-top:36px;padding-bottom:52px}
+  .hero::before{right:34%;top:-90px;width:520px;height:760px}
+  .sign{width:300px}
+  .hero-txt{gap:14px}
+  .hero-shot{padding-bottom:70px}
+  .hero-slip{right:-14px;width:270px}
+  .shots{padding-right:max(28px,calc(50vw - 560px))}
+  .rail{overflow:visible;display:grid;grid-template-columns:repeat(5,1fr);padding-right:0}
+  .shot{width:auto}
+  .dots{display:none}
+  .mama{grid-template-columns:1fr 1.25fr;align-items:center;gap:40px}
+  .till-grid{grid-template-columns:1fr 380px;align-items:start;gap:44px}
+  .tabs{position:static;margin:0;padding:2px 0 4px;flex-wrap:wrap;overflow:visible}
+  .my-slip{position:sticky;top:76px}
+  .visit{grid-template-columns:1fr 1.2fr;align-items:start;gap:40px}
+  .you{font-size:44px}
+  .bar{display:none}
+  footer{padding:20px max(28px,calc(50vw - 560px)) 24px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<header class="nav" data-intro-after>
+  <a class="brand" href="#top" aria-label="Reflekt, back to top"><img src="media/logo.svg" alt="" width="86" height="40"></a>
+  <button class="tillbtn" type="button" data-slip aria-label="Go to your slip"><span>Your slip</span> <b data-kcal>0 kcal</b></button>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-txt">
+      <div id="sign" class="sign"><img src="media/logo.svg" alt="Reflekt"></div>
+      <h1 data-intro-after>Where flavour meets smart calories</h1>
+      <p class="lede" data-intro-after>Burgers, pizzas and manakish on whole wheat, with the calories counted on every one. <span class="now"><i></i><span data-open-now>Open 8 AM to midnight</span></span></p>
+      <p class="act" data-intro-after>
+        <a class="cta" href="#menu-sec">Ring up a meal</a>
+        <a class="cta ghost" data-call>Call 81 831 148</a>
+      </p>
+    </div>
+    <div class="hero-shot" data-intro-after>
+      <img src="media/combo.webp" alt="A Reflekt buffalo burger on a seeded whole wheat bun with a cup of skinny curls and a ranch dip on a tray" width="1200" height="900" fetchpriority="high">
+      <div class="slip hero-slip" id="hero-slip" aria-label="Buffalo burger combo: 510 calories">
+        <p class="s-row"><span>THE BUFFALO BURGER</span><b>390kcal</b></p>
+        <p class="s-row"><span>THE SKINNY CURLS</span><b>120kcal</b></p>
+        <p class="s-rule" aria-hidden="true"></p>
+        <p class="s-row s-total"><span>TOTAL</span><b><span data-count="510">510</span>kcal</b></p>
+        <button class="s-add" type="button" data-combo>Add this combo</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="shots" aria-labelledby="shots-h">
+    <h2 id="shots-h" data-reveal>Read the number first</h2>
+    <p class="sub" data-reveal>The crispy things are baked or air-fried, never deep fried, and the count is printed on the menu.</p>
+    <div class="rail" id="rail">
+      <figure class="shot" data-reveal>
+        <div class="ph"><img src="media/ranch.webp" alt="A whole chicken ranch pizza with bbq drizzle on Reflekt paper" width="720" height="960" loading="lazy"><span class="tag"><b>366</b>kcal</span></div>
+        <figcaption><h3>Chicken ranch pizza</h3><p>366 calories and 27g of protein for the whole pizza. Yes, the whole pizza.</p><button class="add" type="button" data-add="ranch">Add to slip</button></figcaption>
+      </figure>
+      <figure class="shot" data-reveal style="--d:.06s">
+        <div class="ph"><img src="media/buffalo.webp" alt="Hands holding a buffalo chicken burger on a seeded whole wheat bun" width="720" height="960" loading="lazy"><span class="tag"><b>390</b>kcal</span></div>
+        <figcaption><h3>Buffalo burger</h3><p>Air-fried chicken in buffalo sauce with light ranch, on a whole wheat bun.</p><button class="add" type="button" data-add="buffalo">Add to slip</button></figcaption>
+      </figure>
+      <figure class="shot" data-reveal style="--d:.12s">
+        <div class="ph"><img src="media/mozz.webp" alt="A mozzarella stick pulled apart with a long stretch of cheese" width="720" height="960" loading="lazy"><span class="tag"><b>188</b>kcal</span></div>
+        <figcaption><h3>Mozzarella sticks</h3><p>No frying, no oil. The 3 pieces are 188 calories with 18g of protein.</p><button class="add" type="button" data-add="mozz">Add to slip</button></figcaption>
+      </figure>
+      <figure class="shot" data-reveal style="--d:.18s">
+        <div class="ph"><img src="media/curls.webp" alt="A curly fry being dipped next to a cup of skinny curls" width="720" height="960" loading="lazy"><span class="tag"><b>120</b>kcal</span></div>
+        <figcaption><h3>Skinny curls</h3><p>Curly potato spirals, seasoned and baked until they are crisp.</p><button class="add" type="button" data-add="curls">Add to slip</button></figcaption>
+      </figure>
+      <figure class="shot" data-reveal style="--d:.24s">
+        <div class="ph"><img src="media/zaatar.webp" alt="A stack of zaatar mankoushe wedges on a silver plate" width="720" height="960" loading="lazy"></div>
+        <figcaption><h3>Zaatar mankoushe</h3><p>On our own jrish and sesame seed dough. Four kinds, from 220 calories.</p><a class="add" href="#menu-sec" data-cat="manakish">See the manakish</a></figcaption>
+      </figure>
+    </div>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <section class="mama" aria-labelledby="mama-h">
+    <div class="mama-txt" data-reveal>
+      <h2 id="mama-h">Burger El Mama is out</h2>
+      <p>One of our favorite childhood meals, the Lebanese burger with the fries and coleslaw inside. We kept all of that and brought it down to 393 calories. This is the slip we printed for it.</p>
+    </div>
+    <div class="mama-pair">
+      <figure class="mama-ph" data-reveal><img src="media/elmama-box.webp" alt="Burger El Mama in its open green Reflekt box, surrounded by closed Burger El Mama boxes" width="900" height="900" loading="lazy"></figure>
+      <div class="slip mama-slip" data-reveal style="--d:.1s">
+        <p class="s-head">BURGER EL MAMA</p>
+        <p class="s-meta"><span>Reveal Date</span><span>: 25/11/2026</span></p>
+        <p class="s-meta"><span>Manager</span><span>: Reflekt</span></p>
+        <p class="s-meta"><span>Judge</span><span>: YOU</span></p>
+        <p class="s-rule dbl" aria-hidden="true"></p>
+        <p class="s-row"><span>THE WHOLE WHEAT BUN</span><b>150kcal</b></p>
+        <p class="s-row"><span>THE BEEF PATTY</span><b>180kcal</b></p>
+        <p class="s-row"><span>THE AIR-FRIED FRIES</span><b>20kcal</b></p>
+        <p class="s-row"><span>THE COLESLAW</span><b>35kcal</b></p>
+        <p class="s-row"><span>THE LIGHT KETCHUP</span><b>8kcal</b></p>
+        <p class="s-rule" aria-hidden="true"></p>
+        <p class="s-row s-total"><span>TOTAL</span><b>393kcal</b></p>
+        <p class="s-row"><span>PROTEIN TAX</span><b>31G</b></p>
+        <p class="s-rule" aria-hidden="true"></p>
+        <p class="stamp">SAHTEN SALAF<br>YA MAMA!</p>
+        <button class="s-add" type="button" data-add="elmama">Add El Mama to my slip</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu-sec" class="till" aria-labelledby="menu-h">
+    <div class="till-head" data-reveal>
+      <h2 id="menu-h">Ring up your own</h2>
+      <p class="sub">Tap the plus and it prints on your slip. The total is in calories first, then dollars.</p>
+    </div>
+    <div class="till-grid">
+      <div class="till-menu">
+        <div class="tabs" role="tablist" aria-label="Menu sections" id="tabs"></div>
+        <ul class="rows" id="rows"></ul>
+        <p class="fine">Calories, protein and prices are from Reflekt's menu booklet, in US dollars. Demo page: confirm today's prices when you order.</p>
+      </div>
+      <aside class="slip my-slip" id="slip" aria-labelledby="slip-h">
+        <div class="s-logo" id="slip-logo" aria-hidden="true"></div>
+        <h3 class="s-head" id="slip-h">YOUR SLIP</h3>
+        <p class="s-meta"><span>Manager</span><span>: Reflekt</span></p>
+        <p class="s-meta"><span>Judge</span><span>: YOU</span></p>
+        <p class="s-rule dbl" aria-hidden="true"></p>
+        <div id="slip-lines" aria-live="polite"></div>
+        <p class="s-rule" aria-hidden="true"></p>
+        <p class="s-row s-total"><span>TOTAL</span><b data-kcal>0kcal</b></p>
+        <p class="s-row"><span>PROTEIN TAX</span><b data-protein>0G</b></p>
+        <p class="s-row"><span>TO PAY</span><b data-pay>$0.00</b></p>
+        <p class="s-rule" aria-hidden="true"></p>
+        <p class="stamp" id="stamp" hidden>SAHTEN!</p>
+        <div class="s-act">
+          <button class="cta" type="button" data-send>Send my slip on WhatsApp</button>
+          <a class="cta ghost" data-call>Call it in: 81 831 148</a>
+        </div>
+        <div class="barcode" aria-hidden="true"></div>
+        <p class="s-num">+961 81 831 148</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="visit" class="visit" aria-labelledby="visit-h">
+    <div data-reveal>
+      <h2 id="visit-h">Open 8 AM to midnight</h2>
+      <p class="now"><i></i><span data-open-now>Every day, 8:00 AM to 12:00 AM</span></p>
+      <p class="sub">We deliver. Call or message the delivery line, or find us on Toters.</p>
+    </div>
+    <div class="ways" data-reveal style="--d:.08s">
+      <a class="way" data-call><b>Delivery line</b><span>+961 81 831 148</span></a>
+      <a class="way" data-wa target="_blank" rel="noopener"><b>WhatsApp</b><span>Message the same number</span></a>
+      <a class="way" data-maps target="_blank" rel="noopener"><b>Find us</b><span>Jnah, Beirut. Open the map pin</span></a>
+      <a class="way" href="https://reflektlb.com/" target="_blank" rel="noopener"><b>Order online</b><span>reflektlb.com and the Reflekt app</span></a>
+      <a class="way" href="https://www.instagram.com/reflekt.leb/" target="_blank" rel="noopener"><b>Instagram</b><span>@reflekt.leb</span></a>
+    </div>
+  </section>
+
+  <section id="closer" class="closer">
+    <p class="you" data-reveal>You are what you eat</p>
+    <p data-reveal>So we wrote down exactly what it is.</p>
+    <p class="act" data-reveal><a class="cta" href="#menu-sec">Ring up a meal</a><a class="cta ghost" data-call>Call 81 831 148</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>Reflekt, Jnah, Beirut. Delivery +961 81 831 148. Also on Toters.</p>
+  <p>Demo site by <a href="https://www.instagram.com/ela.systems/" target="_blank" rel="noopener">ElaSystems</a>. Menu and prices from Reflekt's public menu booklet.</p>
+</footer>
+
+<nav class="bar" aria-label="Quick actions">
+  <a class="cta ghost" data-call>Call</a>
+  <button class="cta" type="button" data-slip><span data-bar-label>Start a slip</span> <b data-kcal-bar></b></button>
+</nav>
+
+<script>(function () {
+'use strict';
+const Hours = (() => {
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const mins = t => typeof t === 'number' ? Math.round(t * 60) : (([h, m]) => +h * 60 + +(m || 0))(String(t).split(':'));
+function fmt(m) {
+m = ((m % 1440) + 1440) % 1440;
+const h = Math.floor(m / 60), mm = m % 60;
+return (h % 12 || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h < 12 ? ' AM' : ' PM');
+}
+function spans(v) {
+if (!v || v === 'closed' || !v.length) return [];
+if (!Array.isArray(v[0])) v = [v];
+return v.map(([a, b]) => { const o = mins(a); let c = mins(b); if (c <= o) c += 1440; return [o, c]; }).sort((a, b) => a[0] - b[0]);
+}
+function local(now, tz) {
+const p = {};
+new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+.formatToParts(now).forEach(x => p[x.type] = x.value);
+return { y: +p.year, mo: +p.month, d: +p.day, wd: KEYS.indexOf(p.weekday.toLowerCase().slice(0, 3)), m: (+p.hour % 24) * 60 + +p.minute };
+}
+function day(hours, holidays, L, i) {
+const iso = new Date(Date.UTC(L.y, L.mo - 1, L.d + i)).toISOString().slice(0, 10), wd = (L.wd + i % 7 + 7) % 7;
+if (holidays && iso in holidays) return spans(holidays[iso]);
+const v = hours[KEYS[wd]] !== undefined ? hours[KEYS[wd]] : hours[wd];
+return spans(v);
+}
+function openNow(hours, tz, holidays, now = new Date()) {
+const L = local(now, tz), t = L.m, today = day(hours, holidays, L, 0);
+for (const [, c] of day(hours, holidays, L, -1)) if (c > 1440 && t < c - 1440) return { open: true, soon: c - 1440 - t <= 60, text: 'Open now until ' + fmt(c) };
+for (const [o, c] of today) if (t >= o && t < c) return { open: true, soon: c - t <= 60, text: 'Open now until ' + fmt(c) };
+for (const [o] of today) if (t < o) return { open: false, text: 'Closed now, opens at ' + fmt(o) };
+for (let i = 1; i <= 7; i++) {
+const s = day(hours, holidays, L, i);
+if (s.length) return { open: false, text: (today.length ? 'Closed now' : 'Closed today') + ', opens ' + (i === 1 ? 'tomorrow' : DAYS[(L.wd + i) % 7]) + ' at ' + fmt(s[0][0]) };
+}
+return { open: false, text: 'Closed' };
+}
+function week(hours, tz, holidays, from = 1, now = new Date()) {
+const L = local(now, tz);
+return [0, 1, 2, 3, 4, 5, 6].map(k => {
+const wd = (from + k) % 7, i = (wd - L.wd + 7) % 7, s = day(hours, holidays, L, i);
+return { day: DAYS[wd], today: i === 0, text: s.length ? s.map(([o, c]) => fmt(o) + ' to ' + fmt(c)).join(', ') : 'Closed' };
+});
+}
+function live(fn, hours, tz, holidays) { const f = () => fn(openNow(hours, tz, holidays)); f(); return setInterval(f, 60000); }
+const Hours = { openNow, week, live, fmt };
+return Hours;
+})();
+const UI = (() => {
+const D = document, H = D.documentElement;
+const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+let toastEl, toastT;
+function toast(text, ms = 2400) {
+if (!toastEl) {
+toastEl = D.createElement('div'); toastEl.className = 'pr-toast';
+toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); D.body.appendChild(toastEl);
+}
+toastEl.textContent = text; toastEl.classList.add('on');
+clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms);
+}
+function bar(el, closing) {
+el.classList.add('pr-bar');
+const els = typeof closing === 'string' ? $$(closing) : [].concat(closing).filter(Boolean), on = new Set();
+const io = new IntersectionObserver(es => {
+es.forEach(e => e.isIntersecting ? on.add(e.target) : on.delete(e.target));
+el.classList.toggle('pr-hide', on.size > 0);
+}, { threshold: .15 });
+els.forEach(x => io.observe(x));
+return io;
+}
+function reveal(sel = '[data-reveal]') {
+const els = $$(sel);
+if (RM() || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+const io = new IntersectionObserver(es => es.forEach(e => {
+if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: .12, rootMargin: '0px 0px -5% 0px' });
+els.forEach(e => io.observe(e));
+}
+function rail(el, dots) {
+const cards = [...el.children];
+if (dots) dots.innerHTML = cards.map((_, i) => `<button type="button" aria-label="Show ${i + 1} of ${cards.length}"></button>`).join('');
+const B = dots ? [...dots.children] : [];
+const x0 = () => cards[0].offsetLeft;
+const idx = () => {
+if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 2) return cards.length - 1;
+let best = 0, bd = 1e9;
+cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft - x0() - el.scrollLeft); if (d < bd) { bd = d; best = i; } });
+return best;
+};
+const paint = () => {
+const i = idx(); B.forEach((b, j) => { b.classList.toggle('on', i === j); b.setAttribute('aria-current', i === j ? 'true' : 'false'); });
+if (dots) dots.hidden = el.scrollWidth <= el.clientWidth + 2;
+};
+const go = i => el.scrollTo({ left: cards[i].offsetLeft - x0(), behavior: RM() ? 'auto' : 'smooth' });
+B.forEach((b, i) => b.addEventListener('click', () => go(i)));
+el.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
+addEventListener('resize', paint); paint();
+return { go, index: idx };
+}
+let openSheet = null, scrim = null;
+function sheet(el, o = {}) {
+let last = null;
+el.classList.add('pr-sheet'); el.hidden = true;
+el.setAttribute('role', el.getAttribute('role') || 'dialog'); el.setAttribute('aria-modal', 'true');
+const key = e => {
+if (e.key === 'Escape') { e.preventDefault(); api.close(); return; }
+if (e.key !== 'Tab') return;
+const f = $$(FOCUSABLE, el).filter(x => x.offsetParent !== null || x === D.activeElement);
+if (!f.length) { e.preventDefault(); return; }
+const a = f[0], z = f[f.length - 1];
+if (e.shiftKey && D.activeElement === a) { e.preventDefault(); z.focus(); }
+else if (!e.shiftKey && D.activeElement === z) { e.preventDefault(); a.focus(); }
+else if (!el.contains(D.activeElement)) { e.preventDefault(); a.focus(); }
+};
+const api = {
+el,
+get isOpen() { return openSheet === api; },
+open(from) {
+if (openSheet && openSheet !== api) openSheet.close(true);
+if (!scrim) { scrim = D.createElement('div'); scrim.className = 'pr-scrim'; D.body.appendChild(scrim); }
+last = from || D.activeElement; openSheet = api; scrim.onclick = () => api.close();
+el.hidden = false; void el.offsetWidth;
+el.classList.add('open'); scrim.classList.add('open'); H.classList.add('pr-modal');
+D.addEventListener('keydown', key);
+const f = $(o.focus || '[data-autofocus]', el) || $$(FOCUSABLE, el)[0];
+setTimeout(() => openSheet === api && f && f.focus({ preventScroll: true }), 60);
+},
+close(quiet) {
+if (openSheet !== api) return;
+openSheet = null; el.classList.remove('open'); scrim.classList.remove('open'); H.classList.remove('pr-modal');
+D.removeEventListener('keydown', key);
+setTimeout(() => { if (!el.classList.contains('open')) el.hidden = true; }, RM() ? 0 : 320);
+if (!quiet && last && last.focus) last.focus({ preventScroll: true });
+o.onClose && o.onClose();
+}
+};
+el.addEventListener('click', e => { if (e.target.closest('[data-close]')) api.close(); });
+return api;
+}
+const UI = { $, $$, esc, RM, toast, bar, reveal, rail, sheet };
+return UI;
+})();
+const Menu = (() => {
+const D = document;
+let n = 0;
+function create(root, o) {
+const { esc, $, $$ } = UI, id = 'prm' + (++n), items = o.items;
+const cats = o.cats || [...new Set(items.map(i => i.cat))].map(c => [c, c]);
+const money = o.money || (v => v == null ? '' : '$' + (+v).toFixed(2));
+const choices = g => g.choices.map(c => Array.isArray(c) ? { label: c[0], price: +c[1] || 0 } : { label: c.label, price: +c.price || 0 });
+let cat = o.start || cats[0][0], cur = null, qty = 1;
+root.innerHTML = `<div class="pr-tabs" role="tablist" aria-label="${esc(o.label || 'Menu')}">` +
+cats.map(([k, t]) => `<button type="button" role="tab" id="${id}-t-${esc(k)}" aria-controls="${id}-p" data-cat="${esc(k)}">${esc(t)}</button>`).join('') +
+`</div><div class="pr-items" role="tabpanel" id="${id}-p" tabindex="0"></div>`;
+const tabs = $('.pr-tabs', root), list = $('.pr-items', root);
+function show(k) {
+cat = k;
+$$('[role=tab]', tabs).forEach(b => { const on = b.dataset.cat === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+list.setAttribute('aria-labelledby', `${id}-t-${k}`);
+list.innerHTML = items.filter(i => i.cat === k).map(i =>
+`<button type="button" class="pr-item" data-id="${esc(i.id)}">${i.photo ? `<img src="${esc(i.photo)}" alt="" width="112" height="112" loading="lazy">` : ''}` +
+`<span class="pr-item-t"><b>${esc(i.name)}</b>${i.desc ? `<small>${esc(i.desc)}</small>` : ''}</span><span class="pr-item-p">${esc(money(i.price))}</span></button>`).join('');
+}
+tabs.addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) show(b.dataset.cat); });
+tabs.addEventListener('keydown', e => {
+const bs = $$('[role=tab]', tabs), i = bs.indexOf(D.activeElement);
+const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: bs.length - 1 }[e.key];
+if (j === undefined || i < 0) return;
+e.preventDefault(); const b = bs[(j + bs.length) % bs.length]; b.focus(); show(b.dataset.cat);
+});
+list.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) open(b.dataset.id, b); });
+const el = D.createElement('div');
+el.className = 'pr-item-sheet'; el.setAttribute('aria-labelledby', id + '-h');
+D.body.appendChild(el);
+const sh = UI.sheet(el, { focus: '[data-close]' });
+const pick = () => cur.options ? cur.options.flatMap((g, gi) => choices(g).filter((c, ci) => $(`#${id}-o${gi}-${ci}`, el).checked).map(c => ({ group: g.name, label: c.label, price: c.price }))) : [];
+const unit = () => cur.price == null ? null : cur.price + pick().reduce((a, c) => a + c.price, 0);
+const paint = () => { $('output', el).textContent = qty; const u = unit(); $('.pr-add', el).textContent = (o.addLabel || 'Add to bag') + (u == null ? '' : ', ' + money(u * qty)); };
+function open(iid, from) {
+cur = items.find(i => i.id === iid); if (!cur) return; qty = 1;
+el.innerHTML = `<div class="pr-sheet-top"><h3 id="${id}-h">${esc(cur.name)}</h3><button type="button" class="pr-x" data-close aria-label="Close">&times;</button></div>` +
+(cur.photo ? `<img class="pr-item-img" src="${esc(cur.photo)}" alt="${esc(cur.alt || cur.name)}">` : '') +
+`<p class="pr-item-price">${esc(money(cur.price))}</p>${cur.desc ? `<p class="pr-item-desc">${esc(cur.desc)}</p>` : ''}` +
+(cur.options || []).map((g, gi) => `<fieldset class="pr-field"><legend>${esc(g.name)}</legend><div class="pr-choices">` +
+choices(g).map((c, ci) => `<label class="pr-choice"><input type="${g.multi ? 'checkbox' : 'radio'}" name="${id}-o${gi}" id="${id}-o${gi}-${ci}"${!g.multi && ci === 0 ? ' checked' : ''}><span>${esc(c.label)}${c.price ? ' +' + esc(money(c.price)) : ''}</span></label>`).join('') +
+`</div></fieldset>`).join('') +
+`<div class="pr-item-act"><div class="pr-qty"><button type="button" data-d="-1" aria-label="One less">&minus;</button><output aria-live="polite">1</output><button type="button" data-d="1" aria-label="One more">+</button></div>` +
+`<button type="button" class="pr-btn pr-add"></button></div>`;
+paint(); sh.open(from);
+}
+el.addEventListener('change', paint);
+el.addEventListener('click', e => {
+const d = e.target.closest('[data-d]');
+if (d) { qty = Math.max(1, Math.min(50, qty + +d.dataset.d)); paint(); }
+const a = e.target.closest('.pr-add');
+if (a) { o.onAdd && o.onAdd(cur, { qty, opts: pick() }, a); sh.close(); }
+});
+show(cat);
+return { show, open, close: () => sh.close(), sheet: sh, el: root };
+}
+const Menu = { create };
+return Menu;
+})();
+const Order = (() => {
+const D = document, CH = { wa: 'whatsapp', sms: 'sms', tel: 'tel', ig: 'ig', email: 'email', url: 'url' };
+const STEPS = [
+{ id: 'details', title: 'Your details', fields: [{ name: 'name', label: 'Name', required: true, autocomplete: 'given-name' }, { name: 'phone', label: 'Phone', type: 'tel', autocomplete: 'tel' }] },
+{ id: 'when', title: 'Pickup or delivery', fields: [
+{ name: 'mode', label: 'How', type: 'choice', options: ['Pickup', 'Delivery'], required: true },
+{ name: 'address', label: 'Delivery address', showIf: { mode: 'Delivery' }, required: true, autocomplete: 'street-address' },
+{ name: 'time', label: 'When', type: 'choice', options: ['As soon as it is ready', 'Later today'] },
+{ name: 'later', label: 'What time', showIf: { time: 'Later today' }, required: true },
+{ name: 'note', label: 'Anything else', type: 'textarea' }] },
+{ id: 'review', title: 'Review and send', review: true }];
+const LABELS = { wa: 'Send on WhatsApp', sms: 'Send as a text', ig: 'Copy it and DM us on Instagram', tel: 'Call us instead', email: 'Send by email', url: 'Copy it and open the order page' };
+function copy(text) {
+let ok = false;
+try { const t = D.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; D.body.appendChild(t); t.select(); ok = D.execCommand('copy'); t.remove(); } catch (e) { }
+if (!ok && navigator.clipboard) { navigator.clipboard.writeText(text).catch(() => { }); ok = true; }
+return ok;
+}
+function create(cfg) {
+const key = 'pr-bag:' + (cfg.key || location.pathname), ch = cfg.channels || {}, steps = cfg.steps || STEPS, ev = new EventTarget();
+const nf = new Intl.NumberFormat(cfg.locale || 'en-US', { style: 'currency', currency: cfg.currency || 'USD' });
+const money = v => v == null ? 'price to confirm' : nf.format(v), cat = {};
+(cfg.items || []).forEach(i => cat[i.id] = i);
+let st = { lines: [], values: {} };
+try { Object.assign(st, JSON.parse(localStorage.getItem(key))); } catch (e) { }
+if (cfg.items) st.lines = st.lines.filter(l => cat[l.id]).map(l => Object.assign(l, { name: cat[l.id].name, base: cat[l.id].price == null ? null : +cat[l.id].price }));
+const emit = (type, detail = {}) => {
+try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) { }
+ev.dispatchEvent(new CustomEvent(type, { detail }));
+if (type !== 'change') ev.dispatchEvent(new CustomEvent('change', { detail: Object.assign({ type }, detail) }));
+};
+const unit = l => l.base == null ? null : l.base + (l.opts || []).reduce((a, x) => a + (+x.price || 0), 0);
+const find = k => st.lines.find(l => l.key === k), num = n => String(n).replace(/[^\d+]/g, '');
+const val = v => Array.isArray(v) ? v.join(', ') : String(v == null ? '' : v).trim();
+const shown = f => !f.showIf || (typeof f.showIf === 'function' ? f.showIf(st.values) : Object.keys(f.showIf).every(k => st.values[k] === f.showIf[k]));
+const api = {
+money, steps, shown,
+get lines() { return st.lines.map(l => { const u = unit(l); return Object.assign({}, l, { unit: u, total: u == null ? null : u * l.qty }); }); },
+get count() { return st.lines.reduce((a, l) => a + l.qty, 0); },
+get subtotal() { return api.lines.reduce((a, l) => a + (l.total || 0), 0); },
+get unpriced() { return api.lines.some(l => l.total == null); },
+get values() { return st.values; },
+add(item, o = {}) {
+const it = typeof item === 'string' ? cat[item] : item; if (!it) return null;
+const opts = o.opts || [], note = o.note || '', qty = Math.max(1, o.qty || 1), k = [it.id, opts.map(x => x.group + ':' + x.label), note].join('|');
+let l = find(k);
+if (l) l.qty += qty; else st.lines.push(l = { key: k, id: it.id, name: it.name, base: it.price == null ? null : +it.price, opts, note, qty });
+emit('add', { line: l, qty }); return l;
+},
+qty(k, q) { const l = find(k); if (!l) return; l.qty = q; if (q <= 0) st.lines = st.lines.filter(x => x !== l); emit('change'); },
+inc(k, d) { const l = find(k); if (l) api.qty(k, l.qty + d); },
+remove(k) { api.qty(k, 0); },
+clear() { st.lines = []; emit('change'); },
+set(name, v) { st.values[name] = v; emit('field', { name }); },
+validate(s) {
+const step = typeof s === 'number' ? steps[s] : steps.find(x => x.id === s), err = {};
+((step && step.fields) || []).filter(shown).forEach(f => {
+const v = val(st.values[f.name]), lb = f.label.toLowerCase();
+if (!v) { if (f.required) err[f.name] = f.error || 'Please add your ' + lb + '.'; }
+else if (f.type === 'tel' && v.replace(/\D/g, '').length < 7) err[f.name] = 'That number looks too short.';
+else if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) err[f.name] = 'That email doesn\'t look right.';
+else if (f.pattern && !new RegExp(f.pattern).test(v)) err[f.name] = f.error || 'Please check your ' + lb + '.';
+});
+return err;
+},
+message() {
+if (cfg.format) return cfg.format(api);
+const L = api.lines, out = [cfg.greeting || `Hi ${cfg.name || 'there'}! I'd like to order from your website:`];
+if (!L.length) out.push(cfg.empty || '(Nothing picked yet. What do you recommend?)');
+L.forEach(l => out.push(`- ${l.qty}x ${l.name}${l.opts.length ? ' (' + l.opts.map(x => x.label).join(', ') + ')' : ''}${l.note ? ', ' + l.note : ''}: ${money(l.total)}`));
+if (api.subtotal) out.push(`Subtotal: ${money(api.subtotal)}${api.unpriced ? ' plus the items to price' : ''}, before tax`);
+steps.forEach(s => (s.fields || []).forEach(f => { const v = val(st.values[f.name]); if (v && shown(f) && f.msg !== false) out.push((f.msgLabel || f.label) + ': ' + v); }));
+if (cfg.signoff) out.push(cfg.signoff);
+return out.join('\n');
+},
+subject() { return cfg.subject || 'Order for ' + (cfg.name || 'pickup') + (st.values.name ? ' from ' + val(st.values.name) : ''); },
+channels() { return Object.keys(CH).filter(c => ch[CH[c]] || ch[c]); },
+link(c) {
+const v = ch[CH[c]] || ch[c], m = encodeURIComponent(api.message());
+if (!v) return '';
+return c === 'wa' ? 'https://wa.me/' + String(v).replace(/\D/g, '') + '?text=' + m
+: c === 'sms' ? 'sms:' + num(v) + '?&body=' + m // '?&body=' opens prefilled on both iOS and Android
+: c === 'tel' ? 'tel:' + num(v)
+: c === 'ig' ? 'https://ig.me/m/' + String(v).replace(/^@/, '')
+: c === 'email' ? 'mailto:' + v + '?subject=' + encodeURIComponent(api.subject()) + '&body=' + encodeURIComponent(api.message().replace(/\n/g, '\r\n'))
+: v;
+},
+send(c, opened) {
+const url = api.link(c), text = api.message(); if (!url) return false;
+if (c === 'ig' || c === 'url') UI.toast(copy(text) ? 'Order copied. Paste it ' + (c === 'ig' ? 'in the DM.' : 'in the order notes.') : 'Opening it now');
+emit('send', { channel: c, url, text });
+if (!opened) Order.open(url, /^https?:/.test(url));
+return true;
+},
+on(type, fn) { ev.addEventListener(type, e => fn(e.detail)); return api; },
+fly
+};
+return api;
+}
+function fly(from, to, o = {}) {
+const bump = () => to && to.animate && !UI.RM() && to.animate([{ scale: 1 }, { scale: 1.2 }, { scale: 1 }], { duration: 320, easing: 'ease-out' });
+if (!from || !to || UI.RM() || !from.isConnected) return bump();
+const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), s = Math.min(o.size || 44, a.width, a.height) || 28;
+const img = o.src || (from.tagName === 'IMG' ? from : from.querySelector('img') || {}).currentSrc;
+const n = D.createElement('div'), dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2, h = Math.min(160, Math.abs(dx) * .4 + 60);
+n.className = 'pr-fly';
+n.style.cssText = `left:${a.left + a.width / 2 - s / 2}px;top:${a.top + a.height / 2 - s / 2}px;width:${s}px;height:${s}px` + (img ? `;background-image:url("${img}")` : '');
+D.body.appendChild(n);
+n.animate([0, .2, .4, .6, .8, 1].map(t => ({ translate: `${dx * t}px ${dy * t - 4 * h * t * (1 - t)}px`, scale: 1 - .75 * t, opacity: t < .85 ? 1 : .4 })),
+{ duration: 620, easing: 'cubic-bezier(.4,.1,.6,1)' }).onfinish = () => { n.remove(); bump(); };
+}
+function ui(order, o = {}) {
+const { esc, $, $$ } = UI, L = Object.assign({}, LABELS, o.labels), id = 'prb' + Math.random().toString(36).slice(2, 7);
+const steps = [{ title: o.bagTitle || 'Your bag', bag: true }].concat(order.steps), btn = (cls, attr, t) => `<button type="button" class="pr-btn ${cls}" ${attr}>${t}</button>`;
+let at = 0, errs = {};
+const el = D.createElement('div');
+el.className = 'pr-bag'; el.setAttribute('aria-labelledby', id + '-h'); D.body.appendChild(el);
+const sh = UI.sheet(el);
+const field = f => {
+const v = order.values[f.name], e = errs[f.name], fid = `${id}-${f.name}`, multi = f.type === 'multi';
+const inv = e ? ` aria-invalid="true" aria-describedby="${fid}-e"` : '', err = e ? `<p class="pr-err" id="${fid}-e">${esc(e)}</p>` : '';
+if (f.type === 'choice' || multi) return `<fieldset class="pr-field" data-f="${f.name}"${inv}><legend>${esc(f.label)}</legend><div class="pr-choices">` + f.options.map(op =>
+`<label class="pr-choice"><input type="${multi ? 'checkbox' : 'radio'}" name="${fid}" value="${esc(op)}"${(multi ? (v || []).includes(op) : v === op) ? ' checked' : ''}><span>${esc(op)}</span></label>`).join('') + `</div>${err}</fieldset>`;
+const a = `id="${fid}"${f.autocomplete ? ` autocomplete="${f.autocomplete}"` : ''}${f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : ''}${f.required ? ' required' : ''}${inv}`;
+return `<div class="pr-field" data-f="${f.name}"><label for="${fid}">${esc(f.label)}</label>` +
+(f.type === 'textarea' ? `<textarea ${a} rows="3">${esc(v)}</textarea>` : `<input type="${f.type || 'text'}" ${a} value="${esc(v)}">`) + err + '</div>';
+};
+function render() {
+const s = steps[at], n = order.count;
+const body = s.bag ? (n ? order.lines.map(l => `<div class="pr-line"><div><b>${esc(l.name)}</b><small>${esc(l.opts.map(x => x.label).concat(order.money(l.total)).join(', '))}</small></div>` +
+`<div class="pr-qty">${['-1', '1'].map(d => `<button type="button" data-k="${esc(l.key)}" data-d="${d}" aria-label="${d < 0 ? 'One less' : 'One more'} ${esc(l.name)}">${d < 0 ? '&minus;' : '+'}</button>`).join(`<output>${l.qty}</output>`)}</div></div>`).join('') +
+`<p class="pr-sum"><span>Subtotal</span><b>${esc(order.money(order.subtotal))}</b></p>` : `<p class="pr-empty">${esc(o.empty || 'Your bag is empty.')}</p>`)
+: s.review ? `<pre class="pr-msg" aria-label="Your message">${esc(order.message())}</pre><div class="pr-chan">` + (o.channels || order.channels()).map(c => order.link(c) &&
+`<a class="pr-btn${c === (o.primary || 'wa') ? ' pr-btn-main' : ''}" data-ch="${c}" href="${esc(order.link(c))}"${/^https?:/.test(order.link(c)) ? ' target="_blank" rel="noopener"' : ''}>${esc(L[c])}</a>`).join('') +
+`</div><p class="pr-note">${esc(o.note || 'Nothing is sent until you press send in your own app.')}</p>`
+: (s.fields || []).filter(order.shown).map(field).join('');
+el.innerHTML = `<div class="pr-sheet-top"><h2 id="${id}-h">${esc(s.title)}</h2><button type="button" class="pr-x" data-close aria-label="Close">&times;</button></div>` +
+`<p class="pr-progress">Step ${at + 1} of ${steps.length}</p><div class="pr-step">${body}</div><div class="pr-foot">` +
+(at ? btn('', 'data-nav="-1"', 'Back') : '') + (s.review ? '' : btn('pr-btn-main', `data-nav="1"${s.bag && !n ? ' disabled' : ''}`, at === steps.length - 2 ? 'Review' : 'Next')) + '</div>';
+}
+const focus = q => { const f = $(q, el); if (f) f.focus({ preventScroll: true }); return !!f; };
+function go(d) {
+errs = d > 0 && !steps[at].bag ? order.validate(at - 1) : {};
+if (Object.keys(errs).length) { render(); return focus('[aria-invalid] input, [aria-invalid]'); }
+at = Math.max(0, Math.min(steps.length - 1, at + d)); render(); focus('.pr-step input, .pr-step a, .pr-step button, [data-nav]');
+}
+el.addEventListener('input', e => {
+const w = e.target.closest('[data-f]'); if (!w) return;
+const f = steps[at].fields.find(x => x.name === w.dataset.f), box = $$('input', w);
+if (f.type !== 'choice' && f.type !== 'multi') return order.set(f.name, e.target.value);
+order.set(f.name, f.type === 'multi' ? box.filter(b => b.checked).map(b => b.value) : e.target.value);
+render(); focus(`[data-f="${f.name}"] input:checked`); // re-render: a choice can show or hide other fields
+});
+el.addEventListener('click', e => {
+const q = e.target.closest('[data-k]'), nv = e.target.closest('[data-nav]'), c = e.target.closest('[data-ch]');
+if (q) { order.inc(q.dataset.k, +q.dataset.d); render(); focus(`[data-k="${CSS.escape(q.dataset.k)}"][data-d="${q.dataset.d}"]`) || focus('[data-nav], [data-close]'); }
+if (nv) go(+nv.dataset.nav);
+if (c) order.send(c.dataset.ch, true);
+});
+const count = () => $$(o.count || '[data-bag-count]').forEach(c => c.textContent = order.count || '');
+$$(o.open || '[data-bag]').forEach(b => b.addEventListener('click', () => api.open(0, b)));
+order.on('change', count); count();
+const api = { open(step = 0, from) { at = step; errs = {}; render(); sh.open(from); }, close: () => sh.close(), render, sheet: sh, el };
+return api;
+}
+const Order = { create, ui, fly, copy, STEPS, LABELS, open: (url, tab) => tab ? window.open(url, '_blank', 'noopener') : (location.href = url) };
+return Order;
+})();
+const Sign = (() => {
+const NS = 'http://www.w3.org/2000/svg', D = document, H = D.documentElement;
+const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let uid = 0;
+function mk(tag, a, parent) { const e = D.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; }
+function rng(seed) { let s = (seed >>> 0) || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+const flick = (vals, r) => vals.map((v, k, a) => ({ opacity: v, offset: k === 0 ? 0 : k === a.length - 1 ? 1 : Math.min(.96, Math.max(.04, k / (a.length - 1) + (r() - .5) * .1)) }));
+const ON = [0, .8, .1, .95, .3, 1], STUTTER = [1, .15, 1, .45, 1, 1];
+function mount(el, P, o = {}) {
+if (el.__sign) return el.__sign;
+const id = 'prs' + (++uid), vb = P.viewBox, [vx, vy, vw, vh] = vb, size = Math.max(vw, vh), glow = o.glow !== false;
+const svg = mk('svg', { viewBox: vb.join(' '), class: 'pr-sign', role: 'img', 'aria-label': o.label || P.name || '', focusable: 'false' });
+const defs = mk('defs', {}, svg);
+mk('feGaussianBlur', { stdDeviation: o.blur != null ? o.blur : +(size * .014).toFixed(2) }, mk('filter', { id: id + 'h', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs));
+const gr = mk('linearGradient', { id: id + 'g' }, defs);
+[[0, 0], [.5, .9], [1, 0]].forEach(([k, a]) => mk('stop', { offset: k, 'stop-color': '#fff', 'stop-opacity': a }, gr));
+const clip = mk('clipPath', { id: id + 'c' }, defs);
+const sw = o.strokeWidth != null ? o.strokeWidth : +(size * .005).toFixed(2), pick1 = (m, p) => m && (m[p.id] || m[p.group]);
+const parts = {};
+P.parts.forEach(p => {
+const pid = id + '-' + p.id, fill = pick1(o.colors, p) || p.fill || 'currentColor', g = mk('g', { class: 'pr-part', 'data-id': p.id }, svg);
+mk('path', { id: pid, d: p.d, pathLength: 1 }, defs);
+mk('use', { href: '#' + pid }, clip);
+const use = (par, a) => mk('use', Object.assign({ href: '#' + pid }, a), par), x = { p, g, fill };
+if (glow && o.glass !== false) x.glass = use(g, { class: 'pr-glass', fill });
+x.lit = mk('g', { class: 'pr-lit' }, g);
+if (glow) x.halo = use(x.lit, { class: 'pr-halo', fill: pick1(o.glowColors, p) || fill, filter: `url(#${id}h)` });
+x.core = use(x.lit, { class: 'pr-core', fill });
+if (glow && o.hot !== false) x.hot = use(x.lit, { class: 'pr-hot', fill: 'none', stroke: o.hotColor || '#fff', 'stroke-width': +(sw * .6).toFixed(2) });
+if (o.stroke !== false) x.stroke = use(g, { class: 'pr-stroke', fill: 'none', stroke: o.strokeColor || fill, 'stroke-width': sw });
+parts[p.id] = x;
+});
+const shineW = vw * .2, shine = mk('rect', { class: 'pr-shine', x: vx - shineW - vh * .4, y: vy - vh * .1, width: shineW, height: vh * 1.2, fill: `url(#${id}g)` },
+mk('g', { transform: 'skewX(-18)' }, mk('g', { 'clip-path': `url(#${id}c)` }, svg)));
+const fx = mk('g', { class: 'pr-fx' }, svg);
+el.textContent = ''; el.appendChild(svg); el.classList.add('pr-sign-host');
+const all = Object.values(parts);
+const one = t => t === '*' ? all : t.endsWith('*') ? all.filter(x => x.p.id.startsWith(t.slice(0, -1))) : all.filter(x => x.p.id === t || x.p.group === t);
+const pick = t => t == null ? all : [...new Set([].concat(t).flatMap(one))];
+return el.__sign = { el, svg, parts, P, vb, fx, shine, travel: vw + shineW + vh * .8, pick, id };
+}
+const box = L => L.reduce((b, x) => [Math.min(b[0], x.p.bbox[0]), Math.min(b[1], x.p.bbox[1]), Math.max(b[2], x.p.bbox[2]), Math.max(b[3], x.p.bbox[3])], [1e9, 1e9, -1e9, -1e9]);
+function order(L, how, seed) {
+const c = x => (x.p.bbox[0] + x.p.bbox[2]) / 2, mid = L.length ? (box(L)[0] + box(L)[2]) / 2 : 0, r = rng(seed || 7);
+if (how === 'x') return L.slice().sort((a, b) => c(a) - c(b));
+if (how === 'y') return L.slice().sort((a, b) => a.p.bbox[1] - b.p.bbox[1]);
+if (how === 'center') return L.slice().sort((a, b) => Math.abs(c(a) - mid) - Math.abs(c(b) - mid));
+if (how === 'reverse') return L.slice().reverse();
+if (how === 'random') return L.map(x => [r(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+return L;
+}
+function each(c, b, dur0, st0, fn) {
+const L = order(c.pick(b.target), b.order, b.seed), st = b.stagger != null ? b.stagger : st0, dur = b.dur != null ? b.dur : dur0, at = b.at || 0;
+L.forEach((x, k) => fn(x, at + k * st, dur, k));
+return at + Math.max(0, L.length - 1) * st + dur;
+}
+function shapeOf(kind, s, col, r, blur) {
+const g = mk('g', blur ? { filter: blur } : {});
+const sh = {
+dot: () => mk('circle', { r: s / 2, fill: col }),
+spark: () => mk('rect', { x: -s * 1.4, y: -s * .12, width: s * 2.8, height: s * .24, rx: s * .12, fill: col }),
+seed: () => mk('ellipse', { rx: s * .55, ry: s * .28, fill: col, transform: `rotate(${r() * 180})` }),
+crumb: () => mk('polygon', { fill: col, points: [0, 1, 2, 3, 4].map(k => { const a = k / 5 * 6.283, d = s * (.3 + r() * .3); return (Math.cos(a) * d).toFixed(2) + ',' + (Math.sin(a) * d).toFixed(2); }).join(' ') }),
+steam: () => mk('ellipse', { rx: s * .9, ry: s * 1.5, fill: col, opacity: .5 }),
+bubble: () => mk('circle', { r: s / 2, fill: 'none', stroke: col, 'stroke-width': s * .12 }),
+star: () => mk('path', { fill: col, d: `M0 ${-s}Q0 0 ${s} 0Q0 0 0 ${s}Q0 0 ${-s} 0Q0 0 0 ${-s}Z` }),
+petal: () => mk('path', { fill: col, d: `M0 ${-s * .7}C${s * .6} ${-s * .3} ${s * .4} ${s * .5} 0 ${s * .7}C${-s * .4} ${s * .5} ${-s * .6} ${-s * .3} 0 ${-s * .7}Z` })
+};
+g.appendChild(typeof kind === 'function' ? kind(s, col, r) : (sh[kind] || sh.dot)());
+return g;
+}
+const BEATS = {
+trace: (c, b) => each(c, b, .9, .05, (x, at, dur) => x.stroke && c.animate(x.stroke, [{ opacity: 1, strokeDashoffset: 1 }, { opacity: 1, strokeDashoffset: 0 }], { at, dur, ease: b.ease || 'cubic-bezier(.45,.05,.35,1)' })),
+fill: (c, b) => each(c, b, .45, .03, (x, at, dur) => { c.animate(x.lit, [{ opacity: 0 }, { opacity: 1 }], { at, dur, ease: b.ease }); if (x.stroke) c.animate(x.stroke, [{ opacity: 1 }, { opacity: 0 }], { at, dur }); }),
+ignite: (c, b, i) => each(c, b, .42, .07, (x, at, dur, k) => c.animate(x.lit, flick(b.values || ON, rng(i * 31 + k + 1)), { at, dur, ease: 'linear' })),
+stutter: (c, b, i) => each(c, b, .36, .05, (x, at, dur, k) => c.animate(x.lit, flick(b.values || STUTTER, rng(i * 17 + k + 3)), { at, dur, ease: 'linear' })),
+rise: (c, b) => each(c, b, .5, .06, (x, at, dur) => c.animate(x.g, [{ opacity: 0, translate: `0px ${b.dy != null ? b.dy : c.vb[3] * .25}px` }, { opacity: 1, translate: '0px 0px' }], { at, dur, ease: b.ease || 'cubic-bezier(.2,.9,.25,1.25)' })),
+pop: (c, b) => each(c, b, .5, .05, (x, at, dur) => c.animate(x.g, [{ opacity: 0, scale: b.from != null ? b.from : 0 }, { opacity: 1, scale: b.over || 1.18, offset: .6 }, { opacity: 1, scale: 1 }], { at, dur, ease: b.ease || 'ease-out' })),
+sweep: (c, b) => { const dur = b.dur || .55; c.animate(c.S.shine, [{ opacity: 1, translate: '0px 0px' }, { opacity: 1, translate: c.S.travel + 'px 0px' }], { at: b.at || 0, dur, ease: b.ease || 'cubic-bezier(.45,0,.3,1)' }); return (b.at || 0) + dur; },
+particles: (c, b, i) => {
+const [, , vw, vh] = c.vb, r = rng(b.seed || i * 97 + 13), n = b.count != null ? b.count : 18, cols = [].concat(b.color || '#fff');
+const src = Array.isArray(b.from) && typeof b.from[0] === 'number' ? [b.from[0], b.from[1], b.from[0], b.from[1]] : box(c.pick(b.from || '*'));
+const shape = b.shape || 'dot', up = shape === 'steam' || shape === 'bubble', size = b.size || Math.max(vw, vh) * (up ? .03 : .012);
+const speed = b.speed != null ? b.speed : Math.max(vw, vh) * (up ? .18 : .55), grav = b.gravity != null ? b.gravity : up ? -speed * .6 : speed * 1.8;
+const ang = (b.angle != null ? b.angle : -90) * Math.PI / 180, spread = (b.spread != null ? b.spread : up ? 50 : 300) * Math.PI / 180, op = b.opacity != null ? b.opacity : 1;
+let end = b.at || 0;
+for (let k = 0; k < n; k++) {
+const x0 = src[0] + (src[2] - src[0]) * r(), y0 = src[1] + (src[3] - src[1]) * r(), a = ang + (r() - .5) * spread, v = speed * (.45 + r() * .55);
+const life = (b.life || (up ? 1.4 : .9)) * (.7 + r() * .5), at = (b.at || 0) + r() * (b.dur != null ? b.dur : .25), spin = shape === 'spark' ? 0 : (r() - .5) * 600;
+const node = shapeOf(shape, size * (.6 + r() * .8), cols[k % cols.length], r, shape === 'steam' && `url(#${c.S.id}h)`), rot = shape === 'spark' ? a * 57.3 : 0;
+c.S.fx.appendChild(node); c.temp(node);
+c.animate(node, [0, 1, 2, 3, 4, 5, 6].map(j => {
+const t = j / 6 * life, sway = up ? Math.sin(t * 4 + k) * size * .8 : 0;
+return { transform: `translate(${(x0 + Math.cos(a) * v * t + sway).toFixed(2)}px,${(y0 + Math.sin(a) * v * t + grav * t * t / 2).toFixed(2)}px) rotate(${(rot + spin * j / 6).toFixed(1)}deg) scale(${up ? (1 + j / 4).toFixed(2) : 1})`, opacity: j === 0 || j === 6 ? 0 : op * (j === 1 ? 1 : 1 - (j - 1) / 7) };
+}), { at, dur: life, ease: 'linear' });
+end = Math.max(end, at + life);
+}
+return end;
+},
+custom: (c, b) => { const e = b.run(c, b); return typeof e === 'number' ? e : (b.at || 0) + (b.dur || 0); }
+};
+const DEFAULT = [{ type: 'trace', at: .05, dur: .8, stagger: .04 }, { type: 'fill', at: .75, stagger: .03 }, { type: 'sweep', at: 1.3 }];
+function intro(el, P, o = {}) {
+const key = o.key || H.dataset.introKey || 'pr-intro:' + location.pathname;
+const S = mount(el, P, o.mount);
+const finish = () => { H.classList.remove('pr-intro', 'pr-lock', 'pr-run'); try { sessionStorage.setItem(key, '1'); } catch (e) { } o.onDone && o.onDone(); };
+let seen = false; try { seen = !!sessionStorage.getItem(key); } catch (e) { }
+if (/[?&]nointro\b/.test(location.search) || RM() || (seen && !o.force) || !el.animate) { finish(); return; }
+H.classList.add('pr-intro', 'pr-lock');
+const go = () => requestAnimationFrame(() => play(S, o, finish));
+D.fonts && D.fonts.status !== 'loaded' ? Promise.race([D.fonts.ready, new Promise(r => setTimeout(r, 600))]).then(go) : go();
+}
+function play(S, o, finish) {
+try { history.scrollRestoration = 'manual'; } catch (e) { }
+scrollTo(0, 0);
+const el = S.el, anims = [], temps = [], touched = new WeakMap();
+const ov = D.createElement('div'); ov.className = 'pr-ov'; ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = '<i></i><i></i>';
+const skip = D.createElement('button'); skip.type = 'button'; skip.className = 'pr-skip'; skip.textContent = o.skipLabel || 'Skip';
+D.body.append(ov, skip); H.classList.add('pr-run'); el.classList.add('pr-flying');
+function animate(node, kf, t = {}) {
+const props = Object.keys(kf[0] || {}).filter(k => k !== 'offset' && k !== 'easing');
+let s = touched.get(node); if (!s) touched.set(node, s = new Set());
+const first = props.some(p => !s.has(p)); props.forEach(p => s.add(p));
+const a = node.animate(kf, { delay: (t.at || 0) * 1000, duration: Math.max(1, (t.dur != null ? t.dur : .4) * 1000), easing: t.ease || 'cubic-bezier(.2,.7,.2,1)', fill: first ? 'both' : 'forwards' });
+a.pause(); anims.push(a); return a;
+}
+const c = { S, el, svg: S.svg, vb: S.vb, pick: S.pick, animate, temp: n => temps.push(n) };
+let end = 0;
+(o.beats || DEFAULT).slice().sort((a, b) => (a.at || 0) - (b.at || 0)).forEach((b, i) => {
+if (!BEATS[b.type]) throw new Error('Sign.intro: unknown beat ' + b.type);
+end = Math.max(end, BEATS[b.type](c, b, i) || 0);
+});
+const ho = o.handoff || {}, at = ho.at != null ? ho.at : end + .1, hd = ho.dur || .6, r0 = el.getBoundingClientRect();
+let T = at + hd;
+if (r0.width && r0.height) {
+const s = Math.min((o.stageWidth || Math.min(innerWidth * .78, 440)) / r0.width, innerHeight * .5 / r0.height);
+const dx = innerWidth / 2 - (r0.left + r0.width / 2), dy = innerHeight / 2 - (r0.top + r0.height / 2), mv = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
+animate(el, [{ translate: mv, scale: s * .94 }, { translate: mv, scale: s, offset: at / T, easing: ho.ease || 'cubic-bezier(.7,0,.2,1)' }, { translate: '0px 0px', scale: 1 }], { at: 0, dur: T, ease: 'linear' });
+}
+const ex = o.exit || 'fade', [ia, ib] = ov.children, ee = 'cubic-bezier(.7,0,.2,1)';
+if (ex === 'split') { animate(ia, [{ translate: '0 0' }, { translate: '-101% 0' }], { at: at + hd * .1, dur: hd, ease: ee }); animate(ib, [{ translate: '0 0' }, { translate: '101% 0' }], { at: at + hd * .1, dur: hd, ease: ee }); }
+else if (ex === 'lift') animate(ov, [{ translate: '0 0' }, { translate: '0 -101%' }], { at: at + hd * .1, dur: hd, ease: ee });
+else animate(ov, [{ opacity: 1 }, { opacity: 0 }], { at: at + hd * .25, dur: hd * .75, ease: 'ease-in-out' });
+D.querySelectorAll(o.after || '[data-intro-after]').forEach((n, k) => {
+const s = at + hd * .55 + k * .05; T = Math.max(T, s + .45);
+animate(n, [{ opacity: 0, translate: '0px 12px' }, { opacity: 1, translate: '0px 0px' }], { at: s, dur: .45 });
+});
+const clock = skip.animate([], { duration: T * 1000 }); clock.pause(); anims.push(clock);
+let done = false, safety;
+const onKey = e => { if (!['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) stop(); };
+const onPtr = () => {
+const eat = e => { e.preventDefault(); e.stopPropagation(); };
+addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, true), 600);
+stop();
+};
+function stop() {
+if (done) return; done = true;
+anims.forEach(a => a.cancel()); temps.forEach(n => n.remove());
+ov.remove(); skip.remove(); el.classList.remove('pr-flying');
+removeEventListener('keydown', onKey); removeEventListener('pointerdown', onPtr, true); clearTimeout(safety);
+scrollTo(0, 0); ctl.done = true; finish();
+}
+const ctl = {
+duration: T, done: false,
+get time() { return (clock.currentTime || 0) / 1000; },
+play() { const now = D.timeline.currentTime, t = clock.currentTime || 0; anims.forEach(a => a.startTime = now - t); },
+pause() { anims.forEach(a => a.pause()); },
+seek(s) { anims.forEach(a => { a.currentTime = Math.max(0, s) * 1000; }); },
+progress(p) { ctl.seek(p * T); },
+finish: stop
+};
+clock.finished.then(stop, () => { });
+addEventListener('keydown', onKey); addEventListener('pointerdown', onPtr, true);
+window.__intro = ctl;
+if (!window.__qaPause) { ctl.play(); safety = setTimeout(() => { if (!window.__qaPause) stop(); }, (T + 4) * 1000); }
+return ctl;
+}
+function live(el, o = {}) {
+const S = el.__sign; if (!S) return null;
+const all = Object.values(S.parts), lits = all.map(x => x.lit);
+let on = true, timer, vis = true;
+const blink = (L, vals, dur) => L.forEach(t => t.animate(flick(vals, rng(Math.random() * 1e9)), { duration: dur * 1000, delay: Math.random() * 120, easing: 'linear', fill: 'backwards' }));
+function set(v) {
+if (v === on || H.classList.contains('pr-intro')) return;
+on = v; el.classList.toggle('pr-off', !on);
+if (o.toggle !== false) el.setAttribute('aria-pressed', on);
+if (!RM()) blink(lits, on ? ON : [1, .3, .9, .15, 0], on ? .45 : .35);
+el.dispatchEvent(new CustomEvent('sign', { detail: { on } }));
+}
+if (o.toggle !== false) {
+el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-pressed', 'true');
+el.setAttribute('aria-label', o.label || (S.svg.getAttribute('aria-label') + ' sign. Tap to switch it off and on'));
+el.addEventListener('click', () => set(!on));
+el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!on); } });
+}
+if (o.pointerGlow !== false && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+const area = o.area || el.closest('section') || D.body; let raf = 0, last;
+area.addEventListener('pointermove', e => {
+last = e; if (raf) return;
+raf = requestAnimationFrame(() => {
+raf = 0; const r = el.getBoundingClientRect(), d = Math.hypot(last.clientX - r.left - r.width / 2, last.clientY - r.top - r.height / 2);
+S.svg.style.setProperty('--pr-glow', (1 - Math.min(1, d / (o.reach || 520)) * .55).toFixed(2));
+});
+});
+area.addEventListener('pointerleave', () => S.svg.style.removeProperty('--pr-glow'));
+}
+if (o.flicker !== false && !RM()) {
+new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(el);
+const pool = o.flickerParts ? S.pick(o.flickerParts) : all;
+const tick = () => { timer = setTimeout(() => {
+if (on && vis && !D.hidden && !H.classList.contains('pr-intro') && pool.length) blink([pool[Math.floor(Math.random() * pool.length)].lit], Math.random() < .5 ? STUTTER : [1, .1, 1], .3);
+tick();
+}, (o.every || 4.5) * 1000 + Math.random() * 6500); };
+tick();
+}
+return { set, toggle: () => set(!on), get on() { return on; }, stop() { clearTimeout(timer); } };
+}
+const Sign = { mount, intro, live, beats: BEATS };
+return Sign;
+})();
+window.Prime = { Hours, UI, Menu, Order, Sign };
+})();</script>
+<script>
+/* Reflekt. The page is their calorie slip. They printed Burger El Mama as a till receipt billed in kcal with a "protein tax"
+   (post DgPTwuwjp_U), and they add meals up in calories in their captions (buffalo burger 390 + skinny curls 120 = 510).
+   So the menu rings up in calories first: tap a plus, the line prints on your slip, and the slip goes to WhatsApp. */
+const { Sign, Order, Hours, UI } = Prime, C = CONFIG, $ = UI.$, $$ = UI.$$;
+const LOGO = {"viewBox":[10.41,10.91,992.68,463.68],"parts":[{"id":"R","d":"M141 86.6c-0.9 0.2 -2.6 0.7 -3.8 1 -5.5 1.4 -12.6 4.1 -16.6 6.2 -7.5 4 -8.8 4.8 -16.1 9.9 -6.4 4.5 -15.9 14.1 -21.1 21.2 -3 4.1 -7.8 14.5 -9.5 20.4 -0.2 0.9 -0.7 2.5 -1 3.5 -0.7 2.6 -1.4 5.5 -1.9 8.4 -0.5 2.6 -1.1 5.8 -2 9.8 -0.3 1.2 -0.6 3 -0.8 4 -0.1 0.9 -0.5 2.2 -0.7 2.8 -0.2 0.6 -0.6 1.8 -0.7 2.8 -0.5 3.5 -0.9 5.2 -1.3 6.2 -0.2 0.6 -0.6 1.8 -0.7 2.8 -0.1 0.9 -0.6 2.9 -0.8 4.2 -0.3 1.4 -0.7 3.6 -0.9 5 -0.2 1.4 -0.7 3.6 -1 5 -0.3 1.4 -0.7 3.3 -0.8 4.2 -0.1 0.9 -0.5 2.2 -0.7 2.8 -0.2 0.6 -0.6 1.6 -0.7 2.5 -0.1 0.8 -0.5 2.5 -0.8 3.9 -0.2 1.4 -0.7 3.4 -0.9 4.5 -0.9 4.5 -3 14.7 -3.2 15.9 -0.3 1.6 -1.6 8.2 -2.1 10.2 -0.1 0.8 -0.5 2.5 -0.8 3.8 -0.6 2.7 -1.2 6 -2 9 -0.3 1.2 -0.8 3.4 -1 4.8 -0.2 1.4 -0.7 3.6 -1 5 -0.2 1.4 -0.8 3.9 -1.1 5.5 -1 5.6 -1.4 8 -1.9 10.2 -0.2 1.2 -0.6 3.1 -0.8 4.2 -0.1 1.1 -0.5 2.8 -0.8 3.8 -0.4 1.6 -0.8 3.4 -2 10.2 -0.3 1.4 -0.7 3.4 -0.9 4.5 -0.4 1.8 -0.9 4.6 -3 16.2 -0.2 1.5 -0.9 5.1 -1.4 8 -0.6 2.9 -1.5 7.8 -2 11 -1.4 7.2 -2.9 14.9 -3.5 18.3 -0.8 3.9 -0.8 16 0.1 18.7 2.2 7.4 9.2 14.1 16.8 16.1 6.9 1.8 18.4 2.2 39.6 1.4 16.6 -0.6 18.4 -0.9 22.6 -3.6 3.6 -2.4 7.4 -7.6 7.4 -10.4 0 -0.6 0.2 -1.1 0.5 -1.3 0.2 -0.1 0.5 -0.9 0.5 -1.7 0 -0.8 0.2 -1.6 0.6 -1.9 0.7 -0.7 0.3 -13.6 -0.5 -18.1 -0.3 -1.8 -0.8 -4.6 -1.1 -6.2 -1.1 -7 -1.4 -9.2 -2 -11.5 -0.3 -1.4 -0.7 -3.5 -0.8 -4.8 -0.1 -1.2 -0.5 -2.5 -0.7 -2.8 -0.2 -0.2 -0.5 -1.2 -0.5 -2 0 -0.9 -0.2 -1.8 -0.5 -1.9 -0.2 -0.1 -0.5 -1.1 -0.5 -2 0 -0.9 -0.2 -1.9 -0.5 -2 -0.2 -0.1 -0.5 -0.9 -0.5 -1.8 0 -0.8 -0.2 -1.6 -0.5 -1.8 -0.2 -0.1 -0.5 -0.8 -0.5 -1.4 0 -0.6 -0.2 -1.8 -0.5 -2.6 -0.6 -1.7 -1.1 -3.8 -2.3 -9.1 -1.6 -6.7 -1.8 -7.5 -2.2 -11 -0.2 -1.9 -0.6 -4.4 -0.8 -5.5 -1.1 -6.8 3.4 -12.2 8.7 -10.4 3.9 1.4 5.8 5 8.2 16 0.6 2.8 1.3 5.5 1.6 6.2 0.2 0.7 0.5 1.7 0.5 2.4 0 0.7 0.2 1.3 0.5 1.4 0.2 0.1 0.6 1 0.7 1.9 0.5 2.7 0.9 4.6 1.4 5.7 0.2 0.6 0.6 1.6 0.8 2.5 0.1 0.8 0.5 2.3 0.8 3.2 0.2 0.9 0.6 2.4 0.8 3.2 0.2 0.8 0.5 1.9 0.8 2.5 0.2 0.6 0.7 2 1 3.2 0.3 1.2 0.8 2.7 1 3.2 0.2 0.6 0.7 2 1 3.2 1.2 4.3 1.6 5.8 2 6.8 0.2 0.6 0.6 1.8 0.9 2.8 0.9 3 2.6 8.2 3 9.2 0.2 0.6 0.7 1.6 1 2.4 0.3 0.8 0.8 1.9 1 2.5 0.8 2.1 6.7 13.7 8 15.7 0.7 1.1 1.6 2.4 1.8 2.8 0.9 1.5 4.9 7.2 5.2 7.5 0.1 0.1 1.1 1.2 2 2.5 4.5 5.9 13.8 15.2 21.5 21.5 1.5 1.2 2.9 2.4 3 2.5 0.1 0.1 1.3 1 2.6 1.9 1.3 0.8 2.4 1.8 2.4 2 0 0.3 0.5 0.5 0.9 0.5 0.6 -0 1.1 0.2 1.1 0.4 0.2 0.6 4.8 3.6 5.3 3.6 0.3 -0 0.6 0.1 0.6 0.4 0 0.2 0.8 0.8 1.9 1.2 1 0.5 2.5 1.2 3.4 1.7 0.8 0.5 1.9 1.1 2.5 1.4 0.6 0.3 2.1 1.1 3.6 1.9 1.4 0.8 4 1.9 5.8 2.5 1.8 0.7 4 1.5 5.2 2 1.1 0.5 3 1.1 4.2 1.5 4.7 1.3 5.8 1.6 6.8 2 0.6 0.2 1.8 0.5 2.8 0.7 0.9 0.1 3.2 0.6 5 0.8 4.8 0.8 28.9 0.8 33 -0.1 1.8 -0.3 4.1 -0.8 5.2 -0.9 1 -0.1 2 -0.5 2.1 -0.7 0.1 -0.2 0.9 -0.5 1.7 -0.5 0.8 -0 1.6 -0.2 1.8 -0.5 0.1 -0.3 0.8 -0.5 1.6 -0.5 0.7 -0 1.6 -0.2 2.1 -0.5 0.5 -0.2 2.5 -0.9 4.6 -1.6 2 -0.6 4.8 -1.6 6 -2.1 1.2 -0.5 2.8 -1.1 3.4 -1.4 0.6 -0.2 1.6 -0.7 2.2 -0.9 3.6 -1.4 13.7 -6.3 17.9 -8.7 0.9 -0.6 2.8 -1.6 4 -2.2 1.2 -0.7 3.1 -1.8 4.1 -2.5 1.1 -0.6 2 -1.1 2.3 -1.1 0.2 -0 0.8 -0.5 1.4 -1 0.5 -0.6 1.1 -1 1.4 -1 0.3 -0 1.1 -0.5 1.8 -1.1 0.8 -0.6 3.9 -2.9 6.8 -5 9.1 -6.6 20.4 -17.1 24.5 -22.6 0.8 -1.1 1.8 -2.3 2.1 -2.6 0.3 -0.3 1 -1.3 1.5 -2.1 0.5 -0.8 1.1 -1.5 1.2 -1.5 0.2 -0 0.4 -0.3 0.4 -0.8 0 -0.4 0.2 -1.1 0.5 -1.6 3.8 -7.3 3.1 -13.4 -1.9 -20.9 -2.2 -3.2 -30.7 -30.7 -35.5 -34.3 -11.7 -8.8 -20.5 -7.3 -36.6 5.9 -2.6 2.1 -5.7 4.7 -6.8 5.7 -8.3 6.8 -20.4 13.4 -28.2 15.4 -10.2 2.7 -22.6 1.9 -34.4 -2.1 -3.9 -1.4 -13.9 -6.3 -15.4 -7.6 -0.4 -0.4 -0.9 -0.7 -1.1 -0.7 -0.2 -0 -1.6 -0.9 -3.2 -2 -13.2 -9.2 -29.4 -25.6 -38.6 -39.2 -0.9 -1.4 -1.8 -2.6 -1.9 -2.8 -1.4 -1.1 -4.7 -6.7 -7.7 -12.7 -1.1 -2.2 -2.4 -4.9 -3 -6 -0.5 -1.1 -0.9 -2.4 -0.9 -2.9 0 -0.6 -0.2 -1.1 -0.5 -1.2 -0.8 -0.5 -1.1 -3.8 -1.4 -11.8 -0.2 -7 -0.1 -8.1 0.9 -11.2 2.9 -9.2 9.2 -19.6 19.2 -31.6 8.6 -10.2 14.2 -18.7 18.3 -27.6 0.8 -1.8 1.9 -4.2 2.5 -5.2 0.5 -1.1 0.9 -2.4 0.9 -2.9 0 -0.5 0.2 -1.1 0.5 -1.2 0.3 -0.1 0.5 -0.8 0.5 -1.5 0 -0.7 0.2 -1.3 0.5 -1.4 0.2 -0.1 0.6 -1 0.7 -1.9 0.1 -0.9 0.5 -2.5 0.8 -3.6 1.1 -4 3.2 -20.1 2.8 -21.4 -0.1 -0.3 -0.5 -3.2 -0.8 -6.4 -0.5 -6.3 -1.1 -9.7 -2.1 -13 -0.4 -1.2 -1 -3.2 -1.4 -4.5 -1.4 -4.7 -6.2 -12.8 -11 -18.5 -5.4 -6.5 -16.4 -14.2 -22.4 -15.6 -8.6 -2 -15.9 -2.5 -20 -1.4zm-1.6 52.6c10.9 5.7 12.7 20.5 3.7 29.9 -5.8 6 -14.7 10.6 -22.1 11.2 -13.6 1.1 -17.7 -12.3 -8.3 -26.8 8 -12.3 19.1 -18.3 26.7 -14.3z","fill":"#485126","group":"big","bbox":[29.5,86.0,371.0,437.0]},{"id":"E1","d":"M267.2 38.5c-0.8 0.2 -2.8 0.7 -4.2 1 -2.5 0.6 -9.6 2.9 -12.2 4 -0.6 0.2 -3.1 1.2 -5.8 2.2 -2.6 1 -7.1 3.1 -10 4.6 -2.9 1.5 -6.6 3.5 -8.2 4.3 -13.9 7.2 -19.7 17.8 -19.7 36 -0.1 8.6 0.7 15.8 3.5 36 2.5 18.9 2.6 35.2 0.2 47 -1.7 8.1 -1.9 9.3 -3 12.8 -0.5 1.6 -1.1 4.1 -1.5 5.5 -0.4 1.4 -1.2 4 -1.8 5.7 -0.6 1.6 -1.2 3.5 -1.4 4.2 -0.1 0.6 -0.5 1.2 -0.7 1.4 -0.2 0.1 -0.5 0.7 -0.5 1.1 0 0.5 -0.5 1.8 -1 3 -0.6 1.1 -1 2.2 -1 2.5 0 0.2 -0.5 1.4 -1 2.5 -0.6 1.1 -1 2.2 -1 2.5 0 0.2 -0.5 1.3 -0.9 2.4 -4.2 8.4 -12.8 26.4 -13.6 28.4 -0.2 0.6 -0.8 2 -1.4 3.2 -1.2 2.8 -2.6 7.5 -3.5 12.4 -0.7 3.3 -0.7 14.2 -0.1 16.3 0.2 0.8 0.8 2.5 1.1 3.8 0.6 2.2 3.8 9.2 4.8 10.2 0.3 0.3 1.2 1.6 2.2 2.8 2.9 3.9 11.8 10.9 15.6 12.3 0.4 0.1 1.2 0.5 1.8 0.7 0.6 0.2 2 0.7 3.2 1 1.2 0.3 2.9 0.8 3.5 1.1 1.6 0.6 14.8 0.2 18.4 -0.6 3.5 -0.7 6.2 -1.3 8.8 -2 1.1 -0.3 2.8 -0.8 3.8 -0.9 0.9 -0.2 2.1 -0.6 2.5 -0.7 0.4 -0.1 2.5 -0.8 4.5 -1.4 2 -0.7 4.2 -1.4 4.6 -1.6 0.5 -0.2 1.4 -0.5 2 -0.5 0.7 -0 1.4 -0.2 1.6 -0.4 0.2 -0.2 1.4 -0.7 2.7 -1.1 1.2 -0.3 3.5 -1 5 -1.5 1.5 -0.5 3.8 -1.1 5 -1.5 1.2 -0.3 2.6 -0.8 3.1 -1.1 0.5 -0.2 1.4 -0.5 1.9 -0.5 0.6 -0 1.1 -0.2 1.3 -0.5 0.1 -0.3 0.8 -0.5 1.3 -0.5 0.5 -0 1.4 -0.2 1.9 -0.5 0.5 -0.2 1.9 -0.9 3.2 -1.5 5.2 -2.3 11.9 -7.5 11.9 -9.3 0 -0.3 0.3 -0.9 0.8 -1.2 0.7 -0.6 1.4 -1.9 2.8 -5.2 0.9 -2.1 1.2 -5.2 1.2 -11.8 0 -6.2 -0.3 -9.6 -1.6 -15.5 -0.2 -1.2 -0.7 -3 -0.8 -3.8 -0.2 -0.8 -0.5 -1.9 -0.8 -2.5 -0.2 -0.6 -0.6 -1.6 -0.7 -2.4 -0.9 -4.3 -0.9 -4.5 -3 -9 -1 -2.1 -3.4 -4.4 -6.5 -6.1 -2.1 -1.1 -2.9 -1.3 -5.8 -1.1 -5.2 0.3 -6 0.6 -14.3 5.1 -4.2 2.3 -13 6.7 -14.8 7.3 -0.7 0.3 -1.6 0.7 -2.1 0.9 -0.5 0.2 -1.3 0.5 -1.8 0.5 -0.5 -0 -1.1 0.2 -1.4 0.5 -1 1 -11.6 1.9 -12.3 1.1 -0.3 -0.3 -0.9 -0.6 -1.4 -0.6 -1.4 -0 -5.4 -4.2 -5.4 -5.7 0 -0.7 -0.2 -1.4 -0.5 -1.5 -1.1 -0.8 -0.9 -13 0.4 -18.8 1.4 -6 1.9 -8.2 2.9 -11.5 0.6 -2 4.2 -7.1 5.2 -7.3 0.6 -0.1 0.9 -0.4 0.9 -0.6 0 -0.7 6 -1.6 8.4 -1.4 5 0.6 6.9 0.9 7.8 1.4 2.4 1.1 22.5 1.9 23.4 1.1 0.3 -0.3 0.9 -0.6 1.5 -0.6 2.5 -0 7.1 -6.1 8.1 -10.8 0.1 -0.8 0.5 -2.4 0.8 -3.4 2.4 -9.1 2.6 -10.6 2.9 -16.8 0.2 -6.1 0.1 -6.5 -2.5 -10.4 -1.9 -2.9 -4.1 -3.8 -9.2 -3.8 -3.9 -0 -6.5 0.5 -9.6 1.8 -0.7 0.3 -1.8 0.8 -2.4 0.9 -0.7 0.2 -1.7 0.7 -2.4 0.9 -0.7 0.2 -1.8 0.7 -2.5 1 -0.7 0.2 -1.8 0.7 -2.4 0.9 -6.5 2.5 -11.4 0.9 -13.2 -4.3 -0.8 -2.2 -0.8 -9.2 -0.2 -10.6 0.2 -0.5 0.8 -1.9 1.1 -3.2 2.2 -8.1 10 -13.5 22.9 -15.8 1.8 -0.3 4 -0.8 5 -1.1 0.9 -0.2 2.5 -0.6 3.5 -0.8 0.9 -0.1 2.5 -0.4 3.4 -0.6 0.9 -0.1 1.8 -0.5 1.9 -0.7 0.1 -0.2 0.7 -0.5 1.2 -0.5 0.6 -0 1.8 -0.5 2.9 -1.1 1.1 -0.6 2.5 -1.4 3.2 -1.8 2.5 -1.2 6.3 -5.4 7.8 -8.4 2.8 -5.5 3.1 -9.3 1.6 -18 -0.3 -1.6 -0.8 -4.5 -1.1 -6.2 -0.3 -1.8 -0.7 -4.5 -0.9 -6 -0.2 -1.5 -0.7 -4.2 -0.9 -6 -2 -12.4 -3.6 -18.6 -6 -23 -1.1 -2 -6.2 -7 -7.8 -7.7 -0.8 -0.3 -2.2 -0.9 -3 -1.2 -1.6 -0.6 -8.8 -0.7 -11.1 -0.1z","fill":"#485126","group":"small","bbox":[178.0,38.0,299.0,310.0]},{"id":"F","d":"M395.4 50.3c-0.2 0.1 -1.5 0.5 -3 0.7 -1.4 0.2 -3.5 0.7 -4.7 1 -1.1 0.3 -2.8 0.7 -3.6 0.8 -0.9 0.1 -1.8 0.5 -1.9 0.7 -0.1 0.2 -0.8 0.5 -1.4 0.5 -0.6 -0 -1.3 0.1 -1.4 0.3 -0.3 0.3 -7.7 3 -9.6 3.5 -0.6 0.1 -1.6 0.5 -2.2 0.8 -1.8 0.8 -3 1.2 -5.2 1.9 -1.1 0.3 -2.5 0.8 -3 1 -2.2 0.9 -4 1.7 -4.8 2.1 -0.5 0.2 -1.2 0.5 -1.6 0.5 -0.4 -0 -1.1 0.2 -1.6 0.5 -0.5 0.2 -3.3 1.6 -6.3 3.1 -8 3.8 -12.2 6.5 -16.6 10.6 -0.6 0.6 -1.5 1.3 -2.1 1.7 -0.6 0.5 -1.1 1.1 -1.1 1.4 0 0.3 -0.1 0.8 -0.4 0.8 -0.8 0.3 -3.5 4.4 -5 7.4 -3.4 7.3 -3.8 9.8 -3.5 20.5 0.2 8.2 0.5 10.8 1.9 18.2 0.3 1.6 0.8 4.2 0.9 5.8 0.2 1.5 0.7 4.2 1.1 6 0.8 4.2 1.5 9.2 1.8 12 0.1 1.2 0.5 2.7 0.7 3.2 0.2 0.6 0.6 2 0.7 3.2 0.1 1.2 0.5 3.6 0.8 5.2 1.9 10.1 2.7 23.6 2 32.5 -0.8 10.2 -1 12.8 -1.6 13.9 -0.5 1 -0.8 2.8 -1.4 6.4 -0.1 1 -0.5 2 -0.7 2.1 -0.2 0.1 -0.5 0.9 -0.5 1.7 0 0.8 -0.2 1.6 -0.5 1.8 -0.2 0.1 -0.5 0.9 -0.5 1.8 0 0.8 -0.2 1.6 -0.5 1.8 -0.2 0.1 -0.5 0.8 -0.5 1.6 0 0.7 -0.2 1.6 -0.5 2.1 -0.2 0.5 -0.7 1.9 -1.1 3.1 -0.3 1.2 -0.8 2.6 -1.1 3.1 -0.2 0.5 -0.5 1.4 -0.5 2.1 0 0.7 -0.2 1.4 -0.5 1.6 -0.3 0.1 -0.5 1.2 -0.5 2.2 0 1.1 -0.2 2 -0.5 2.2 -0.2 0.1 -0.6 1.1 -0.7 2.1 -0.1 1.1 -0.6 3.1 -0.8 4.7 -2 10.4 -2.3 25.1 -0.5 26.3 0.2 0.1 0.5 0.7 0.5 1.2 0 0.5 0.1 1 0.4 1.1 0.2 0.1 0.9 1.2 1.6 2.6 1.1 2.2 5.5 7.2 8.2 9.2 2.4 1.8 5.5 4.2 5.8 4.5 0.1 0.1 2.6 2.2 5.5 4.5 2.9 2.4 5.3 4.3 5.5 4.5 0.1 0.1 1.2 1.1 2.5 2 1.2 0.9 2.6 2 3 2.4 0.4 0.3 3.8 3 7.5 6 3.7 3 7.5 6 8.2 6.8 1.7 1.6 10.8 7.8 12.8 8.7 6.5 2.8 13.5 1.9 15.3 -1.9 3 -6.2 3.5 -18.6 1.1 -28.1 -0.2 -1 -0.7 -2.8 -0.9 -3.9 -1.7 -6.9 -3.4 -12.4 -5 -16.1 -0.2 -0.6 -1 -2.5 -1.6 -4.3 -0.6 -1.8 -1.2 -3.5 -1.5 -3.8 -0.2 -0.2 -0.5 -0.9 -0.5 -1.6 0 -0.7 -0.2 -1.3 -0.5 -1.4 -0.2 -0.1 -0.5 -0.8 -0.5 -1.3 0 -0.5 -0.2 -1.4 -0.5 -1.9 -0.7 -1.4 -1.6 -4.3 -1.6 -5.5 0 -0.6 -0.2 -1.2 -0.5 -1.4 -0.2 -0.1 -0.5 -1.1 -0.5 -2 0 -0.9 -0.2 -1.9 -0.5 -2 -0.2 -0.1 -0.5 -1.2 -0.5 -2.2 0 -1.1 -0.2 -2.1 -0.5 -2.2 -0.2 -0.1 -0.5 -1.6 -0.5 -3.2 0 -1.6 -0.2 -3.1 -0.5 -3.2 -1.2 -0.8 -0.5 -11.3 1.1 -16.9 0.8 -2.8 4.8 -7 7.5 -7.8 1.2 -0.3 2.4 -0.8 2.6 -1 0.6 -0.4 3.6 -0.8 11 -1.6 9.8 -0.9 11.7 -1.6 15.5 -4.8 3 -2.8 4 -5.8 4.9 -16.4 0.7 -7.8 0.7 -14.2 -0.1 -21.5 -1.5 -15.1 -2.3 -16.6 -9.2 -16.4 -2.2 0.1 -4.2 0.3 -4.5 0.7 -0.3 0.3 -0.9 0.6 -1.4 0.6 -3.5 -0 -15.3 8.8 -21.6 16.1 -7.5 8.7 -13.7 10.3 -16.7 4.3 -0.8 -1.4 -0.6 -13.1 0.3 -19.2 0.3 -1.9 0.7 -4.5 0.8 -5.7 0.1 -1.1 0.5 -2.2 0.8 -2.4 0.2 -0.1 0.5 -0.8 0.5 -1.4 0 -2.5 3.5 -9.6 6.2 -12.4 2.5 -2.6 6.3 -5.3 7.8 -5.3 0.6 -0 1.1 -0.2 1.3 -0.5 0.1 -0.3 0.9 -0.5 1.6 -0.5 0.7 -0 2.1 -0.2 3.1 -0.6 1.9 -0.6 8 0.2 12.8 1.6 5 1.4 6.4 1.6 12.3 1.9 5.8 0.2 6.4 0.1 9.2 -1.1 3.5 -1.6 5.8 -3.9 7.5 -7.7l1.3 -2.9 -0.2 -12.8c-0.1 -7 -0.5 -17.2 -0.8 -22.6 -0.2 -5.3 -0.6 -12.8 -0.8 -16.5 -0.4 -9.2 -1.1 -11.8 -4.2 -15.2 -1.9 -2.1 -4.8 -3.9 -8.1 -4.8 -1.2 -0.3 -2.8 -0.8 -3.4 -1.1 -1.2 -0.5 -16.8 -0.7 -17.2 -0.1z","fill":"#485126","group":"small","bbox":[312.0,50.0,430.0,332.0]},{"id":"L","d":"M470.9 57.2c-0.1 0.1 -2 0.5 -4.2 0.7 -5.5 0.7 -6.5 0.9 -9.7 2.9 -4.5 2.6 -7.2 5.8 -8.5 9.9 -0.3 1.1 -0.8 2.5 -1.1 3 -0.5 1.4 -0.9 3.4 -1.5 7.2 -1.1 7.4 -1.5 13.1 -1.9 29.2 -1.1 39.8 -2.6 59.1 -7 85.2 -1.2 7.2 -1.6 9.9 -2.1 12.3 -0.2 1.4 -0.7 3.9 -0.9 5.2 -1.2 6.8 -2.2 12.3 -3 16.1 -0.3 1.4 -0.8 3.6 -1 5 -0.2 1.4 -0.8 3.5 -1 4.8 -0.3 1.2 -0.8 3.4 -1.1 4.8 -0.6 3.1 -1.4 6.8 -1.9 9.8 -0.2 1.2 -0.7 3.5 -1 5 -0.2 1.5 -0.8 3.9 -1 5.2 -1 4.5 -1.6 7.5 -1.8 9.2 -0.1 0.9 -0.5 2.2 -0.7 2.8 -0.2 0.6 -0.6 1.9 -0.7 3 -0.1 1.1 -0.5 3.1 -0.8 4.5 -0.7 3 -1.1 5.3 -3 18 -0.2 1.6 -0.7 4.5 -1.1 6.5 -0.9 5.7 -2 15.3 -3.1 26.5 -0.8 8.3 -0.8 43.2 0.1 46.8 0.3 1.5 0.7 3.5 0.9 4.4 0.1 0.9 0.5 1.8 0.7 1.9 0.2 0.1 0.5 0.7 0.5 1.3 0 0.6 0.4 1.6 0.9 2.3 0.5 0.8 1.2 1.9 1.6 2.7 2.5 5 11 11.6 19.1 14.8 0.7 0.3 1.8 0.8 2.5 1.1 0.7 0.3 2.1 0.8 3.2 1.1 1.1 0.3 2.5 0.8 3 0.9 0.6 0.2 2 0.7 3.2 1 1.2 0.3 2.8 0.8 3.5 1 0.7 0.2 3 0.9 5 1.5 2 0.6 4.2 1.3 4.6 1.6 0.5 0.2 1.4 0.5 1.9 0.5 0.6 -0 1.6 0.2 2.4 0.6 0.8 0.3 1.9 0.8 2.4 1 0.6 0.2 1.7 0.5 2.5 0.7 1.7 0.2 4.5 0.9 7.5 1.8 1.1 0.3 2.9 0.8 3.9 1.1 1 0.2 2.8 0.7 4 1 1.1 0.3 2.9 0.7 3.9 0.8 0.9 0.1 2.2 0.5 2.8 0.7 1.2 0.5 3.4 1 6 1.4 1.1 0.1 2.2 0.5 2.5 0.7 0.2 0.2 1.3 0.5 2.3 0.5 1.1 -0 2 0.2 2.1 0.5 0.1 0.2 1.6 0.6 3.1 0.8 1.6 0.1 4.2 0.5 5.9 0.8 1.6 0.3 4.5 0.8 6.2 1 1.8 0.3 4.7 0.8 6.5 1.1 3 0.6 5 0.8 15 2 2 0.2 8.5 0.6 14.2 0.8 10.8 0.3 10.4 0.3 19.8 -1.8 12.7 -2.9 23.9 -13.3 28.6 -26.9 2.7 -7.7 3.4 -14.6 3.7 -38 0.2 -13.6 0.1 -19.6 -0.3 -21.8 -1.4 -7.2 -3.9 -10.9 -8.6 -13 -1.8 -0.8 -3.6 -1.6 -4.2 -1.9 -1.8 -0.8 -15.6 0.1 -16.9 1.1 -0.2 0.2 -1.1 0.5 -2 0.7 -1.5 0.3 -2.2 0.7 -6.8 2.8 -1.3 0.6 -2.6 1.1 -2.9 1.1 -0.3 -0 -0.9 0.2 -1.4 0.5 -0.9 0.5 -3.2 1.4 -4.8 2 -0.6 0.2 -2.7 0.8 -4.8 1.5 -2 0.6 -4.5 1.3 -5.3 1.6 -0.8 0.2 -2.1 0.5 -2.9 0.5 -0.7 -0 -1.4 0.2 -1.6 0.5 -0.1 0.2 -1.4 0.6 -2.6 0.8 -1.4 0.2 -3.9 0.6 -5.7 0.8 -9.9 1.5 -33.5 0.9 -40.5 -0.9 -1.5 -0.5 -3.4 -0.8 -4.2 -1 -0.8 -0.1 -2 -0.5 -2.8 -0.8 -0.7 -0.3 -1.8 -0.8 -2.4 -0.9 -2.7 -1.1 -3.7 -1.7 -6.8 -4.5 -3.3 -3 -7.3 -9.7 -7.3 -12.2 0 -0.6 -0.2 -1.2 -0.5 -1.5 -1.2 -1.4 -1.7 -20.8 -0.7 -28.8 0.3 -2.4 0.8 -6 1.1 -8.2 0.9 -7.4 2.8 -19.8 4 -27.2 0.3 -1.8 0.8 -4.4 1 -5.8 0.8 -4.8 2.6 -13.4 3.5 -17.1 0.2 -1.1 0.5 -2.6 0.5 -3.2 0 -0.7 0.2 -1.4 0.5 -1.6 0.2 -0.3 0.6 -1.4 0.7 -2.5 0.3 -2 0.8 -4.7 1.9 -8.8 0.3 -1.2 0.8 -3.1 1 -4.2 0.7 -2.9 1.4 -5.7 1.9 -7.8 0.2 -0.9 0.8 -2.6 1.1 -3.8 0.3 -1.1 0.7 -2.8 0.8 -3.6 0.1 -0.9 0.5 -1.8 0.7 -1.9 0.2 -0.1 0.5 -1 0.5 -1.9 0 -0.9 0.2 -1.9 0.5 -2 0.3 -0.1 0.5 -0.9 0.5 -1.8 0 -0.8 0.2 -1.6 0.5 -1.8 0.3 -0.1 0.5 -0.8 0.5 -1.5 0 -0.7 0.2 -1.7 0.5 -2.4 0.2 -0.7 0.7 -2.1 1.1 -3.4 0.3 -1.2 0.8 -2.6 1.1 -3.1 0.2 -0.5 0.5 -1.4 0.5 -2.1 0 -0.7 0.2 -1.4 0.5 -1.6 0.2 -0.1 0.5 -0.8 0.5 -1.4 0 -0.6 0.2 -1.3 0.4 -1.6 0.2 -0.2 0.7 -1.4 1.1 -2.7 0.3 -1.2 0.8 -2.7 1.1 -3.2 0.2 -0.6 0.7 -2 1 -3.2 1.1 -3.8 2.5 -8.2 3 -9.1 0.3 -0.5 0.5 -1.4 0.5 -1.9 0 -0.6 0.2 -1.1 0.4 -1.2 0.2 -0.1 0.7 -1.4 1.1 -2.8 0.4 -1.4 0.9 -2.6 1.1 -2.8 0.2 -0.1 0.4 -0.7 0.4 -1.2 0 -0.5 0.2 -1.4 0.5 -1.9 0.2 -0.5 0.9 -2.2 1.6 -3.9 0.6 -1.6 1.3 -3.5 1.5 -4 0.2 -0.6 0.7 -1.8 1.1 -2.8 0.3 -0.9 1.2 -3.1 2 -4.9 0.8 -1.7 1.4 -3.2 1.4 -3.4 0 -0.2 1.3 -3.3 3 -7 1.3 -2.9 5 -14 5 -15.2 0 -0.6 0.2 -1.2 0.5 -1.4 0.3 -0.1 0.5 -1.2 0.5 -2.4 0.1 -1.1 0.2 -3.1 0.5 -4.2 0.5 -2.4 -0.1 -9.6 -0.9 -11.5 -0.3 -0.6 -0.7 -1.6 -0.9 -2.2 -0.2 -0.6 -0.7 -1.8 -1 -2.5 -1.9 -4.5 -8.4 -11.2 -13.1 -13.2 -0.9 -0.4 -2.6 -1.1 -3.8 -1.6 -1.1 -0.5 -2.5 -1 -3.2 -1.2 -0.7 -0.1 -2 -0.6 -3 -0.8 -4.5 -1.2 -11.4 -2.3 -19.1 -2.9 -3.5 -0.2 -7 -0.6 -7.8 -0.8 -0.8 -0.2 -1.6 -0.2 -1.7 -0.1z","fill":"#485126","group":"big","bbox":[412.0,57.0,609.0,434.0]},{"id":"E2","d":"M593.8 50.5c-1.9 0.8 -4.5 1.6 -5.3 1.6 -0.4 -0 -1.4 0.3 -2.2 0.7 -0.8 0.4 -2.5 1.2 -4 1.8 -2.3 1 -10.4 4.9 -21.8 10.4 -12.2 6 -18.7 12.1 -21.1 19.9 -0.3 1.1 -0.8 2.5 -1 3 -0.5 1.1 -0.8 3.6 -1.4 11.8 -1.1 12.8 -1.4 15.4 -3 26 -0.3 1.8 -0.7 4.2 -0.8 5.5 -0.1 1.2 -0.5 2.7 -0.7 3.2 -0.2 0.6 -0.6 2.1 -0.7 3.5 -0.3 3 -1.1 7.1 -1.8 10.2 -0.3 1.2 -0.8 3.2 -1 4.5 -0.2 1.2 -0.7 3.2 -1 4.5 -0.3 1.2 -0.7 3.1 -0.8 4.2 -0.1 1 -0.5 2 -0.7 2.1 -0.2 0.1 -0.5 0.8 -0.5 1.3 0 1.1 -0.8 4 -1.6 5.5 -0.2 0.5 -0.5 1.4 -0.5 1.9 0 0.6 -0.2 1.4 -0.5 1.9 -0.2 0.5 -0.9 2.5 -1.6 4.6 -2 6.8 -5 15.8 -5.5 16.6 -0.3 0.5 -0.5 1.4 -0.5 1.9 0 0.6 -0.2 1.1 -0.5 1.3 -0.3 0.1 -0.5 0.8 -0.5 1.3 0 0.5 -0.2 1.4 -0.5 1.9 -0.5 0.8 -1.8 5.2 -3 9.6 -0.3 1.2 -0.8 2.7 -1 3.2 -0.2 0.6 -0.7 1.9 -0.9 3 -0.3 1.1 -0.8 2.5 -1.1 3 -0.2 0.6 -0.7 2 -1 3.2 -0.3 1.2 -1 3.7 -1.5 5.5 -0.5 1.8 -1.1 4.2 -1.4 5.3 -0.7 2.5 -1.4 5.7 -2.1 8.4 -0.2 1.1 -0.7 2.5 -0.9 3.1 -0.2 0.7 -0.5 1.8 -0.5 2.6 0 0.8 -0.2 1.6 -0.5 1.8 -0.2 0.1 -0.5 1.2 -0.5 2.2 0 1.1 -0.2 2 -0.5 2.2 -0.2 0.1 -0.6 1.1 -0.7 2.1 -0.1 1.1 -0.6 3.1 -0.8 4.7 -0.3 1.5 -0.8 4 -1 5.5 -0.2 1.5 -0.7 4.1 -1 5.8 -1.4 7.7 -1.1 19.7 0.6 22.9 0.2 0.5 0.5 1.2 0.5 1.6 0 0.8 2 4.5 2.6 4.7 0.2 0.1 0.4 0.5 0.4 0.8 0 1 6.7 7.5 9.8 9.6 2.5 1.6 5.4 3 10.2 5 0.9 0.4 2.1 0.9 2.6 1.2 0.5 0.2 1.2 0.5 1.8 0.5 0.8 -0 3.4 0.8 5.4 1.6 4 1.6 32.8 1.6 34.5 -0.1 0.3 -0.2 1.1 -0.5 1.8 -0.5 0.7 -0 1.9 -0.2 2.8 -0.5 0.8 -0.2 2.5 -0.8 3.8 -1.1 2 -0.6 7.3 -2 10.5 -3 0.7 -0.2 2.2 -0.7 3.5 -1 4.6 -1.4 17.3 -5.5 18.1 -6 0.5 -0.2 1.1 -0.5 1.5 -0.5 0.3 -0 2.6 -1.1 5.1 -2.3 8 -4 12.2 -8.6 14.7 -15.9 1.1 -3.3 1.2 -4 1 -12 -0.1 -4.7 -0.5 -9.5 -0.8 -10.8 -0.3 -1.2 -0.7 -3.1 -0.8 -4.2 -0.2 -1.1 -0.5 -2.5 -0.8 -3 -0.5 -1.1 -0.9 -3.2 -1.3 -5.8 -0.3 -2 -0.6 -2.8 -2.2 -6.2 -3.1 -6.7 -9.9 -10.6 -15.9 -9.2 -3.5 0.8 -8 2.8 -10.6 4.5 -1.2 0.8 -3.8 2.2 -5.8 3.4 -2.5 1.3 -9.7 4.5 -11.2 5.1 -0.9 0.3 -2.2 0.8 -2.8 1 -4.6 1.9 -12.8 2.4 -15.8 0.8 -2.1 -1 -4.3 -4 -5.3 -7.1 -0.8 -2.3 -0.5 -13.8 0.4 -18 1.4 -6.8 1.8 -8.2 3 -12.1 1.2 -3.8 4.7 -8.2 6.6 -8.2 0.5 -0 1.1 -0.2 1.4 -0.6 0.7 -0.7 10.2 -0.3 15.2 0.6 11.4 1.9 23.1 1.7 26.2 -0.5 2.1 -1.4 5.7 -6.6 5.7 -8.4 0.1 -0.6 0.3 -1.2 0.6 -1.4 0.3 -0.1 0.5 -0.9 0.5 -1.8 0 -0.8 0.2 -1.6 0.5 -1.7 0.2 -0.1 0.6 -1.1 0.7 -2.1 0.1 -1.1 0.6 -3.1 0.8 -4.7 2.6 -14.3 1.3 -20.4 -5.2 -23.4 -2.4 -1.1 -9.3 -1.5 -9.9 -0.6 -0.1 0.2 -0.8 0.5 -1.6 0.5 -0.7 -0 -2.3 0.5 -3.6 1.1 -1.3 0.6 -2.8 1.2 -3.4 1.4 -0.6 0.2 -2 0.8 -3.2 1.4 -13.5 6 -20.2 -1.4 -15.2 -16.6 2.9 -8.7 9.8 -13.5 25.8 -17.7 1.2 -0.3 2.8 -0.8 3.5 -1 0.7 -0.2 2.2 -0.7 3.5 -1 2.3 -0.7 4.1 -1.3 5.6 -2 0.5 -0.2 1.1 -0.5 1.4 -0.5 1.5 -0 10.4 -7.6 10.4 -8.8 0 -0.2 0.5 -1.4 0.9 -2.5 1.1 -2.1 2.3 -11.6 1.8 -13.2 -0.1 -0.5 -0.5 -3 -0.8 -5.6 -0.3 -2.6 -0.8 -6.1 -1 -7.8 -1.2 -8.4 -1.4 -10.1 -1.8 -12.8 -0.2 -1.6 -0.5 -3 -0.8 -3.1 -0.2 -0.1 -0.5 -1.2 -0.5 -2.5 0 -1.2 -0.2 -2.4 -0.5 -2.5 -0.2 -0.1 -0.5 -0.9 -0.5 -1.8 0 -0.8 -0.2 -1.6 -0.5 -1.8 -0.2 -0.1 -0.5 -0.7 -0.5 -1.2 0 -1.5 -3.4 -7.9 -5.3 -10 -2 -2.2 -4.5 -4 -7.2 -4.9 -1.9 -0.7 -11.2 -0.8 -12.8 -0.2z","fill":"#485126","group":"small","bbox":[495.0,50.0,627.0,322.0]},{"id":"K","d":"M848.4 30.4c-0.2 0.1 -2 0.5 -4 0.7 -4 0.4 -5.5 0.8 -11.7 2.5 -2.2 0.6 -4.7 1.2 -5.5 1.5 -3.6 1 -10.2 3.6 -14.2 5.8 -7.8 4.1 -13.5 7.4 -16.5 9.7 -0.9 0.8 -2.9 2.1 -4.2 3 -10.7 7.4 -25.6 22.8 -35.4 36.5 -5.5 7.7 -13.4 21.9 -16.2 28.8 -0.8 2 -2.1 5.2 -2.9 7 -0.3 0.8 -1.1 2.8 -1.8 4.2 -0.7 1.5 -1.6 3.7 -2 4.8 -0.6 1.2 -0.9 2.4 -0.9 2.6 0 0.3 -0.2 0.9 -0.5 1.4 -0.5 0.9 -1.4 3.1 -2.1 5 -0.8 2 -1.4 3.4 -2.1 5.2 -0.5 0.9 -1.1 2.8 -1.6 4 -1.4 3.5 -4.5 7.9 -6.8 9.3 -2.5 1.6 -6.8 1.4 -8.8 -0.4 -3.1 -2.9 -2.6 -7.2 2.5 -22.2 1.4 -4.5 2.3 -6.4 6.8 -15.8 1.2 -2.6 3 -6.5 4 -8.5 1.6 -3.5 1.9 -4.2 3.1 -6.4 0.9 -1.8 2.5 -5.6 2.5 -6.1 0 -0.2 0.7 -2 1.4 -3.9 0.8 -1.9 1.7 -4.4 2 -5.7 0.3 -1.2 0.8 -2.7 1 -3.2 0.7 -1.6 1.1 -3.8 1.4 -6.8 0.1 -1.5 0.5 -3 0.7 -3.2 0.6 -0.6 0.6 -9.7 0 -11.6 -0.2 -0.8 -0.8 -2.5 -1.1 -3.7 -1.6 -5.5 -6 -11 -11.4 -14.2 -5.5 -3.2 -12.8 -5.3 -25 -7.3 -13.4 -2.1 -20.6 -2 -30.8 0.1 -2.5 0.6 -3 0.8 -7.8 2.9 -2.6 1.2 -9.4 7.5 -9.4 8.8 0 0.5 -0.2 0.8 -0.5 0.8 -0.2 -0 -0.5 0.2 -0.5 0.5 0 0.3 -0.4 1.4 -0.9 2.6 -3.4 7.7 -3.6 18.8 -2 78.3 0.8 30.9 1.1 89.1 0.5 102.8 -0.8 17.6 -1.9 31.1 -3.5 45 -0.7 5.8 -3.2 19.8 -4.5 25.2 -0.2 0.9 -0.7 3.5 -1 5.5 -0.3 2 -1 5.5 -1.5 7.8 -0.5 2.2 -1.1 4.7 -1.2 5.5 -0.1 0.8 -0.5 2.4 -0.8 3.5 -1.1 4.5 -2.5 10.6 -2.8 12.9 -0.1 1 -0.5 2 -0.7 2.1 -0.2 0.1 -0.5 0.9 -0.5 1.7 0 0.8 -0.2 1.6 -0.5 1.7 -0.2 0.1 -0.6 1.1 -0.7 2.1 -0.1 1.1 -0.5 2.8 -0.8 3.9 -0.6 1.9 -0.8 2.9 -1.9 9.1 -0.2 1.4 -0.7 3.5 -1.1 4.5 -0.3 1.1 -0.8 3 -1 4.5 -0.3 1.4 -0.8 3.5 -1 4.8 -2.4 10.4 -3.6 27.6 -2.5 34.2 0.9 5.7 3 11 6 16.2 1.4 2.3 5.7 6.6 8.5 8.5 19.2 12.8 49.9 13.4 66.3 1.4 3 -2.2 7.2 -6.3 7.6 -7.5 0.1 -0.3 0.6 -0.9 1.1 -1.5 0.8 -0.8 2.6 -4.3 5.6 -10.4 0.2 -0.5 0.4 -1.4 0.4 -1.9 0 -0.6 0.2 -1 0.5 -1 0.3 -0 0.5 -0.8 0.5 -1.7 0 -0.9 0.2 -1.9 0.5 -2 0.3 -0.1 0.5 -1.1 0.5 -2.2 0 -1 0.2 -2 0.5 -2.4 1.2 -1.2 1.6 -23.4 0.6 -31.4 -0.3 -2.5 -0.7 -5.8 -0.8 -7.2 -0.1 -1.5 -0.5 -3.2 -0.8 -3.8 -0.2 -0.6 -0.6 -1.9 -0.7 -3 -0.5 -4 -1.1 -7.5 -2 -11 -1.1 -4.5 -1.5 -6.6 -2.8 -14 -0.6 -3.3 -1.3 -6.7 -1.6 -7.5 -0.2 -0.8 -0.5 -2.1 -0.5 -2.9 0 -0.8 -0.2 -2.4 -0.5 -3.5 -4.2 -18.5 -4.3 -43.8 -0.5 -51.5 3.5 -6.8 10.2 -4.1 12.4 4.8 0.3 1.4 0.8 3.3 1.1 4.2 0.2 0.9 0.6 2.6 0.8 3.8 0.1 1.1 0.6 3.5 0.8 5.2 0.3 1.8 0.7 5 1 7 0.2 2 0.7 5.3 0.9 7.2 0.2 1.9 0.7 5.2 0.9 7.2 0.3 2 0.8 4.8 1 6 0.7 3.2 1.9 9.7 2.6 13.2 0.3 1.6 0.7 3.9 0.9 5 0.2 1.1 0.7 3.5 1.1 5.5 0.3 1.9 0.9 5.2 1.4 7.2 0.4 2 0.9 4.8 1.1 6.2 0.2 1.4 0.7 3.9 0.9 5.5 0.9 4.7 1.4 7.8 2 11 0.3 1.6 0.8 4.2 1 5.8 0.3 1.5 0.8 3.9 1 5.2 0.2 1.4 0.7 3.5 0.9 4.8 0.3 1.2 0.8 3.2 1 4.5 0.7 3 1.4 5.8 2 8.2 0.6 2 1.2 4.4 1.8 6.9 0.1 0.8 0.5 1.5 0.8 1.6 0.2 0.1 0.5 0.8 0.5 1.4 0 0.7 0.2 1.4 0.5 1.5 0.3 0.1 0.5 0.8 0.5 1.2 0 0.6 0.5 1.8 1 2.8 0.6 1 1 2 1 2.3 0 0.9 4.2 9.4 4.5 9.4 0.2 -0 0.5 0.5 0.5 1 0 0.6 0.2 1 0.4 1 0.2 -0 0.7 0.6 1 1.4 2.1 4.8 8.1 12.3 12.1 15.2 2.6 1.9 9.6 5.3 10.8 5.3 0.6 -0 1.2 0.2 1.4 0.5 0.3 0.5 2.2 0.8 10.2 1.6 9.7 1 22.4 -0.5 29.9 -3.5 0.6 -0.2 1.8 -0.7 2.8 -1 2.2 -0.8 3.1 -1.1 6.1 -2.5 1.3 -0.6 2.6 -1.1 2.8 -1.1 0.4 -0 5.2 -2.2 7.8 -3.6 0.6 -0.3 3 -1.6 5.5 -2.9 10 -5.1 13.8 -8.9 16.8 -16.5 1.4 -3.7 0.8 -14.7 -1.1 -19.2 -0.2 -0.6 -0.8 -1.9 -1.1 -3 -0.9 -2.8 -5.4 -11.6 -8.1 -15.6 -0.8 -1.2 -1.4 -2.2 -1.4 -2.4 0 -0.1 -0.3 -0.7 -0.7 -1.1 -0.4 -0.5 -1.8 -2.4 -3.1 -4.2 -1.3 -1.8 -2.5 -3.3 -2.8 -3.4 -0.2 -0.1 -0.4 -0.4 -0.4 -0.7 0 -0.2 -1 -1.8 -2.2 -3.4 -1.2 -1.6 -4.3 -5.7 -6.9 -9.1 -2.5 -3.5 -6 -8.1 -7.7 -10.2 -1.7 -2.2 -6.2 -8.2 -9.9 -13.2 -3.8 -5.1 -7.2 -9.6 -7.5 -10 -0.3 -0.4 -1.1 -1.6 -1.8 -2.5 -0.7 -0.9 -1.5 -2 -1.9 -2.4 -0.3 -0.3 -0.7 -0.8 -0.7 -1.1 0 -0.2 -0.3 -0.8 -0.7 -1.1 -0.3 -0.3 -1.6 -2.1 -2.9 -3.9 -1.2 -1.8 -2.4 -3.4 -2.5 -3.5 -0.1 -0.1 -0.5 -0.6 -0.8 -1.1 -0.7 -1.1 -8.6 -13 -9.4 -14.1 -0.3 -0.5 -2.1 -3.4 -4.1 -6.4 -1.9 -3.1 -5 -7.9 -6.8 -10.8 -1.9 -2.9 -3.4 -5.3 -3.4 -5.5 0 -0.1 -1.1 -1.9 -2.4 -3.9 -1.4 -2 -3.3 -5.2 -4.4 -7.1 -1.1 -1.9 -2.4 -4.2 -2.8 -5 -4.2 -7.4 -11.4 -22.9 -11.4 -24.6 0 -0.5 -0.2 -1.1 -0.4 -1.4 -0.2 -0.3 -0.7 -1.5 -1.1 -2.8 -0.3 -1.2 -0.8 -2.7 -1.1 -3.2 -1.8 -4.2 -3.2 -17.4 -2.8 -24.5 0.7 -11 3.3 -19.1 9.9 -30.7 3.1 -5.5 5.9 -9 12.6 -15.9 5.2 -5.3 6.5 -6.6 13.7 -12.1 1.6 -1.1 3 -2.3 3.1 -2.5 1.6 -2.4 29.4 -18.6 31.9 -18.6 0.3 -0 1.1 -0.2 1.6 -0.5 5.2 -2.6 21.1 -5 27.2 -4.1 10.1 1.6 13.8 2.5 18.1 4.3 0.8 0.4 2.5 1.1 3.7 1.6 3.5 1.4 11.5 6.1 15.8 9.3 7.2 5.4 7.8 6 16.8 14.8 8.4 8.2 13.5 12.6 14.9 12.6 0.3 -0 1 0.2 1.5 0.5 2.1 1.1 5.1 1.6 7.7 1.4 4.8 -0.5 7.2 -0.9 7.7 -1.4 0.2 -0.2 1.1 -0.5 1.8 -0.5 0.8 -0 1.4 -0.1 1.6 -0.4 0.1 -0.2 1.3 -0.9 2.6 -1.6 2.9 -1.4 3.8 -1.8 6.1 -3.1 0.9 -0.5 2 -0.9 2.4 -0.9 0.4 -0 0.8 -0.2 0.8 -0.5 0 -0.3 0.2 -0.5 0.6 -0.5 0.3 -0 3.6 -2 7.3 -4.6 10.3 -6.9 18.9 -15.9 22.1 -23.1 0.6 -1.4 1.3 -2.9 1.6 -3.4 0.2 -0.5 0.5 -1.4 0.5 -1.9 0 -0.6 0.2 -1 0.5 -1 0.3 -0 0.5 -2.2 0.5 -5.7 0 -3.3 -0.2 -5.8 -0.5 -6 -0.2 -0.1 -0.5 -0.9 -0.5 -1.8 0 -1.2 -4.2 -10.1 -5.5 -11.7 -0.3 -0.3 -1.6 -2.3 -3 -4.4 -1.4 -2.1 -2.9 -4.3 -3.5 -5 -0.6 -0.7 -1.9 -2.2 -3 -3.5 -7.1 -8.7 -16.1 -17.3 -25.1 -23.9 -1.7 -1.2 -3 -2.4 -3 -2.6 0 -0.2 -0.2 -0.4 -0.6 -0.4 -0.3 -0 -1.5 -0.7 -2.8 -1.5 -10 -6.9 -29.2 -16.1 -39.5 -18.9 -11.1 -3 -16.1 -4.1 -23 -5 -4.3 -0.6 -25.4 -0.7 -25.9 -0.1z","fill":"#485126","group":"big","bbox":[621.0,30.0,984.0,455.5]},{"id":"T","d":"M847.8 143.6c-3.9 1.4 -4.8 1.8 -11.2 4.8 -9.4 4.5 -17.1 9.2 -25.2 15.2 -13.2 9.8 -15.1 19.2 -8.5 42.6 1.8 6.1 2.4 9.7 2 11.4 -0.4 2.2 -2.7 5 -4.9 5.8 -5.7 2.2 -11.8 8.2 -13.2 12.9 -0.2 0.7 -0.7 1.9 -1 2.8 -1.2 3 -1.9 8.6 -1.9 16.4 0 12.1 1.4 15.6 7.1 18.8 0.8 0.5 3.5 0.7 8.8 0.8 7.3 0.1 8.1 0.2 10.8 1.4 1.8 0.8 6.2 5.1 7 6.8 0.3 0.8 1.1 1.9 1.4 2.6 0.5 0.7 1.2 2.2 1.7 3.5 1.4 3.5 2.7 6.5 8.5 19.2 1.9 4.2 7.2 14.7 8.9 17.8 0.6 0.9 1.7 3 2.5 4.5 0.8 1.5 1.6 2.9 1.8 3 0.1 0.1 0.6 0.8 1 1.5 2 3.5 4.1 6.7 4.8 7.5 0.4 0.5 0.8 1.1 0.8 1.4 0 0.3 0.2 0.6 0.5 0.6 0.2 -0 0.7 0.5 0.8 1 0.1 0.6 0.6 1.3 0.9 1.6 0.8 0.8 3.8 4.5 6 7.5 4.6 6 19.6 20.4 23.8 22.6 0.5 0.2 0.9 0.6 1.1 0.8 0.5 0.6 5.8 4.5 6.2 4.5 0.1 -0 1.3 0.7 2.5 1.4 12.2 8.2 27.4 12 38.6 9.6 1.4 -0.3 3.2 -0.7 4.2 -0.8 0.9 -0.1 1.8 -0.5 1.9 -0.7 0.1 -0.2 0.7 -0.5 1.2 -0.5 2.3 -0 17.3 -7.5 20.1 -10.2 0.6 -0.5 1.2 -0.8 1.6 -0.8 0.3 -0 0.7 -0.2 0.8 -0.4 0.1 -0.2 1.1 -1.1 2.4 -2.1 5.8 -4.5 11.5 -11.7 11.5 -14.5 0 -0.5 0.2 -1.1 0.5 -1.2 0.8 -0.6 0.6 -4.8 -0.6 -8 -2.5 -7.3 -9.2 -12.9 -20.4 -17.4 -0.7 -0.3 -1.6 -0.7 -2.1 -0.9 -0.5 -0.2 -1.2 -0.5 -1.6 -0.5 -0.4 -0 -1.1 -0.2 -1.6 -0.5 -0.5 -0.2 -1.4 -0.7 -2.2 -1 -0.8 -0.3 -1.9 -0.8 -2.5 -1 -3.3 -1.4 -16.4 -8 -18.2 -9.2 -1.1 -0.8 -2.2 -1.4 -2.4 -1.4 -0.1 -0 -3.4 -2.4 -7.2 -5.2 -8.3 -6.3 -20.3 -17.9 -24.8 -23.9 -0.7 -1 -1.6 -2.1 -2 -2.5 -0.3 -0.3 -1.2 -1.4 -1.9 -2.4 -0.7 -0.9 -1.6 -2.2 -2.1 -2.7 -0.5 -0.6 -0.9 -1.2 -0.9 -1.6 0 -0.3 -0.1 -0.7 -0.3 -0.8 -0.6 -0.2 -3.6 -6.2 -3.6 -7.2 0 -0.4 -0.2 -1.1 -0.5 -1.6 -2 -3.9 -1.8 -12.4 0.6 -16.9 1.2 -2.4 4.7 -4.7 8.1 -5.4 0.8 -0.1 2.4 -0.6 3.5 -0.8 1.1 -0.3 2.8 -0.7 3.7 -0.8 5.8 -0.9 14.6 -8.2 14.6 -12.2 0 -0.5 0.2 -1.1 0.5 -1.2 1.4 -0.8 1.1 -13.5 -0.5 -18.6 -0.3 -1.1 -0.7 -2.8 -0.8 -3.6 -0.1 -0.9 -0.5 -1.8 -0.7 -1.9 -0.2 -0.1 -0.5 -0.8 -0.5 -1.4 0 -0.7 -0.2 -1.4 -0.5 -1.5 -0.2 -0.1 -0.5 -0.8 -0.5 -1.6 0 -0.7 -0.2 -1.2 -0.5 -1.2 -0.2 -0 -0.5 -0.3 -0.5 -0.7 0 -1.4 -3.2 -7.2 -5.2 -9.2 -3.1 -3.3 -8.4 -5.3 -9.6 -3.6 -0.1 0.2 -0.8 0.5 -1.3 0.5 -0.5 -0 -0.9 0.2 -0.9 0.4 0 0.2 -0.6 0.8 -1.4 1.2 -0.8 0.5 -2.2 1.6 -3.3 2.5 -7.8 7 -14.2 4.5 -15.8 -6.2 -0.6 -3.8 -0.6 -5.3 0.5 -16.4 1.1 -11.1 1.1 -12.7 0.5 -16.2 -1.5 -8.8 -4.8 -14.2 -9.9 -16.4 -2.4 -1.1 -8.2 -1.2 -10.8 -0.3z","fill":"#485126","group":"small","bbox":[783.5,143.0,974.0,395.0]}]};
+const NS = 'http://www.w3.org/2000/svg';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const byId = Object.fromEntries(C.menu.map(i => [i.id, i]));
+
+/* their traced wordmark as an inline svg (nav, slip header) */
+function logoSvg() {
+  const v = LOGO.viewBox;
+  return `<svg viewBox="${v.join(' ')}" fill="currentColor" aria-hidden="true">${LOGO.parts.map(p => `<path d="${p.d}"/>`).join('')}</svg>`;
+}
+$('.brand').innerHTML = logoSvg();
+$('#slip-logo').innerHTML = logoSvg();
+
+/* state the opening's onDone needs (it fires synchronously on a second visit) */
+const heroSlip = $('#hero-slip');
+function printHero() {
+  heroSlip.classList.add('print'); heroSlip.parentNode.classList.add('printed');
+  if (RM) return;
+  const n = $('[data-count]', heroSlip), to = +n.dataset.count, t0 = performance.now() + 760;
+  n.textContent = '0';
+  (function tick(t) { const k = Math.min(1, Math.max(0, (t - t0) / 650)); n.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); })(performance.now());
+}
+
+/* 1. the opening: the three tall letters of their wordmark (R, L, K) draw and fill, the short ones (E, F, E, t) pop in
+   between them like keys on a till, a row of pink receipt dashes prints under the word, sesame seeds from their
+   whole wheat buns fall, a shine crosses, then the logo lifts into the hero and the combo slip prints. */
+const sign = $('#sign');
+Sign.intro(sign, LOGO, {
+  mount: { label: 'Reflekt', glow: false, strokeWidth: 9, colors: { '*': '#485126' } },
+  exit: 'lift',
+  handoff: { at: 1.56, dur: .45 },
+  beats: [
+    { type: 'trace', target: 'big', at: 0, dur: .6, stagger: .1 },
+    { type: 'fill', target: 'big', at: .5, stagger: .1 },
+    { type: 'pop', target: 'small', at: .42, stagger: .11, from: .2, over: 1.16 },
+    { type: 'fill', target: 'small', at: .42, stagger: .11 },
+    { type: 'custom', at: .95, run(ctx, b) {
+      const [x, y, w, h] = ctx.vb, n = 15; let end = b.at;
+      for (let i = 0; i < n; i++) {
+        const r = document.createElementNS(NS, 'rect');
+        r.setAttribute('x', x + w * (.04 + i * .0625)); r.setAttribute('y', y + h + 34);
+        r.setAttribute('width', w * .04); r.setAttribute('height', 13); r.setAttribute('rx', 4); r.setAttribute('fill', '#F487B0');
+        ctx.S.fx.appendChild(r); ctx.temp(r);
+        ctx.animate(r, [{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { at: b.at + i * .028, dur: .16 });
+        end = b.at + i * .028 + .16;
+      }
+      return end;
+    } },
+    { type: 'particles', from: 'word', shape: 'seed', count: 16, color: ['#485126', '#F487B0', '#FAF8F4'], angle: 90, spread: 80, gravity: 1, size: 9, at: 1.0, dur: .4 },
+    { type: 'sweep', at: 1.3 }
+  ],
+  onDone: () => { printHero(); Sign.live(sign, { toggle: false, flicker: false, pointerGlow: false }); }
+});
+
+/* 2. the order: kcal and protein ride along with every line */
+const kc = n => n == null ? 'ask' : n + 'kcal';
+const order = Order.create({
+  key: 'reflektlb', name: C.name, currency: C.currency, items: C.menu,
+  channels: { whatsapp: C.whatsapp, tel: C.phone, url: C.orderUrl },
+  steps: [
+    { id: 'details', title: 'Where is it going', fields: [
+      { name: 'name', label: 'Name', required: true, autocomplete: 'given-name' },
+      { name: 'mode', label: 'Order type', type: 'choice', options: ['Delivery', 'Pickup'], required: true },
+      { name: 'address', label: 'Delivery address', showIf: { mode: 'Delivery' }, required: true, autocomplete: 'street-address' },
+      { name: 'note', label: 'Anything else', type: 'textarea' }] },
+    { id: 'review', title: 'Send it to Reflekt', review: true }],
+  format: o => {
+    const t = totals(), out = ['Hi Reflekt! My slip from your website:'];
+    o.lines.forEach(l => out.push(`- ${l.qty}x ${l.name} (${byId[l.id].k == null ? 'kcal not listed' : byId[l.id].k * l.qty + ' kcal'}): ${o.money(l.total)}`));
+    if (!o.lines.length) out.push('(Nothing picked yet. What do you recommend?)');
+    else out.push(`Total: ${t.k} kcal${t.kOpen ? '+' : ''}, ${t.p}g protein${t.pOpen ? '+' : ''}, ${o.money(o.subtotal)}${o.unpriced ? ' plus the items to price' : ''}`);
+    const v = o.values || {};
+    [['Name', v.name], ['Order type', v.mode], ['Address', v.mode === 'Delivery' ? v.address : ''], ['Note', v.note]].forEach(([k, x]) => { if (x) out.push(k + ': ' + x); });
+    return out.join('\n');
+  }
+});
+function totals() {
+  const t = { k: 0, p: 0, kOpen: false, pOpen: false };
+  order.lines.forEach(l => { const it = byId[l.id]; if (it.k == null) t.kOpen = true; else t.k += it.k * l.qty; if (it.p == null) t.pOpen = true; else t.p += it.p * l.qty; });
+  return t;
+}
+const bag = Order.ui(order, {
+  open: '[data-none]', channels: ['wa', 'tel', 'url'], primary: 'wa', bagTitle: 'Your slip',
+  labels: { wa: 'Send on WhatsApp', tel: 'Call it in: ' + C.phoneLabel, url: 'Copy it and open reflektlb.com' },
+  empty: 'Nothing on your slip yet. Tap a plus on the menu.',
+  note: 'This is a demo page. Your slip opens in WhatsApp for you to send, and Reflekt confirms the price and delivery.'
+});
+
+/* 3. the menu, written the way their booklet writes it: name/ 250Kcal, the line, the macros, the price */
+const tabs = $('#tabs'), rows = $('#rows');
+let cat = C.cats[0][0];
+tabs.innerHTML = C.cats.map(([k, n]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${k === cat}">${UI.esc(n)}</button>`).join('');
+function qtyOf(id) { return order.lines.filter(l => l.id === id).reduce((a, l) => a + l.qty, 0); }
+function drawRows(anim) {
+  rows.innerHTML = C.menu.filter(i => i.cat === cat).map((i, n) => `<li class="row" style="--i:${n}">
+    <div><h3>${UI.esc(i.name)}${i.k != null ? `<small>/ ${i.k}Kcal</small>` : ''}</h3>${i.desc ? `<p>${UI.esc(i.desc)}</p>` : ''}${i.m ? `<p class="mac">${UI.esc(i.m)}</p>` : i.p ? `<p class="mac">P: ${i.p}g</p>` : ''}</div>
+    <div class="side"><span class="pr">${i.price == null ? 'Ask us' : order.money(i.price)}</span><button type="button" class="plus" data-add="${i.id}" aria-label="Add ${UI.esc(i.name)} to your slip">+<i>${qtyOf(i.id) || ''}</i></button></div></li>`).join('');
+  if (anim && !RM) { rows.classList.remove('swap'); void rows.offsetWidth; rows.classList.add('swap'); }
+}
+function setCat(k, anim) {
+  cat = k;
+  $$('button', tabs).forEach(b => { const on = b.dataset.k === k; b.setAttribute('aria-selected', on); if (on && anim) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: RM ? 'auto' : 'smooth' }); });
+  drawRows(anim);
+}
+tabs.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) setCat(b.dataset.k, true); });
+drawRows(false);
+
+/* 4. the slip */
+const linesEl = $('#slip-lines');
+let lastKey = '', shown = { k: 0 };
+function countTo(els, to, fmt) {
+  const from = shown.k, t0 = performance.now(); shown.k = to;
+  if (RM || from === to) { els.forEach(e => e.textContent = fmt(to)); return; }
+  (function tick(t) { const k = Math.min(1, (t - t0) / 420), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); els.forEach(e => e.textContent = fmt(v)); if (k < 1) requestAnimationFrame(tick); })(t0);
+}
+function drawSlip() {
+  const L = order.lines, t = totals();
+  linesEl.innerHTML = L.length ? L.map(l => `<p class="l-row${l.key === lastKey ? ' new' : ''}"><span>${l.qty} x ${UI.esc(l.name)}</span><b>${byId[l.id].k == null ? '' : byId[l.id].k * l.qty + 'kcal'}</b><button type="button" data-less="${UI.esc(l.key)}" aria-label="Remove one ${UI.esc(l.name)}">&minus;</button></p>`).join('')
+    : '<p class="l-empty">NOTHING RUNG UP YET.<br>TAP A PLUS ON THE MENU.</p>';
+  lastKey = '';
+  countTo($$('[data-kcal]'), t.k, v => v + (t.kOpen ? '+' : '') + ($('.nav [data-kcal]') ? '' : '') + 'kcal');
+  $$('.nav [data-kcal]').forEach(e => { e.textContent = t.k + ' kcal'; });
+  $$('[data-protein]').forEach(e => { e.textContent = t.p + (t.pOpen && L.length ? 'G+' : 'G'); });
+  $$('[data-pay]').forEach(e => { e.textContent = order.money(order.subtotal) + (order.unpriced ? '+' : ''); });
+  $('#stamp').hidden = !L.length;
+  $('[data-bar-label]').textContent = L.length ? 'Send my slip' : 'Start a slip';
+  $('[data-kcal-bar]').textContent = L.length ? t.k + 'kcal' : '';
+  $$('.plus').forEach(b => { $('i', b).textContent = qtyOf(b.dataset.add) || ''; });
+}
+function add(id, btn) {
+  const it = byId[id]; if (!it) return;
+  order.add(it, { qty: 1 });
+  const l = order.lines.find(x => x.id === id); lastKey = l ? l.key : '';
+  drawSlip();
+  UI.toast(`${it.name.toUpperCase()}  ${it.k == null ? '' : '+' + it.k + 'kcal'}`);
+  const pill = $('.nav .tillbtn b'); pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump');
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-add]');
+  if (a) { add(a.dataset.add, a); return; }
+  const m = e.target.closest('[data-less]');
+  if (m) { order.inc(m.dataset.less, -1); drawSlip(); return; }
+  if (e.target.closest('[data-combo]')) { add('buffalo'); add('curls'); UI.toast('BUFFALO BURGER + SKINNY CURLS  510kcal'); return; }
+  const c = e.target.closest('[data-cat]');
+  if (c) setCat(c.dataset.cat, true);
+  if (e.target.closest('[data-send]')) { bag.open(order.count ? 1 : 0, e.target.closest('[data-send]')); return; }
+  const s = e.target.closest('[data-slip]');
+  if (s) {
+    if (order.count && s.closest('.bar')) { bag.open(1, s); return; }
+    $(order.count ? '#slip' : '#menu-sec').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+  }
+});
+order.on('change', drawSlip);
+drawSlip();
+
+/* smooth scrolling for in-page links only (no scroll-behavior on html) */
+$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const t = $(a.getAttribute('href')); if (!t) return;
+  e.preventDefault(); t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+}));
+
+/* 5. open now on Beirut time, and the real channels */
+Hours.live(s => $$('[data-open-now]').forEach(el => { el.textContent = s.text; el.classList.toggle('is-open', s.open); }), C.hours, C.tz, C.holidays);
+$$('[data-call]').forEach(a => { a.href = 'tel:' + C.phone; });
+$$('[data-wa]').forEach(a => { a.href = 'https://wa.me/' + C.whatsapp; });
+$$('[data-maps]').forEach(a => { a.href = C.maps; });
+
+/* 6. page machinery */
+UI.bar($('.bar'), '#closer, footer');
+UI.rail($('#rail'), $('#dots'));
+UI.reveal();
+
+</script>
+</body>
+</html>

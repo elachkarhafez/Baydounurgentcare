@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reflekt | Low-calorie burgers, pizza and manakish in Beirut</title>
+<meta name="description" content="Reflekt in Beirut makes whole wheat burgers, pizzas, manakish and salads with the calories and protein written on every one. Open 8 AM to midnight. Delivery on 81 831 148.">
+<meta property="og:title" content="Reflekt, Beirut">
+<meta property="og:description" content="Where flavour meets smart calories. Ring up your meal in kcal and send it on WhatsApp.">
+<meta name="theme-color" content="#CAD6A6">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Courier+Prime:wght@700&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+<script>
+/* CONFIG. Sources: Instagram bio @reflekt.leb (tagline, delivery number, hours, Toters, map pin), their menu flipbook
+   https://heyzine.com/flip-book/2ae2048987.html (every item, kcal, macros and USD price below), their own post captions
+   (Buffalo combo 510 kcal, El Mama slip, chicken ranch 27 g protein, mozzarella sticks), reflektlb.com (their ordering store).
+   k = kcal, p = protein in grams, m = the menu's own macro line. price null = not on the public menu. */
+window.CONFIG = {
+  name: 'Reflekt',
+  phone: '+96181831148',
+  phoneLabel: '81 831 148',
+  whatsapp: '96181831148',     /* the delivery mobile from the bio; WhatsApp on this number is assumed, owner to confirm */
+  ig: 'reflekt.leb',
+  email: '',
+  orderUrl: 'https://reflektlb.com/',
+  orderLabel: 'open reflektlb.com',
+  address: 'Jnah, Beirut',
+  maps: 'https://maps.app.goo.gl/odQWLnjZmaEVsHiM6',
+  tz: 'Asia/Beirut',
+  hours: { mon: ['08:00', '00:00'], tue: ['08:00', '00:00'], wed: ['08:00', '00:00'], thu: ['08:00', '00:00'], fri: ['08:00', '00:00'], sat: ['08:00', '00:00'], sun: ['08:00', '00:00'] },
+  holidays: {},
+  currency: 'USD',
+  cats: [['burgers', 'Burgers'], ['sandwiches', 'Sandwiches'], ['pizzas', 'Pizzas'], ['manakish', 'Manakish'], ['appetizers', 'Appetizers'], ['salads', 'Salads'], ['desserts', 'Desserts'], ['drinks', 'Drinks'], ['kids', "Kid's menu"]],
+  menu: [
+    { id: 'elmama', cat: 'burgers', name: 'Burger El Mama', k: 393, p: 31, price: null, desc: 'The Lebanese burger: whole wheat bun, beef patty, air-fried fries, coleslaw and light ketchup. New on the menu.' },
+    { id: 'buffalo', cat: 'burgers', name: 'Buffalo burger', k: 390, p: 30, m: 'P: 30g F: 22g C: 22g', price: 11, desc: 'Crispy air-fried chicken breast tossed in zesty buffalo sauce, topped with light ranch on a soft whole wheat bun.' },
+    { id: 'honeybeef', cat: 'burgers', name: 'Honey beef bliss', k: 374, p: 31, m: 'P: 31g F: 18g C: 23g', price: 11, desc: 'A juicy 120g beef patty, crispy onions, fresh rocca and burger sauce on a whole wheat bun.' },
+    { id: 'guac', cat: 'burgers', name: 'Guac and cluck', k: 330, p: 34, m: 'P: 34g F: 10g C: 26g', price: 10, desc: 'Grilled chicken breast marinated overnight, creamy guacamole sauce, slightly spicy, a light drizzle of mayo, whole wheat bun.' },
+    { id: 'katsu', cat: 'burgers', name: 'Katsu burger', k: 375, p: 27, m: 'P: 27g F: 11g C: 42g', price: 11, desc: 'Breaded chicken breast air-fried with a classic Japanese coating, pomegranate and fresh greens, whole wheat bun.' },
+    { id: 'swiss', cat: 'burgers', name: 'Swiss mushroom burger', k: 375, p: 34, m: 'P: 34g F: 22g C: 22g', price: 12.5, desc: 'Lean grilled beef patty, lightly sautéed mushrooms, melted Swiss cheese and our light mushroom Swiss sauce.' },
+    { id: 'bbq', cat: 'burgers', name: 'BBQ burger', k: 393, p: 27, m: 'P: 27g F: 14g C: 42g', price: 11, desc: 'Air-fried breaded chicken dipped in light bbq sauce on a whole grain bun with fresh greens.' },
+
+    { id: 'labneh', cat: 'sandwiches', name: 'Zesty labneh', k: 240, p: 13, m: 'P: 13g F: 6g C: 35g', price: 7, desc: 'Toasted sourdough, creamy labneh, sweet pomegranate, cherry tomatoes, cucumber and greens.' },
+    { id: 'halloumi', cat: 'sandwiches', name: 'Halloumi hero', k: 325, p: 20, m: 'P: 20g F: 13g C: 32g', price: 8, desc: 'Crispy light halloumi, tapenade, sun-dried tomatoes, fresh basil and thyme on toasted sourdough.' },
+    { id: 'philly', cat: 'sandwiches', name: 'Philly fusion', k: 460, p: 37, m: 'P: 37g F: 19g C: 36g', price: 15.75, desc: 'Tender steak, melted Edam, sautéed mushrooms and onions on a whole wheat baguette.' },
+    { id: 'wrap', cat: 'sandwiches', name: 'Crunchy chicken wrap', k: 391, p: 34, m: 'P: 34g F: 15g C: 30g', price: 12, desc: 'Air-fried chicken strips, shredded lettuce, melted cheese, light honey mustard and light ranch in our tortilla.' },
+    { id: 'chickadilla', cat: 'sandwiches', name: 'Chickadilla fit', k: 450, p: 34, m: 'P: 34g F: 22g C: 22g', price: 11.75, desc: 'Grilled chicken, green bell pepper and melted cheese in our high protein tortilla, with a side of guacamole.' },
+    { id: 'plate', cat: 'sandwiches', name: 'Power protein plate', k: 412, p: 47, m: 'P: 47g F: 10g C: 31g', price: 16, desc: 'Grilled chicken breast with a fresh side salad and crispy baked potato wedges.' },
+
+    { id: 'margherita', cat: 'pizzas', name: 'Fit margherita pizza', k: 250, price: 11, desc: 'Our whole wheat dough, homemade tomato sauce, light mozzarella and a sprinkle of oregano.' },
+    { id: 'veggie', cat: 'pizzas', name: 'Veggie lite pizza', k: 263, price: 11.5, desc: 'Whole wheat dough, homemade tomato sauce, light mozzarella, mushrooms, olives, green peppers and onions.' },
+    { id: 'ranch', cat: 'pizzas', name: 'Chicken ranch pizza', k: 366, p: 27, price: 13.5, desc: 'Whole wheat dough, our light ranch sauce, chicken, onions, a light mix of cheese and a drizzle of bbq glaze.' },
+    { id: 'wannabe', cat: 'pizzas', name: 'Wanna be pizza', k: 335, price: 13.5, desc: 'Our dough topped with lean minced beef, homemade vegetable sauce and our light cheese blend.' },
+    { id: 'pizzella', cat: 'pizzas', name: 'Pizzella', k: 205, price: 7, desc: 'A warm, freshly baked crust layered with melted light chocolate.' },
+
+    { id: 'cheesecrust', cat: 'manakish', name: 'Cheese crust mankoushe', k: 250, price: 5.5, desc: 'Crunchy whole wheat mankoushe on our jrish and sesame seed dough, topped with light akkawi cheese.' },
+    { id: 'keshek', cat: 'manakish', name: 'Keshek crave', k: 235, price: 5, desc: 'Our jrish and sesame seed dough topped with creamy keshek.' },
+    { id: 'zaatarcheese', cat: 'manakish', name: 'Zaatar cheese twist', k: 246, price: 5.25, desc: 'Our jrish and sesame seed dough topped with cheese and zaatar.' },
+    { id: 'zaatar', cat: 'manakish', name: 'Zaatar crunch', k: 220, price: 4.5, desc: 'Our jrish and sesame seed dough topped with our premium zaatar mix.' },
+
+    { id: 'strips', cat: 'appetizers', name: 'Golden strips', k: 270, p: 30, m: 'P: 30g F: 10g C: 15g', price: 7.75, desc: 'Air-fried chicken strips made with 100% natural white-meat chicken.' },
+    { id: 'wedges', cat: 'appetizers', name: 'Wellness wedges', k: 140, p: 4, m: 'P: 4g F: 3g C: 24g', price: 4.75, desc: 'Golden potato wedges, air-fried and seasoned with herbs.' },
+    { id: 'curls', cat: 'appetizers', name: 'Skinny curls', k: 120, p: 2, m: 'P: 2g F: 1g C: 26g', price: 5.9, desc: 'Curly potato spirals, seasoned and baked until crisp.' },
+    { id: 'mozz', cat: 'appetizers', name: 'Mozzarella sticks', k: 188, p: 18, m: 'P: 18g F: 8g C: 11g', price: 5.75, desc: 'Three pieces, air-fried. Low-fat mozzarella in a golden breadcrumb coating.' },
+    { id: 'trio', cat: 'appetizers', name: 'Trio crunch', k: 598, p: 52, m: 'P: 52g C: 50g F: 21g', price: 16, desc: 'Chicken strips, mozzarella sticks, potato wedges and curly fries, all baked.' },
+    { id: 'sauce', cat: 'appetizers', name: 'Add sauce', price: 1, desc: 'A sauce on the side for any appetizer.' },
+
+    { id: 'caesar', cat: 'salads', name: "Caesar's favorite", k: 365, p: 37, m: 'P: 37g F: 13g C: 23g', price: 11.5, desc: 'Chicken, romaine, freshly prepared croutons, light Caesar dressing and Parmesan.' },
+    { id: 'caesar-h', cat: 'salads', name: "Caesar's favorite, half portion", k: 152, price: 5.75 },
+    { id: 'green', cat: 'salads', name: 'Green feast', k: 437, p: 20, m: 'P: 20g F: 30g C: 21g', price: 11.75, desc: 'Arugula, mixed lettuces, baby spinach, herbs, seeds, dried figs, pomegranate, goat cheese, orange balsamic dressing.' },
+    { id: 'green-h', cat: 'salads', name: 'Green feast, half portion', k: 195, price: 5.75 },
+    { id: 'asian', cat: 'salads', name: 'Crispy Asian harmony', k: 360, p: 20, m: 'P: 20g F: 17g C: 32g', price: 11.5, desc: 'Cabbage, carrots, edamame, rice noodles, crab sticks, peanuts, Asian sauce and black sesame.' },
+    { id: 'asian-h', cat: 'salads', name: 'Crispy Asian harmony, half portion', k: 143, price: 5.75 },
+    { id: 'kale', cat: 'salads', name: 'Chicken kale fiesta', k: 479, p: 39, m: 'P: 39g F: 23g C: 29g', price: 11, desc: 'Grilled chicken, kale, red quinoa, dried cranberries, walnut glaze, orange slices, orange balsamic vinaigrette.' },
+    { id: 'kale-h', cat: 'salads', name: 'Chicken kale fiesta, half portion', k: 176, price: 5.75 },
+
+    { id: 'crinkle', cat: 'desserts', name: 'Crinkle magic', k: 140, price: 5, desc: 'A soft, chewy crinkle cookie with a fudgy chocolate flavor.' },
+    { id: 'cookie', cat: 'desserts', name: 'Cookie craze', k: 150, price: 5, desc: 'A soft and chewy chocolate chip cookie with melty chocolate chunks.' },
+    { id: 'fudgy', cat: 'desserts', name: 'Fudgy delight', k: 155, price: 5.5, desc: 'A rich, fudgy chocolate brownie.' },
+
+    { id: 'lemonade', cat: 'drinks', name: 'Pink lemonade', k: 5, price: 3.75 },
+    { id: 'juice', cat: 'drinks', name: 'Innocent juice', k: 2, price: 3.75 },
+    { id: 'cappuccino', cat: 'drinks', name: 'Cappuccino', k: 50, price: 3 },
+    { id: 'latte', cat: 'drinks', name: 'Latte', k: 70, price: 3.5 },
+    { id: 'espresso', cat: 'drinks', name: 'Espresso', price: 2 },
+    { id: 'icedlatte', cat: 'drinks', name: 'Iced latte', price: 3.5, desc: 'Add a pump of iced mocha, sugar free vanilla or sugar free caramel for $1.00.' },
+
+    { id: 'beet-c', cat: 'kids', name: 'Beetroot manoushe, cheese', k: 185, price: 4, desc: 'Multigrain dough naturally infused with beetroot.' },
+    { id: 'beet-z', cat: 'kids', name: 'Beetroot manoushe, zaatar', k: 160, price: 4 },
+    { id: 'spir-c', cat: 'kids', name: 'Spirulina manoushe, cheese', k: 194, price: 4, desc: 'Multigrain dough naturally infused with spirulina.' },
+    { id: 'spir-z', cat: 'kids', name: 'Spirulina manoushe, zaatar', k: 169, price: 4 }
+  ]
+};
+</script>
+<!--PRIME_HEAD-->
+<style>
+/*SITE_CSS*/
+</style>
+</head>
+<body>
+<header class="nav" data-intro-after>
+  <a class="brand" href="#top" aria-label="Reflekt, back to top"><img src="media/logo.svg" alt="" width="86" height="40"></a>
+  <button class="tillbtn" type="button" data-slip aria-label="Go to your slip"><span>Your slip</span> <b data-kcal>0 kcal</b></button>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-txt">
+      <div id="sign" class="sign"><img src="media/logo.svg" alt="Reflekt"></div>
+      <h1 data-intro-after>Where flavour meets smart calories</h1>
+      <p class="lede" data-intro-after>Burgers, pizzas and manakish on whole wheat, with the calories counted on every one. <span class="now"><i></i><span data-open-now>Open 8 AM to midnight</span></span></p>
+      <p class="act" data-intro-after>
+        <a class="cta" href="#menu-sec">Ring up a meal</a>
+        <a class="cta ghost" data-call>Call 81 831 148</a>
+      </p>
+    </div>
+    <div class="hero-shot" data-intro-after>
+      <img src="media/combo.webp" alt="A Reflekt buffalo burger on a seeded whole wheat bun with a cup of skinny curls and a ranch dip on a tray" width="1200" height="900" fetchpriority="high">
+      <div class="slip hero-slip" id="hero-slip" aria-label="Buffalo burger combo: 510 calories">
+        <p class="s-row"><span>THE BUFFALO BURGER</span><b>390kcal</b></p>
+        <p class="s-row"><span>THE SKINNY CURLS</span><b>120kcal</b></p>
+        <p class="s-rule" aria-hidden="true"></p>
+        <p class="s-row s-total"><span>TOTAL</span><b><span data-count="510">510</span>kcal</b></p>
+        <button class="s-add" type="button" data-combo>Add this combo</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="shots" aria-labelledby="shots-h">
+    <h2 id="shots-h" data-reveal>Read the number first</h2>
+    <p class="sub" data-reveal>The crispy things are baked or air-fried, never deep fried, and the count is printed on the menu.</p>
+    <div class="rail" id="rail">
+      <figure class="shot" data-reveal>
+        <div class="ph"><img src="media/ranch.webp" alt="A whole chicken ranch pizza with bbq drizzle on Reflekt paper" width="720" height="960" loading="lazy"><span class="tag"><b>366</b>kcal</span></div>
+        <figcaption><h3>Chicken ranch pizza</h3><p>366 calories and 27g of protein for the whole pizza. Yes, the whole pizza.</p><button class="add" type="button" data-add="ranch">Add to slip</button></figcaption>
+      </figure>
+      <figure class="shot" data-reveal style="--d:.06s">
+        <div class="ph"><img src="media/buffalo.webp" alt="Hands holding a buffalo chicken burger on a seeded whole wheat bun" width="720" height="960" loading="lazy"><span class="tag"><b>390</b>kcal</span></div>
+        <figcaption><h3>Buffalo burger</h3><p>Air-fried chicken in buffalo sauce with light ranch, on a whole wheat bun.</p><button class="add" type="button" data-add="buffalo">Add to slip</button></figcaption>
+      </figure>
+      <figure class="shot" data-reveal style="--d:.12s">
+        <div class="ph"><img src="media/mozz.webp" alt="A mozzarella stick pulled apart with a long stretch of cheese" width="720" height="960" loading="lazy"><span class="tag"><b>188</b>kcal</span></div>
+        <figcaption><h3>Mozzarella sticks</h3><p>No frying, no oil. The 3 pieces are 188 calories with 18g of protein.</p><button class="add" type="button" data-add="mozz">Add to slip</button></figcaption>
+      </figure>
+      <figure class="shot" data-reveal style="--d:.18s">
+        <div class="ph"><img src="media/curls.webp" alt="A curly fry being dipped next to a cup of skinny curls" width="720" height="960" loading="lazy"><span class="tag"><b>120</b>kcal</span></div>
+        <figcaption><h3>Skinny curls</h3><p>Curly potato spirals, seasoned and baked until they are crisp.</p><button class="add" type="button" data-add="curls">Add to slip</button></figcaption>
+      </figure>
+      <figure class="shot" data-reveal style="--d:.24s">
+        <div class="ph"><img src="media/zaatar.webp" alt="A stack of zaatar mankoushe wedges on a silver plate" width="720" height="960" loading="lazy"></div>
+        <figcaption><h3>Zaatar mankoushe</h3><p>On our own jrish and sesame seed dough. Four kinds, from 220 calories.</p><a class="add" href="#menu-sec" data-cat="manakish">See the manakish</a></figcaption>
+      </figure>
+    </div>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <section class="mama" aria-labelledby="mama-h">
+    <div class="mama-txt" data-reveal>
+      <h2 id="mama-h">Burger El Mama is out</h2>
+      <p>One of our favorite childhood meals, the Lebanese burger with the fries and coleslaw inside. We kept all of that and brought it down to 393 calories. This is the slip we printed for it.</p>
+    </div>
+    <div class="mama-pair">
+      <figure class="mama-ph" data-reveal><img src="media/elmama-box.webp" alt="Burger El Mama in its open green Reflekt box, surrounded by closed Burger El Mama boxes" width="900" height="900" loading="lazy"></figure>
+      <div class="slip mama-slip" data-reveal style="--d:.1s">
+        <p class="s-head">BURGER EL MAMA</p>
+        <p class="s-meta"><span>Reveal Date</span><span>: 25/11/2026</span></p>
+        <p class="s-meta"><span>Manager</span><span>: Reflekt</span></p>
+        <p class="s-meta"><span>Judge</span><span>: YOU</span></p>
+        <p class="s-rule dbl" aria-hidden="true"></p>
+        <p class="s-row"><span>THE WHOLE WHEAT BUN</span><b>150kcal</b></p>
+        <p class="s-row"><span>THE BEEF PATTY</span><b>180kcal</b></p>
+        <p class="s-row"><span>THE AIR-FRIED FRIES</span><b>20kcal</b></p>
+        <p class="s-row"><span>THE COLESLAW</span><b>35kcal</b></p>
+        <p class="s-row"><span>THE LIGHT KETCHUP</span><b>8kcal</b></p>
+        <p class="s-rule" aria-hidden="true"></p>
+        <p class="s-row s-total"><span>TOTAL</span><b>393kcal</b></p>
+        <p class="s-row"><span>PROTEIN TAX</span><b>31G</b></p>
+        <p class="s-rule" aria-hidden="true"></p>
+        <p class="stamp">SAHTEN SALAF<br>YA MAMA!</p>
+        <button class="s-add" type="button" data-add="elmama">Add El Mama to my slip</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu-sec" class="till" aria-labelledby="menu-h">
+    <div class="till-head" data-reveal>
+      <h2 id="menu-h">Ring up your own</h2>
+      <p class="sub">Tap the plus and it prints on your slip. The total is in calories first, then dollars.</p>
+    </div>
+    <div class="till-grid">
+      <div class="till-menu">
+        <div class="tabs" role="tablist" aria-label="Menu sections" id="tabs"></div>
+        <ul class="rows" id="rows"></ul>
+        <p class="fine">Calories, protein and prices are from Reflekt's menu booklet, in US dollars. Demo page: confirm today's prices when you order.</p>
+      </div>
+      <aside class="slip my-slip" id="slip" aria-labelledby="slip-h">
+        <div class="s-logo" id="slip-logo" aria-hidden="true"></div>
+        <h3 class="s-head" id="slip-h">YOUR SLIP</h3>
+        <p class="s-meta"><span>Manager</span><span>: Reflekt</span></p>
+        <p class="s-meta"><span>Judge</span><span>: YOU</span></p>
+        <p class="s-rule dbl" aria-hidden="true"></p>
+        <div id="slip-lines" aria-live="polite"></div>
+        <p class="s-rule" aria-hidden="true"></p>
+        <p class="s-row s-total"><span>TOTAL</span><b data-kcal>0kcal</b></p>
+        <p class="s-row"><span>PROTEIN TAX</span><b data-protein>0G</b></p>
+        <p class="s-row"><span>TO PAY</span><b data-pay>$0.00</b></p>
+        <p class="s-rule" aria-hidden="true"></p>
+        <p class="stamp" id="stamp" hidden>SAHTEN!</p>
+        <div class="s-act">
+          <button class="cta" type="button" data-send>Send my slip on WhatsApp</button>
+          <a class="cta ghost" data-call>Call it in: 81 831 148</a>
+        </div>
+        <div class="barcode" aria-hidden="true"></div>
+        <p class="s-num">+961 81 831 148</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="visit" class="visit" aria-labelledby="visit-h">
+    <div data-reveal>
+      <h2 id="visit-h">Open 8 AM to midnight</h2>
+      <p class="now"><i></i><span data-open-now>Every day, 8:00 AM to 12:00 AM</span></p>
+      <p class="sub">We deliver. Call or message the delivery line, or find us on Toters.</p>
+    </div>
+    <div class="ways" data-reveal style="--d:.08s">
+      <a class="way" data-call><b>Delivery line</b><span>+961 81 831 148</span></a>
+      <a class="way" data-wa target="_blank" rel="noopener"><b>WhatsApp</b><span>Message the same number</span></a>
+      <a class="way" data-maps target="_blank" rel="noopener"><b>Find us</b><span>Jnah, Beirut. Open the map pin</span></a>
+      <a class="way" href="https://reflektlb.com/" target="_blank" rel="noopener"><b>Order online</b><span>reflektlb.com and the Reflekt app</span></a>
+      <a class="way" href="https://www.instagram.com/reflekt.leb/" target="_blank" rel="noopener"><b>Instagram</b><span>@reflekt.leb</span></a>
+    </div>
+  </section>
+
+  <section id="closer" class="closer">
+    <p class="you" data-reveal>You are what you eat</p>
+    <p data-reveal>So we wrote down exactly what it is.</p>
+    <p class="act" data-reveal><a class="cta" href="#menu-sec">Ring up a meal</a><a class="cta ghost" data-call>Call 81 831 148</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>Reflekt, Jnah, Beirut. Delivery +961 81 831 148. Also on Toters.</p>
+  <p>Demo site by <a href="https://www.instagram.com/ela.systems/" target="_blank" rel="noopener">ElaSystems</a>. Menu and prices from Reflekt's public menu booklet.</p>
+</footer>
+
+<nav class="bar" aria-label="Quick actions">
+  <a class="cta ghost" data-call>Call</a>
+  <button class="cta" type="button" data-slip><span data-bar-label>Start a slip</span> <b data-kcal-bar></b></button>
+</nav>
+
+<!--PRIME_JS-->
+<script>
+/*SITE_JS*/
+</script>
+</body>
+</html>
