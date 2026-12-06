@@ -1,0 +1,46 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,800;1,8..60,700&display=swap">
+<style>
+:root{--char:#1C1D24;--red:#C8102F;--red2:#B4163A;--gold:#F8BF15}
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:630px;overflow:hidden;background:radial-gradient(60% 80% at 80% 40%,rgba(200,16,47,.35),transparent 70%),var(--char);color:#fff;font-family:'Source Serif 4',Georgia,serif;position:relative}
+.txt{position:absolute;left:64px;top:52px;bottom:52px;width:560px;display:flex;flex-direction:column;justify-content:space-between}
+.logo{width:250px;height:auto}
+h1{font-size:62px;line-height:1.04;font-weight:800;letter-spacing:-.01em}
+p{font-size:28px;color:rgba(255,255,255,.8);margin-top:14px;font-style:italic;font-weight:700}
+.where{font-size:26px;font-weight:700;color:var(--gold)}
+.where b{color:#fff}
+.oven{position:absolute;right:250px;top:70px;width:330px;height:470px}
+.oven .arch{position:absolute;left:40px;top:40px;width:250px;height:430px;border-radius:125px 125px 6px 6px;overflow:hidden;box-shadow:0 0 0 6px var(--char),0 0 80px rgba(248,140,21,.45)}
+.oven .arch img{width:100%;height:100%;object-fit:cover}
+.oven svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.side{position:absolute;right:48px;top:150px;width:200px;height:266px;border:6px solid #fff;transform:rotate(4deg);box-shadow:0 20px 40px -12px rgba(0,0,0,.7)}
+.side img{width:100%;height:100%;object-fit:cover}
+.stamp{position:absolute;right:60px;top:450px;background:var(--gold);color:var(--char);font-style:italic;font-weight:700;font-size:26px;padding:8px 16px;transform:rotate(-6deg);border-radius:4px}
+</style></head>
+<body>
+<div class="oven"><div class="arch"><img src="ogoven.jpg" alt=""></div><svg id="br" viewBox="0 0 330 470"></svg></div>
+<div class="side"><img src="../media/storefront.jpg" alt=""></div>
+<p class="stamp">Fresh out the oven</p>
+<div class="txt">
+  <img class="logo" src="../media/logo.svg" alt="">
+  <div><h1>Best manooshi in Dearborn</h1><p>Lebanese furn, brick oven, text your order in</p></div>
+  <div class="where">6055 Greenfield Rd, Dearborn · <b>313-777-1177</b></div>
+</div>
+<script>
+const s = document.getElementById('br'), cx = 165, cy = 165, r1 = 128, r2 = 162, n = 11, g = .035, st = Math.PI / n;
+let h = '';
+const P = (r, a) => [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+for (let i = 0; i < n; i++) {
+  const a0 = Math.PI - i * st - g / 2, a1 = Math.PI - (i + 1) * st + g / 2;
+  const [x0, y0] = P(r1, a0), [x1, y1] = P(r2, a0), [x2, y2] = P(r2, a1), [x3, y3] = P(r1, a1);
+  h += `<path fill="${i % 3 === 1 ? '#C8102F' : '#B4163A'}" d="M${x0} ${y0}L${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x0} ${y0}Z"/>`;
+}
+for (let k = 0; k < 7; k++) {
+  const y = cy + 4 + k * 43;
+  h += `<rect fill="${k % 2 ? '#C8102F' : '#B4163A'}" x="${cx - r2}" y="${y}" width="34" height="38" rx="2"/><rect fill="${k % 2 ? '#B4163A' : '#C8102F'}" x="${cx + r1}" y="${y}" width="34" height="38" rx="2"/>`;
+}
+s.innerHTML = h;
+</script>
+</body></html>
