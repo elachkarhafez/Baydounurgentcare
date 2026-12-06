@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B01E29">
+<title>SUPERBOWL | Bowls, burritos & more in Mar Mikhael, Beirut</title>
+<meta name="description" content="Build your own burrito or bowl on the line, or take a pre-made. Halal, in Mar Mikhael, Beirut. Order on WhatsApp for 10% off.">
+<meta property="og:title" content="SUPERBOWL">
+<meta property="og:description" content="Bowls, burritos & more in Mar Mikhael, Beirut. Walk the line and build yours.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+/* CONFIG: every fact on the page renders from here. Sources, checked 6 Dec 2026:
+   [bio]   instagram.com/superbowlb  "Bowls , Burritos & More | Order via link below or WhatsApp for a 10% OFF | +961 81 805 276 | Halal | Mar Mikhael, Beirut"
+   [menu]  menu.omegasoftware.ca/omenuPDF/superbowl.pdf (the menu link in the bio): the line, its steps, the legend, the pre-mades and every price marked menu
+   [site]  superbowlgrill.com (their own order page, also in the bio): order hours and the items the PDF doesn't have yet
+   [posts] captions of their own Instagram posts (ids next to each use)
+   [maps]  the Google Maps link in the bio, which opens "SUPERBOWL, Ibrahim Bacha, Beirut" */
+window.CONFIG = {
+  name: 'SUPERBOWL',
+  phone: '+96181805276',                 // [bio]
+  phoneLabel: '+961 81 805 276',
+  whatsapp: '96181805276',               // [bio] "WhatsApp for a 10% OFF"
+  ig: 'superbowlb',
+  orderUrl: 'https://superbowlgrill.com', // [bio] third link, [posts] DXv7bU2DFCP "Order without leaving home. superbowlgrill.com"
+  orderLabel: 'superbowlgrill.com',
+  toters: 'https://dlct3.app.link/1m4C6fON2Xb', // [bio] second link, opens Toters
+  menuPdf: 'https://menu.omegasoftware.ca/omenuPDF/superbowl.pdf',
+  area: 'Mar Mikhael, Beirut',           // [bio]
+  address: 'Ibrahim Bacha Street, Mar Mikhael, Beirut', // [maps] + [bio]
+  maps: 'https://maps.app.goo.gl/tQUJmM5e6H9FPB9Z9',     // [bio] fourth link
+  tz: 'Asia/Beirut',
+  // [site] "You can place orders daily from 11:30 AM - 11:00 PM"
+  hours: { mon: ['11:30', '23:00'], tue: ['11:30', '23:00'], wed: ['11:30', '23:00'], thu: ['11:30', '23:00'], fri: ['11:30', '23:00'], sat: ['11:30', '23:00'], sun: ['11:30', '23:00'] },
+  holidays: {},
+  currency: 'USD',
+
+  /* The line, exactly as [menu] pages 2 and 3 number it. t: s = Specialty, h = Spicy, v = Vegan, b = Bowl only (the menu's own legend).
+     Shrimps (+3.5 on the menu) are left out: [site] lists them as out of stock today. */
+  line: {
+    forms: [{ id: 'burrito', name: 'Burrito', price: 8.5 }, { id: 'bowl', name: 'Bowl', price: 11 }],
+    sizes: [{ id: 'regular', name: 'Regular', price: 0 }, { id: 'large', name: 'Large', price: 3.5 }, { id: 'tank', name: 'Tank (XXL)', price: 10, only: 'burrito' }],
+    crust: { name: 'Special Cheese Crust', price: 3, only: 'burrito' },
+    stops: [
+      { name: 'build your own', groups: ['form'] },
+      { name: 'protein and base', groups: ['protein', 'base'] },
+      { name: 'hot toppings', groups: ['hot'] },
+      { name: 'cold toppings', groups: ['cold'] },
+      { name: 'sauces', groups: ['sauce', 'finish'] },
+      { name: 'add-ons', groups: ['addons', 'extra'] }
+    ],
+    groups: {
+      protein: { n: '2-', title: 'Protein', rule: 'choose one', max: 1, need: true, items: [
+        { name: 'Chicken' }, { name: 'Crispy Chicken' }, { name: 'Vegan', t: 'v', note: 'no protein, comes with guac' },
+        { name: 'Brisket', price: 2.5 }, { name: 'Steak', price: 4 }] },
+      base: { n: '3-', title: 'Base', rule: 'choose one', max: 1, need: true, items: [
+        { name: 'White Rice', t: 'v' }, { name: 'Yellow Rice', t: 's' }, { name: 'Freekeh' }, { name: 'Quinoa', t: 'v' }, { name: 'Lettuce', t: 'v' }] },
+      hot: { n: '4-', title: 'Toppings', sub: 'Hot Section', items: [
+        { name: 'Black Beans', t: 'v' }, { name: 'Veggie Purée', t: 'vb' }, { name: 'Fajita Veggies', t: 'v' },
+        { name: 'Grilled Veggies', t: 'v' }, { name: 'Medium Salsa', t: 'h' }, { name: 'Boiled Potatoes', t: 'b' }] },
+      cold: { n: '4-', title: 'Toppings', rep: true, sub: 'Cold Section', items: [
+        { name: 'Tomato Salsa', t: 'v' }, { name: 'Beetroot Slaw', t: 'b' }, { name: 'Pomegranate Mix', price: 1 }, { name: 'Roasted Broccoli', t: 'v' },
+        { name: 'Lettuce', t: 'v' }, { name: 'Cheese' }, { name: 'Jalapeño', t: 'v' }, { name: 'Corn Salsa', t: 'v' }] },
+      sauce: { n: '4-', title: 'Toppings', rep: true, sub: 'Sauces', rule: 'choose one', max: 1, items: [
+        { name: 'Sour Cream' }, { name: 'Ranch Dressing' }, { name: 'Honey Vinaigrette', t: 'b' }, { name: 'Honey Mustard' }, { name: 'Honey Chipotle' }] },
+      finish: { sub: 'Finishing Touches', rule: 'choose up to two', max: 2, items: [
+        { name: 'Cilantro' }, { name: 'Lemon Juice' }, { name: 'Lava Hot Sauce', t: 'h' }] },
+      addons: { n: '4-', title: 'Toppings', rep: true, sub: 'Premium Add-ons', items: [
+        { name: 'Guacamole', t: 'v', price: 1.5 }, { name: 'Queso Blanco', t: 's', price: 1.5 },
+        { name: 'Homemade Nachos', price: 1 }, { name: 'Imported Dippers', price: 2.5 }] },
+      extra: { sub: 'Extra Protein (120g)', items: [
+        { name: 'Chicken', price: 3.5 }, { name: 'Crispy Chicken', price: 3.5 }, { name: 'Brisket', price: 4 }, { name: 'Steak', price: 6 }] }
+    }
+  },
+
+  /* [menu] page 4, "Pre-made selection". Burrito and bowl prices as printed. */
+  premade: [
+    { id: 'american', name: 'American', burrito: 9, bowl: 11.5,
+      desc: 'Chicken, white rice, black beans, fresh tomato salsa, corn salsa, cheese and guacamole. Side sour cream free, on request.',
+      swap: [['Chicken', 0], ['Switch to steak', 3.5]] },
+    { id: 'gym', name: 'Gym', t: 's', burrito: 12, bowl: 12.5, burritoOnly: 'Large', burritoNote: 'The Gym burrito only comes in large and XXL.',
+      desc: 'White rice, double chicken portion, brisket, black beans, fresh tomato salsa, corn salsa, cheese, lettuce and guacamole. Side sour cream free, on request.',
+      swap: [['Double chicken', 0], ['Switch to double steak', 6], ['Mix of steak & chicken', 3]] },
+    { id: 'crispy', name: 'Crispy Chicken', burrito: 9.5, bowl: 11,
+      desc: 'Yellow rice, crispy chicken with honey chipotle sauce (mild), fajita veggies, tomato salsa, corn salsa, queso blanco and ranch.' },
+    { id: 'caesar', name: 'Chicken Caesar', burrito: 9.5, photo: 'media/photos/caesar-burrito.webp', alt: 'A Chicken Caesar burrito cut in half, covered in parmesan',
+      desc: 'Lettuce, chicken breast, Caesar sauce, nachos and real Parmesan Reggiano, served in our famous tortilla.' },
+    { id: 'vegan', name: 'Vegan', t: 'v', bowl: 10,
+      desc: 'Quinoa, black beans, fajita veggies, tomato salsa, corn salsa, guacamole.' }
+  ],
+
+  /* What they have been posting. Words from their own captions, prices from [menu] or, where the PDF has no line for it yet, [site]. */
+  fresh: [
+    { id: 'hashbrown', name: 'Hash Brown Burrito', price: 8, src: 'site', photo: 'media/photos/hashbrown.webp', alt: 'A hash brown burrito cut in half on a SUPERBOWL tray',
+      say: 'Crispy hash browns, wrapped to perfection.',                       // [posts] DfrwKo2EWsm
+      desc: 'Golden crispy hash browns in a warm tortilla with our creamy Samurai-style sauce and romaine lettuce.' }, // [site]
+    { id: 'caesar-bowl', name: 'The Caesar Bowl', price: 9, src: 'site', photo: 'media/photos/caesar-bowl.webp', alt: 'A Caesar bowl on a red table next to a green SUPERBOWL drink',
+      say: 'You asked, we delivered. Now dig in.',                             // [posts] DebrDL1iA-F
+      desc: 'Your favorite Caesar burrito, in a bowl.' },                      // [site]
+    { id: 'quesadilla', name: 'Quesadillas', price: 9.5, from: true, src: 'site', photo: 'media/photos/quesadilla.webp', alt: 'A quesadilla on a red tray with nachos, salsa, sour cream and guacamole',
+      say: 'Loaded with cheese, grilled to perfection and made for dipping.',  // [posts] DcL4-GqiLkt
+      desc: 'In a grilled tortilla, served with nachos and dips.',
+      options: [{ name: 'Which one', choices: [['Veggie', 0], ['Grilled chicken', 2.1], ['Crispy chicken', 2.1]] }] }, // [site] 9.50 / 11.60 / 11.60
+    { id: 'tenders', open: 'honey-tenders', name: 'Honey Chipotle Tenders', price: 8, photo: 'media/photos/tenders.webp', alt: 'Honey chipotle chicken tenders in a basket',
+      say: 'Spicy or honey chipotle? Our tenders are ready.' },                // [posts] DXt5z6OjNuh
+    { id: 'blast', open: 'superblast', name: 'SUPERBLAST', price: 3, photo: 'media/photos/superblast.webp', alt: 'Two blue SUPERBLAST drinks in SUPERBOWL cups',
+      say: 'Zero calories and ice cold.' }                                     // [posts] DeG80GZIgjY "0 calories. Cold. Refreshing. Guilt-free."
+  ],
+
+  /* [menu] pages 1 and 5 */
+  cats: [['starters', 'Starters'], ['sides', 'Sides & dips'], ['drinks', 'Drinks'], ['sweet', 'Cookies']],
+  menu: [
+    { id: 'honey-tenders', cat: 'starters', name: 'Honey Chipotle Tenders', t: 's', price: 8, photo: 'media/photos/tenders.webp', alt: 'Honey chipotle chicken tenders in a basket',
+      desc: '4 crispy chicken tenders tossed in a bold honey chipotle glaze that\'s sweet, smoky and slightly spicy.',
+      options: [{ name: 'Size', choices: [['4 pieces', 0], ['Large, 6 pieces', 2.5]] }] },
+    { id: 'spicy-tenders', cat: 'starters', name: 'Spicy Chicken Tenders', t: 'h', price: 7.5,
+      desc: 'Seasoned with our signature spicy mix, with lava hot sauce on the side.',
+      options: [{ name: 'Size', choices: [['Regular', 0], ['Large, 6 pieces', 2]] }] },
+    { id: 'nachos', cat: 'starters', name: 'Nachos', price: 4, desc: 'Premium homemade nachos, lightly seasoned with sea salt.',
+      options: [{ name: 'Size', choices: [['Regular', 0], ['Large', 2], ['Large with cheese', 3.5]] }] },
+    { id: 'dippers', cat: 'starters', name: 'Imported Dippers', price: 4.5, desc: 'Crispy potato dippers seasoned with our secret spice mix.',
+      options: [{ name: 'Size', choices: [['Regular', 0], ['Large', 2.5], ['Large with cheese', 4]] }] },
+    { id: 'tortilla', cat: 'sides', name: 'Tortilla', price: 1.5 },
+    { id: 'guac', cat: 'sides', name: 'Guacamole', price: 2, options: [{ name: 'Size', choices: [['Regular', 0], ['Large', 1.5]] }] },
+    { id: 'queso', cat: 'sides', name: 'Queso Blanco', price: 1.5, options: [{ name: 'Size', choices: [['Regular', 0], ['Large', 1]] }] },
+    { id: 'chipotle', cat: 'sides', name: 'Honey Chipotle', price: 1.5, options: [{ name: 'Size', choices: [['Regular', 0], ['Large', 1]] }] },
+    { id: 'sour', cat: 'sides', name: 'Sour Cream', price: 1, options: [{ name: 'Size', choices: [['Regular', 0], ['Large', 1]] }] },
+    { id: 'vinaigrette', cat: 'sides', name: 'Honey Vinaigrette', price: 1, options: [{ name: 'Size', choices: [['Regular', 0], ['Large', 1]] }] },
+    { id: 'salsa', cat: 'sides', name: 'Medium Salsa', t: 'h', price: 1, options: [{ name: 'Size', choices: [['Regular', 0], ['Large', 1]] }] },
+    { id: 'ranch', cat: 'sides', name: 'Ranch Dressing', price: 1, options: [{ name: 'Size', choices: [['Regular', 0], ['Large', 1]] }] },
+    { id: 'mustard', cat: 'sides', name: 'Honey Mustard', price: 1, options: [{ name: 'Size', choices: [['Regular', 0], ['Large', 1]] }] },
+    { id: 'superblast', cat: 'drinks', name: 'SUPERBLAST', t: 's', price: 3, photo: 'media/photos/superblast.webp', alt: 'Two blue SUPERBLAST drinks in SUPERBOWL cups' },
+    { id: 'rim-fruits', cat: 'drinks', name: 'Rim x Fruits', price: 2 },
+    { id: 'rim', cat: 'drinks', name: 'Rim Sparkling Water', price: 1.5 },
+    { id: 'pellegrino', cat: 'drinks', name: 'San Pellegrino', price: 2.5 },
+    { id: 'soft', cat: 'drinks', name: 'Soft Drinks', price: 1.5 },
+    { id: 'balkis', cat: 'drinks', name: 'Balkis Orange', price: 2 },
+    { id: 'water', cat: 'drinks', name: 'Water', price: 1 },
+    { id: 'cookie', cat: 'sweet', name: 'Brown Butter Cookie', t: 's', price: 3.5, desc: 'Soft-baked brown butter cookie with deep buttery flavor and crisp edges.' }
+  ]
+};
+</script>
+<!--PRIME_HEAD-->
+<style>
+/*SITE_CSS*/
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-s" viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.1l-6 3.400 1.400-6.700-5-4.600 6.700-.8z"/></symbol>
+    <symbol id="i-h" viewBox="0 0 24 24"><path d="M15.300 2.300c.5 1.200.3 2.300-.4 3.200 2.900.8 4.700 3.300 4.700 6.500 0 5.400-5.300 9.300-13.200 9.500-.9 0-1.400-.6-1.300-1.200 5.500-1.300 8.200-4.400 8.200-8.300 0-1.700-.4-2.900-1.300-3.900-.6-.7-.5-1.500.2-2 .9-.5 1.500-1.200 1.700-2.100.2-.7.300-1.200.2-1.900.5-.2 1 0 1.200.2z"/></symbol>
+    <symbol id="i-v" viewBox="0 0 24 24"><path d="M20.500 3.500c-9.500-.5-16 3.800-16 10.300 0 1.100.2 2.100.6 3L3 18.900 4.900 20.800l2-2c1 .5 2.100.7 3.300.7 6.600 0 10.800-6.500 10.300-16zM8.300 16.300l-1-1 7.800-7.200.9 1z" fill-rule="evenodd"/></symbol>
+    <symbol id="i-b" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1.500 9c0-2.200 4.700-4 10.500-4s10.500 1.800 10.500 4c0 .6-.3 1.100-.9 1.600-.7 5-4.600 8.400-9.600 8.400s-8.900-3.400-9.600-8.400c-.6-.5-.9-1-.9-1.600zm10.500-2.200c-4.900 0-8 1.300-8 2.200s3.100 2.200 8 2.200 8-1.300 8-2.200-3.100-2.200-8-2.200z"/></symbol>
+    <symbol id="i-w" viewBox="0 0 24 24"><g transform="rotate(-38 12 12)"><path fill-rule="evenodd" d="M6.500 7.200h11a4.800 4.800 0 010 9.600h-11a4.800 4.800 0 010-9.600zM11.600 7.200v9.600h1.300V7.200zM14.900 7.200v9.600h1.300V7.200z"/></g></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12h13M12.500 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<nav class="stick" aria-label="Sections">
+  <a class="stick-brand" href="#top" aria-label="SUPERBOWL, back to top"><img src="media/logo.svg" alt="" width="52" height="44"></a>
+  <a href="#line">The line</a><a href="#premade">Pre-made</a><a href="#more">Starters &amp; drinks</a><a href="#visit">Visit</a>
+  <button class="btn white small" type="button" data-bag>My order <b data-bag-count></b></button>
+</nav>
+
+<main id="top">
+  <section class="cover" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="top">
+        <div id="sign" class="sign"><img src="media/logo.svg" alt="SUPERBOWL" width="76" height="65"></div>
+        <div class="top-r">
+          <a class="top-link" href="#line">The line</a><a class="top-link" href="#premade">Pre-made</a><a class="top-link" href="#more">Starters &amp; drinks</a><a class="top-link" href="#visit">Visit</a>
+          <button class="btn white small" type="button" data-bag aria-label="Open my order">My order <b data-bag-count></b></button>
+        </div>
+      </div>
+      <div class="cover-grid">
+        <div class="cover-copy">
+          <h1 id="h1" data-intro-after>Bowls, burritos <span>&amp; more</span></h1>
+          <p class="lede" data-intro-after>Here, we are all for customization. Walk with us on the line and build your item, or take a look at our pre-made selection.</p>
+          <p class="facts" data-intro-after><span class="hrs"><i aria-hidden="true"></i><span data-open-now>Orders every day, 11:30 AM to 11 PM</span></span><span>Halal</span><span>Mar Mikhael, Beirut</span></p>
+          <div class="ctas" data-intro-after>
+            <a class="btn white" href="#line">Walk the line</a>
+            <a class="btn line-w" data-wa href="https://wa.me/96181805276" target="_blank" rel="noopener">Order on WhatsApp</a>
+          </div>
+        </div>
+        <div class="pair" data-intro-after>
+          <figure><img src="media/photos/bowls.webp" alt="Two SUPERBOWL bowls and a green drink on a red table" width="720" height="960" fetchpriority="high"><figcaption>Bowls from <b data-from="bowl"></b></figcaption></figure>
+          <figure><img src="media/photos/burrito.webp" alt="A burrito cut in half in its SUPERBOWL wrap, on a red tray" width="720" height="960" fetchpriority="high"><figcaption>Burritos from <b data-from="burrito"></b></figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <p class="offer">10% off when you order on WhatsApp or on <a data-order-url href="https://superbowlgrill.com" target="_blank" rel="noopener">superbowlgrill.com</a></p>
+  </section>
+
+  <section class="fresh liner" aria-labelledby="fresh-h">
+    <div class="wrap">
+      <h2 id="fresh-h" data-reveal>On the menu right now</h2>
+    </div>
+    <div class="rail" id="frail"></div>
+    <div class="dots red" id="fdots"></div>
+  </section>
+
+  <section id="line" class="line" aria-labelledby="line-h">
+    <div class="wrap line-head">
+      <h2 id="line-h" data-reveal>Walk the line</h2>
+      <p class="sub" data-reveal>Build your own in four steps, the way our menu walks you down the line. Tap what you want and watch the price.</p>
+      <div class="legend" role="group" aria-label="What the marks mean. Tap one to find those items" data-reveal>
+        <button type="button" data-key="s" aria-pressed="false"><svg><use href="#i-s"/></svg>Specialty</button>
+        <button type="button" data-key="h" aria-pressed="false"><svg><use href="#i-h"/></svg>Spicy</button>
+        <button type="button" data-key="v" aria-pressed="false"><svg><use href="#i-v"/></svg>Vegan</button>
+        <button type="button" data-key="b" aria-pressed="false"><svg><use href="#i-b"/></svg>Bowl only</button>
+      </div>
+    </div>
+    <div class="line-grid wrap-d">
+      <div class="stops" id="stops"></div>
+      <div class="dots" id="sdots"></div>
+      <aside class="ticket" id="ticket" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="premade" class="premade liner" aria-labelledby="premade-h">
+    <div class="wrap">
+      <h2 id="premade-h" data-reveal>Or take a pre-made</h2>
+      <p class="sub" data-reveal>Our pre-made selection, for when you don't feel like choosing. Any of them goes large for <span data-large></span>.</p>
+      <div class="pm-grid">
+        <figure class="feature" data-reveal>
+          <img src="media/photos/caesar-burrito.webp" alt="A Chicken Caesar burrito cut in half, covered in parmesan" width="800" height="600" loading="lazy">
+          <figcaption>The Chicken Caesar burrito: 528 calories, 60g of protein.</figcaption>
+        </figure>
+        <div class="pm-list" id="pmlist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="more" class="more" aria-labelledby="more-h">
+    <div class="wrap">
+      <h2 id="more-h" data-reveal>Starters, dips and drinks</h2>
+      <p class="sub" data-reveal>Want to add any dips? They come regular or large.</p>
+      <div id="menu"></div>
+      <p class="fine">Prices in US dollars from SUPERBOWL's own menu and order page, checked in December 2026. Your total is confirmed when you order.</p>
+    </div>
+  </section>
+
+  <section id="visit" class="visit liner" aria-labelledby="visit-h">
+    <div class="wrap visit-grid">
+      <figure class="shop" data-reveal><img src="media/photos/shop.webp" alt="A customer eating honey chipotle tenders at SUPERBOWL in Mar Mikhael" width="960" height="720" loading="lazy"></figure>
+      <div class="visit-copy">
+        <h2 id="visit-h" data-reveal>Come by Mar Mikhael</h2>
+        <p class="sub" data-reveal>Dine in on Ibrahim Bacha Street, or stay home and we'll bring it. We deliver ourselves and we're on Toters.</p>
+        <dl class="info" data-reveal>
+          <div><dt>Orders</dt><dd>Every day, 11:30 AM to 11:00 PM<br><span class="now" data-open-now></span></dd></div>
+          <div><dt>Where</dt><dd><span data-address></span></dd></div>
+          <div><dt>WhatsApp</dt><dd><a data-wa href="https://wa.me/96181805276" target="_blank" rel="noopener">+961 81 805 276</a>, and it's 10% off</dd></div>
+          <div><dt>Kitchen</dt><dd>Halal</dd></div>
+        </dl>
+        <div class="ctas" data-reveal>
+          <a class="btn" data-maps href="https://maps.app.goo.gl/tQUJmM5e6H9FPB9Z9" target="_blank" rel="noopener">Get directions</a>
+          <a class="btn line-r" data-call href="tel:+96181805276">Call us</a>
+          <a class="btn line-r" data-toters href="https://dlct3.app.link/1m4C6fON2Xb" target="_blank" rel="noopener">Open Toters</a>
+        </div>
+        <figure class="said" data-reveal>
+          <blockquote>First part of the name, says it all! SUPER</blockquote>
+          <figcaption><a href="https://www.instagram.com/reel/DclUgo9uiS9/" target="_blank" rel="noopener">@followmybuds on Instagram</a></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="closer" class="closer" aria-labelledby="closer-h">
+    <div class="wrap">
+      <h2 id="closer-h" data-reveal>Your bowl, your rules</h2>
+      <p class="sub" data-reveal>Send your order on WhatsApp and it's 10% off.</p>
+      <div class="ctas" data-reveal>
+        <button class="btn white" type="button" data-bag>Send my order</button>
+        <a class="btn line-w" data-order-url href="https://superbowlgrill.com" target="_blank" rel="noopener">Order on superbowlgrill.com</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="foot-name"><b>SUPERBOWL</b> A guest focused concept</p>
+    <p><a href="https://www.instagram.com/superbowlb/" target="_blank" rel="noopener">@superbowlb</a> <a data-menu-pdf href="https://menu.omegasoftware.ca/omenuPDF/superbowl.pdf" target="_blank" rel="noopener">The menu as a PDF</a></p>
+    <p class="credit">Site by <a href="https://www.instagram.com/ela.systems/" target="_blank" rel="noopener">ElaSystems</a></p>
+  </div>
+</footer>
+
+<nav class="bar" aria-label="Quick actions">
+  <a class="btn line-r" data-wa href="https://wa.me/96181805276" target="_blank" rel="noopener">WhatsApp</a>
+  <button class="btn" type="button" data-bag>My order <b data-bag-count></b></button>
+</nav>
+
+<!--PRIME_JS-->
+<script>
+/*SITE_JS*/
+</script>
+</body>
+</html>

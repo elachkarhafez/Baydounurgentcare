@@ -2,8 +2,16 @@
    page's preview tags with ABSOLUTE urls (iMessage, WhatsApp, Instagram and Slack ignore relative og:image).
    Usage: node card.mjs <siteFolder> <liveUrl> [cardHtml=<siteFolder>/render/og.html]
    The card html is a normal page sized 1200x630 that may reference ../media/* files. */
-import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+import { createRequire } from 'module';
 import { execFileSync } from 'child_process';
+// playwright: local install, the global npm root (a Mac), or the cloud container's path
+const chromium = (() => {
+  const req = createRequire(import.meta.url), tries = ['playwright'];
+  try { tries.push(execFileSync('npm', ['root', '-g']).toString().trim() + '/playwright'); } catch {}
+  tries.push('/opt/node22/lib/node_modules/playwright');
+  for (const t of tries) { try { return req(t).chromium; } catch {} }
+  throw new Error('playwright not found');
+})();
 import fs from 'fs';
 import path from 'path';
 
@@ -19,11 +27,17 @@ await p.goto('file://' + card, { waitUntil: 'networkidle' });
 await p.evaluate(() => document.fonts.ready);
 await p.waitForTimeout(400);
 await p.screenshot({ path: png });
+const hasFf = (() => { try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); return true; } catch { return false; } })();
+fs.mkdirSync(path.dirname(jpg), { recursive: true });
+if (!hasFf) await p.screenshot({ path: jpg, type: 'jpeg', quality: 90 }); // no ffmpeg (a Mac without it): the browser writes the jpg
 await b.close();
-execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-q:v', '3', jpg]);
+if (hasFf) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-q:v', '3', jpg]);
 // a 180px home-screen icon from the site's favicon if there is one
 const icon = path.join(site, 'media/icon.png');
-if (fs.existsSync(icon)) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', icon, '-vf', 'scale=180:180:flags=lanczos', touch]);
+if (fs.existsSync(icon)) {
+  if (hasFf) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', icon, '-vf', 'scale=180:180:flags=lanczos', touch]);
+  else execFileSync('sips', ['-z', '180', '180', icon, '--out', touch], { stdio: 'ignore' }); // macOS built-in
+}
 
 // rewrite the head: absolute og/twitter tags, canonical url
 const idx = path.join(site, 'index.html');
