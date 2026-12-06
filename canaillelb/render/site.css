@@ -1,0 +1,197 @@
+/* Canaille: the page is their bio sentence, read top to bottom.
+   Colours sampled from their own things: --wine is the ground of their Instagram logo, --velvet their red curtain post,
+   --cream a Canaille plate, --paper the lit oval sign, --bronze the sign's lettering, --terrazzo their table top, --night the stone wall at night.
+   Type: Kristi for the script lines (matches the "Tenue de table" lettering on their posts), Montserrat for the sign's spaced caps and body. */
+:root{
+  --wine:#801531; --velvet:#68011e; --cream:#fbf2e7; --paper:#faf5e4; --bronze:#826546; --terrazzo:#c37863; --night:#251d17;
+  --ink:#2a1418; --line:rgba(42,20,24,.14);
+  --script:'Kristi',cursive; --sans:'Montserrat',sans-serif;
+  --pr-bg:var(--cream); --pr-fg:var(--ink); --pr-accent:var(--wine); --pr-on-accent:var(--cream);
+  --pr-line:var(--line); --pr-soft:rgba(128,21,49,.08); --pr-intro-bg:var(--wine); --pr-intro-fg:#fff; --pr-radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:400 15px/1.55 var(--sans);color:var(--ink);background:var(--cream);overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* the smile mark (their C: from the logo) */
+.face{display:inline-block;line-height:0;color:inherit}
+.face svg{display:block;width:100%;height:100%;overflow:visible;transition:rotate .7s cubic-bezier(.3,1.5,.5,1)}
+.face.up svg,.smiling .face svg{rotate:-90deg}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;background:var(--wine);color:#fff}
+.brand{display:flex;align-items:center;width:40px;height:32px;text-decoration:none}
+.brand .face{width:38px;height:30px}
+.status{flex:1;font-size:12px;font-weight:500;letter-spacing:.06em;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--terrazzo);vertical-align:1px}
+.status.is-open::before{background:#9fd39b;box-shadow:0 0 0 3px rgba(159,211,155,.22)}
+.navcall{min-height:36px;display:inline-flex;align-items:center;padding:0 16px;border-radius:99px;background:var(--cream);color:var(--wine);font-size:13px;font-weight:700;letter-spacing:.08em;text-decoration:none}
+
+/* buttons */
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:99px;border:1.5px solid transparent;background:var(--cream);color:var(--wine);font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none;cursor:pointer;transition:transform .2s}
+.cta:active{transform:scale(.97)}
+.cta.ghost{background:transparent;color:inherit;border-color:currentColor}
+.cta.dark{background:var(--wine);color:var(--cream)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+
+/* hero: Ici, on mange, on boit et on s'en fout! */
+.hero{background:var(--wine);color:#fff;padding:14px 16px 26px;display:grid;gap:14px}
+.hero-txt{display:grid;gap:8px;justify-items:start}
+.sign{width:184px;color:#fff}
+.sign img{width:100%}
+.tag{font-size:11px;font-weight:500;letter-spacing:.34em;text-transform:uppercase;color:rgba(251,242,231,.75)}
+.hero h1{font:400 38px/1.12 var(--script);letter-spacing:.005em;color:var(--cream)}
+.verb{position:relative;display:inline;padding:0 .04em;border:0;background:none;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:.62;transition:opacity .3s}
+.verb::after{content:"";position:absolute;left:.06em;right:.06em;bottom:.02em;height:2px;border-radius:2px;background:currentColor;opacity:.35;transform-origin:left;scale:1 1}
+.verb[aria-pressed=true]{opacity:1}
+.verb[aria-pressed=true]::after{opacity:1}
+.hero.auto .verb[aria-pressed=true]::after{animation:fillbar var(--cycle,4.6s) linear both}
+@keyframes fillbar{from{scale:0 1}to{scale:1 1}}
+.gloss{font-size:14px;color:rgba(255,255,255,.86);max-width:34em}
+.hint{display:inline-block;margin-left:4px;font-weight:600;color:var(--cream);opacity:.7}
+.acts-d{display:none}
+.acts-m{margin-top:2px}
+.acts-m .cta{flex:1}
+.shot{margin:0}
+.shot-imgs{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--velvet);max-height:46vh;max-height:46svh;width:100%}
+.shot-imgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;color:transparent;transition:opacity .7s ease}
+.shot-imgs img.was{opacity:1;z-index:1;transition:opacity 0s .7s}
+.shot-imgs img.on{opacity:1;z-index:2}
+.hero.auto .shot-imgs img.on{animation:drift 5.2s ease-out both}
+@keyframes drift{from{scale:1.07}to{scale:1}}
+.shot figcaption{margin-top:8px;font:400 26px/1.2 var(--script);color:var(--cream);min-height:28px}
+
+/* shared section bits */
+.sec{padding:34px 0}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 16px}
+.sec h2{font:400 34px/1.05 var(--script);margin-bottom:6px}
+.lead{font-size:15px;max-width:34em}
+.note{font-size:14px;margin-top:14px}
+.note a{font-weight:600}
+.ph{margin-top:10px;padding:10px 12px;border:1.5px dashed currentColor;border-radius:12px;font-size:13px;opacity:.8;max-width:34em}
+.ph b{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:99px;background:currentColor;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.ph b{color:inherit}
+figure{margin:0}
+figure img{border-radius:12px}
+figcaption{margin-top:6px;font:400 24px/1.15 var(--script)}
+
+/* Ici, (the place) */
+.ici{background:var(--night);color:var(--paper)}
+.ici h2{color:var(--paper)}
+.ici .lead{color:rgba(250,245,228,.85)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 18px}
+.pair img{aspect-ratio:3/4;object-fit:cover;width:100%}
+.pair figcaption{color:#d8c3a5}
+.ici .cta.dark{background:var(--paper);color:var(--night)}
+
+/* on mange, */
+.mange{background:var(--cream);color:var(--wine)}
+.mange .lead{color:var(--ink)}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:16px 16px 4px;scroll-padding:0 16px}
+.rail::-webkit-scrollbar{display:none}
+.card{flex:none;width:72%;scroll-snap-align:start}
+.card img{aspect-ratio:3/4;object-fit:cover;width:100%;max-height:52vh;max-height:52svh}
+.dots{display:flex;justify-content:center;gap:7px;padding:10px 0 2px}
+.dots[hidden]{display:none}
+.dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:var(--wine);opacity:.25;cursor:pointer;transition:width .3s,opacity .3s}
+.dots button[aria-current=true],.dots button.on{width:22px;opacity:1}
+.mange .note,.mange .ph{color:var(--ink)}
+.mange .ph b{background:var(--wine);color:var(--cream)}
+
+/* on boit */
+.boit{background:var(--velvet);color:var(--cream)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.duo img{aspect-ratio:1;object-fit:cover;width:100%}
+.boit .ph b{background:var(--cream);color:var(--velvet)}
+
+/* et on s'en fout! (their terrazzo table, drawn in CSS specks) */
+.fout{color:var(--wine);background-color:var(--paper);
+  background-image:radial-gradient(circle at 20% 30%,rgba(195,120,99,.5) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(128,21,49,.32) 0 1.6px,transparent 2.6px),radial-gradient(circle at 45% 85%,rgba(130,101,70,.35) 0 2.4px,transparent 3.4px),radial-gradient(circle at 85% 15%,rgba(195,120,99,.4) 0 1.4px,transparent 2.4px);
+  background-size:53px 47px,71px 61px,89px 83px,37px 43px}
+.smile{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:12px 0 16px}
+.bigface{width:112px;height:112px;border-radius:50%;border:0;background:var(--wine);color:#fff;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 10px 24px -12px rgba(128,21,49,.7)}
+.bigface .face{width:62px;height:48px}
+.bigface:active{transform:scale(.96)}
+.smile .lead{color:var(--ink)}
+.smile .lead small{display:block;margin-top:4px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--wine)}
+.lines{list-style:none;display:grid;gap:2px;margin-bottom:4px}
+.lines li{font:400 27px/1.25 var(--script)}
+.src{font-size:12px;letter-spacing:.06em;color:var(--bronze);margin-bottom:14px}
+.wide img{aspect-ratio:16/9;object-fit:cover;width:100%}
+
+/* de 18h jusqu'a pas d'heure. */
+.heure{background:var(--wine);color:var(--cream)}
+.now{display:flex;align-items:center;gap:10px;margin:14px 0 12px;font-weight:600}
+.now .dot{width:10px;height:10px;border-radius:50%;background:var(--terrazzo)}
+.now.is-open .dot{background:#9fd39b;box-shadow:0 0 0 4px rgba(159,211,155,.2)}
+.week{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.week li{display:grid;gap:2px;justify-items:center;padding:10px 0;border-radius:12px;background:rgba(251,242,231,.08);font-size:12px}
+.week li b{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+.week li span{opacity:.8}
+.week li[aria-current=date]{background:var(--cream);color:var(--wine)}
+
+/* closer */
+#closer{background:var(--night);color:var(--paper);padding:40px 0 44px;text-align:center}
+#closer .wrap{display:grid;justify-items:center;gap:10px}
+#closer .face{width:56px;height:44px;color:var(--paper);margin-bottom:4px}
+#closer h2{font:400 36px/1.05 var(--script)}
+#closer .lead{color:rgba(250,245,228,.82)}
+.tel{font-size:22px;font-weight:600;letter-spacing:.04em;text-decoration:none;color:var(--paper)}
+#closer .acts{justify-content:center}
+#closer .cta{background:var(--paper);color:var(--night)}
+#closer .cta.ghost{background:transparent;color:var(--paper)}
+
+footer{background:var(--night);color:rgba(250,245,228,.7);padding:18px 16px 96px;font-size:12px;text-align:center;display:grid;gap:4px;border-top:1px solid rgba(250,245,228,.1)}
+
+/* sticky phone bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:1.6fr 1fr;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--wine);color:var(--cream);box-shadow:0 -8px 24px -16px rgba(0,0,0,.6)}
+.bar .cta.ghost{color:var(--cream)}
+
+/* the logo's face parts turn round the face's own centre (viewBox units), so the intro can turn C: into the smile */
+#sign .pr-part[data-id=mouth],#sign .pr-part[data-id=eye1],#sign .pr-part[data-id=eye2]{transform-box:view-box;transform-origin:963px 195px}
+
+@media (min-width:600px){
+  .card{width:44%}
+  .hero h1{font-size:44px}
+}
+@media (min-width:900px){
+  .bar{display:none}
+  footer{padding-bottom:20px}
+  .nav{padding:0 28px}
+  .hero{grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;padding:28px max(28px,calc((100vw - 1120px)/2)) 40px}
+  .hero .shot{order:-1}
+  .shot-imgs{max-height:62vh}
+  .sign{width:230px}
+  .hero h1{font-size:52px}
+  .gloss{font-size:16px}
+  .acts-d{display:flex;margin-top:10px}
+  .acts-m{display:none}
+  .sec{padding:64px 0}
+  .sec h2,#closer h2{font-size:56px}
+  .lead{font-size:16px}
+  .ici .wrap{display:grid;grid-template-columns:1fr 1.2fr;grid-template-rows:auto auto 1fr;column-gap:48px;align-items:start}
+  .ici .pair{grid-column:2;grid-row:1/span 3;margin:0}
+  .rail{max-width:1120px;margin:0 auto;padding:20px 16px 4px;overflow:visible}
+  .card{width:auto;flex:1}
+  .dots{display:none}
+  .boit .wrap{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto 1fr;column-gap:48px}
+  .boit h2{grid-column:2}
+  .boit .duo{grid-column:1;grid-row:1/span 3;margin:0}
+  .boit .note,.boit .ph{grid-column:2}
+  .boit .ph{align-self:start}
+  .smile{grid-template-columns:auto 1fr;max-width:720px}
+  .bigface{width:150px;height:150px}
+  .bigface .face{width:84px;height:64px}
+  .fout .wrap{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}
+  .fout .wide{grid-column:2;grid-row:1/span 4;align-self:center}
+  .week{max-width:720px}
+  .week li{font-size:13px;padding:14px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  .face svg,.shot-imgs img{transition:none}
+  .hero .verb::after{animation:none!important}
+}
