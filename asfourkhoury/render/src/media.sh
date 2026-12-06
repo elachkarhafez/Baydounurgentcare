@@ -37,3 +37,5 @@ done <<'EOF'
 6 v6 30 0.35
 EOF
 ls -la "$OUT"
+# his call (whistle, then "ASFOUR") from the top of reel v2, for the intro: media/asfour-call.mp3
+# ffmpeg -ss 0.04 -t 1.68 -i "$VID/v2.mp4" -vn -af "afade=t=out:st=1.45:d=0.23,loudnorm=I=-14:TP=-1.5:LRA=11" -ar 44100 -ac 1 -c:a libmp3lame -b:a 96k "$OUT/asfour-call.mp3"

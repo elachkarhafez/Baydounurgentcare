@@ -67,7 +67,36 @@ const Snd = (() => {
     btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'Sound on. Turn sound off' : 'Sound off. Turn sound on');
     if (on) play('clang');
   });
-  return { play };
+  function enable() {
+    if (on) return; init(); on = !!ctx;
+    btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'Sound on. Turn sound off' : 'Sound off. Turn sound on');
+  }
+  return { play, enable };
+})();
+
+/* his own call from the top of every reel: the whistle, then him saying ASFOUR. It starts with the intro. Phones block
+   sound until a tap, so then a chip offers it and replays the intro from the top in sync. Tapping the title plays it too. */
+const Call = (() => {
+  let a = null, chip = null;
+  const get = () => a || (a = Object.assign(new Audio('media/asfour-call.mp3'), { preload: 'auto' }));
+  function play() { const x = get(); try { x.currentTime = 0; } catch (e) { } return x.play(); }
+  function clear() { if (chip) { chip.remove(); chip = null; } }
+  /* after the intro the chip stays a moment longer, then fades out */
+  function linger() { const c = chip; if (!c) return; setTimeout(() => { if (chip !== c) return; c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = clear; }, 4000); }
+  function offer() {
+    const it = window.__intro; if (!it || it.done || chip) return;
+    chip = document.createElement('button'); chip.type = 'button'; chip.className = 'i-call';
+    chip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Tap for sound</span>';
+    document.body.appendChild(chip);
+    chip.addEventListener('click', () => {
+      const it = window.__intro; clear(); Snd.enable();
+      if (it && !it.done) { play().catch(() => { }); it.seek(0); it.play(); } else titleSlam();
+    });
+  }
+  /* registered before the intro's own listener, so a tap on the chip doesn't count as a skip */
+  addEventListener('pointerdown', e => { if (chip && chip.contains(e.target)) e.stopImmediatePropagation(); }, true);
+  function start() { get(); play().catch(offer); return 0; }
+  return { start, play, clear, linger };
 })();
 
 /* ---------- one full-screen canvas for fire bursts (runs only while sparks are alive) ---------- */
@@ -260,6 +289,7 @@ const SLAM = ['A', 'S', 'F', 'O', 'U', 'R'], T0 = .3, DT = .11, OUT = 2.32;
 Sign.intro(sign, LOGO, {
   exit: 'split', stageWidth: Math.min(innerWidth * .9, 540), handoff: { at: OUT, dur: .62 }, skipLabel: 'Skip',
   beats: [
+    { type: 'custom', at: 0, run: () => Call.start() },
     { type: 'particles', from: [(VB[0] + VB[2] / 2), VB[1] + VB[3] * .62], shape: 'spark', count: 30, color: ['#F2CD82', '#FFFFFF', '#ECA954'], at: .04, dur: .2, speed: 1500, gravity: 1600, size: 36, life: .6 },
     { type: 'custom', at: OUT, run: c => edges(c, OUT + .02) },
     ...SLAM.map((id, i) => ({ type: 'custom', at: T0 + i * DT, run: c => slam(c, id, T0 + i * DT, i) })),
@@ -281,6 +311,7 @@ Sign.intro(sign, LOGO, {
 
 /* the title on the page: tap it for another slam */
 function titleSlam() {
+  Call.play().catch(() => { });
   if (RM()) return;
   SLAM.forEach((id, i) => { const x = S.parts[id]; x && x.g.animate([{ scale: 1, translate: '0px 0px' }, { scale: 1.16, translate: '0px -40px', offset: .4 }, { scale: .96, translate: '0px 6px', offset: .75 }, { scale: 1, translate: '0px 0px' }], { duration: 380, delay: i * 55, easing: 'ease-out' }); });
   const fl = S.parts.flame; fl && fl.g.animate([{ scale: 1 }, { scale: 1.5 }, { scale: 1 }], { duration: 500, delay: 150, easing: 'ease-out' });
@@ -659,6 +690,7 @@ UI.reveal();
 })();
 
 function afterIntro() {
+  Call.linger();
   sign.classList.add('live');
   setTimeout(rollNumbers, 30);
 }
