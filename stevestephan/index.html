@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Steve Stephan | Comedy reels from Lebanon</title>
 <meta name="description" content="Steve Stephan makes Arabic comedy reels about the friends everyone has. 42.5K followers on Instagram, based in Lebanon. Business inquiries are welcome.">
+<meta name="theme-color" content="#33211A">
 <link rel="canonical" href="https://stevestephan.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://stevestephan.vercel.app/">
@@ -20,7 +21,6 @@
 <meta name="twitter:description" content="Everyone has these friends. Steve plays all of them. Comedy reels from Lebanon, business inquiries welcome.">
 <meta name="twitter:image" content="https://stevestephan.vercel.app/media/og.jpg?v=mxbgjwh8">
 <link rel="apple-touch-icon" href="https://stevestephan.vercel.app/media/apple-touch-icon.png">
-<meta name="theme-color" content="#33211A">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="media/loop-date.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,7 +68,7 @@ window.CONFIG = {
   --ease:cubic-bezier(.2,.75,.2,1); --spring:cubic-bezier(.2,.9,.25,1.2);
 }
 *{box-sizing:border-box;margin:0}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:64px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
 body{font:400 15px/1.5 var(--lat);color:var(--ink);background:var(--paper);overflow-x:hidden}
 img,video{display:block;max-width:100%}
 a{color:inherit}
@@ -317,7 +317,7 @@ footer a{color:#fff}
   .flow{padding:22px}
 }
 @media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
+
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
   html.js .card,html.js .pass,html.js .cap[data-cap],html.js .cap[data-cap] .cap-t{opacity:1;transform:none;scale:1;clip-path:none}
 }
@@ -1084,6 +1084,11 @@ const storeVid = $('#storeVid');
 new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting && !RM()) { storeVid.preload = 'auto'; storeVid.play().catch(() => { }); } else storeVid.pause();
 }), { threshold: .3 }).observe(storeVid);
+D.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const t = a.getAttribute('href') === '#top' ? D.body : $(a.getAttribute('href')); if (!t) return;
+  e.preventDefault(); t.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' });
+});
 const nav = $('.nav');
 addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
 

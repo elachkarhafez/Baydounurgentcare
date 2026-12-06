@@ -147,6 +147,11 @@ const storeVid = $('#storeVid');
 new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting && !RM()) { storeVid.preload = 'auto'; storeVid.play().catch(() => { }); } else storeVid.pause();
 }), { threshold: .3 }).observe(storeVid);
+D.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const t = a.getAttribute('href') === '#top' ? D.body : $(a.getAttribute('href')); if (!t) return;
+  e.preventDefault(); t.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' });
+});
 const nav = $('.nav');
 addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
 
