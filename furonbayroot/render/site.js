@@ -87,31 +87,64 @@ const vio = new IntersectionObserver(es => es.forEach(e => {
 $$('video').forEach(v => { if (RM()) { v.removeAttribute('autoplay'); v.pause(); return; } vio.observe(v); });
 $$('[data-rail]').forEach((r, i) => UI.rail(r, $$('[data-dots]')[i]));
 
-/* 5. the peel: tap items on, fire it, the order comes out as a ticket */
-const counts = {}; C.items.forEach(it => counts[it.id] = 0);
+/* 5. the peel: the real menu (DoorDash prices) in sections, tap + to load the peel, fire it, the order comes out as a ticket */
 const TOK = {
   man: '<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="#E9B970"/><circle cx="23" cy="23" r="16" fill="#C99A4F"/><g fill="#5E6B2E"><circle cx="17" cy="18" r="1.6"/><circle cx="27" cy="15" r="1.3"/><circle cx="29" cy="25" r="1.7"/><circle cx="20" cy="28" r="1.4"/><circle cx="24" cy="22" r="1.2"/><circle cx="15" cy="24" r="1.1"/><circle cx="31" cy="19" r="1"/><circle cx="25" cy="31" r="1.2"/></g><circle cx="23" cy="23" r="20" fill="none" stroke="#B98443" stroke-width="1.5"/></svg>',
   lahm: '<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="#E6B26A"/><circle cx="23" cy="23" r="16.5" fill="#9A3B22"/><g fill="#6E2414"><circle cx="17" cy="19" r="2.4"/><circle cx="28" cy="17" r="2"/><circle cx="29" cy="28" r="2.6"/><circle cx="18" cy="29" r="2.1"/><circle cx="23" cy="23" r="1.8"/></g><g fill="#D2603A"><circle cx="22" cy="15" r="1.4"/><circle cx="31" cy="22" r="1.2"/><circle cx="15" cy="24" r="1.3"/></g></svg>',
   pies: '<svg viewBox="0 0 46 46"><path d="M8 36 L23 9 L38 36 Z" fill="#E7A84A" stroke="#B9782C" stroke-width="2" stroke-linejoin="round"/><path d="M14 33 L23 17 L32 33" fill="none" stroke="#F6CB7A" stroke-width="1.6" stroke-linecap="round"/></svg>',
   titanic: '<svg viewBox="0 0 86 46"><path d="M4 23 C10 9 76 9 82 23 C76 37 10 37 4 23Z" fill="#E7B46A" stroke="#B9843F" stroke-width="1.5"/><path d="M14 15 h14 v16 h-14z" fill="#F4EBDC"/><path d="M28 14 h14 v18 h-14z" fill="#E8812E"/><path d="M42 14 h14 v18 h-14z" fill="#8A3A22"/><path d="M56 15 h14 v16 h-14z" fill="#B8202E"/></svg>',
-  tray: '<svg viewBox="0 0 46 46"><rect x="4" y="10" width="38" height="28" rx="3" fill="#C9CDD3" stroke="#9399A2" stroke-width="1.5"/><g fill="#E7A84A" stroke="#B9782C" stroke-width="1"><path d="M9 33 L14 22 L19 33Z"/><path d="M20 33 L25 22 L30 33Z"/><path d="M31 33 L36 22 L41 33Z" transform="translate(-3 0)"/><circle cx="13" cy="17" r="4"/><circle cx="23" cy="17" r="4"/><circle cx="33" cy="17" r="4"/></g></svg>'
+  tray: '<svg viewBox="0 0 46 46"><rect x="4" y="10" width="38" height="28" rx="3" fill="#C9CDD3" stroke="#9399A2" stroke-width="1.5"/><g fill="#E7A84A" stroke="#B9782C" stroke-width="1"><path d="M9 33 L14 22 L19 33Z"/><path d="M20 33 L25 22 L30 33Z"/><path d="M31 33 L36 22 L41 33Z" transform="translate(-3 0)"/><circle cx="13" cy="17" r="4"/><circle cx="23" cy="17" r="4"/><circle cx="33" cy="17" r="4"/></g></svg>',
+  kaak: '<svg viewBox="0 0 46 46"><ellipse cx="23" cy="25" rx="19" ry="15" fill="#C98A3E" stroke="#94602A" stroke-width="1.5"/><ellipse cx="23" cy="25" rx="8" ry="5.5" fill="#7a5530"/><g fill="#F6E7C2"><circle cx="12" cy="20" r="1"/><circle cx="17" cy="15" r="1"/><circle cx="25" cy="13" r="1"/><circle cx="33" cy="16" r="1"/><circle cx="37" cy="23" r="1"/><circle cx="33" cy="32" r="1"/><circle cx="24" cy="36" r="1"/><circle cx="14" cy="32" r="1"/><circle cx="9" cy="26" r="1"/></g></svg>',
+  wrap: '<svg viewBox="0 0 46 46"><rect x="6" y="15" width="34" height="16" rx="8" fill="#EBC98E" stroke="#B98A4A" stroke-width="1.5" transform="rotate(-20 23 23)"/><path d="M10 30 l26 -10" stroke="#C99A4F" stroke-width="1.4" stroke-dasharray="3 3"/><ellipse cx="39" cy="17" rx="3" ry="7" fill="#9A3B22" transform="rotate(-20 39 17)"/><ellipse cx="39" cy="17" rx="1.6" ry="4.2" fill="#5E6B2E" transform="rotate(-20 39 17)"/></svg>',
+  crois: '<svg viewBox="0 0 46 46"><path d="M5 30 C9 16 37 16 41 30 C36 26 33 25 30 26 C28 20 18 20 16 26 C13 25 10 26 5 30Z" fill="#E3A24A" stroke="#A8692A" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 26 C18 22 28 22 30 26" fill="none" stroke="#A8692A" stroke-width="1.3"/><path d="M11 27 C13 23 15 22 18 21 M35 27 C33 23 31 22 28 21" fill="none" stroke="#A8692A" stroke-width="1.2"/></svg>',
+  drink: '<svg viewBox="0 0 46 46"><path d="M19 6 h8 v6 c0 3 5 5 5 11 v15 c0 2 -1 3 -3 3 h-12 c-2 0 -3 -1 -3 -3 v-15 c0 -6 5 -8 5 -11z" fill="#3a2a20" stroke="#14151a" stroke-width="1.5"/><rect x="14" y="22" width="18" height="10" fill="#C8102F"/><rect x="18" y="4" width="10" height="4" rx="1" fill="#C9CDD3"/></svg>'
 };
-const picks = $('[data-picks]');
-picks.innerHTML = C.items.map(it => `<li><b>${it.name}</b><small>${it.note}</small><span class="step"><button type="button" data-dec="${it.id}" aria-label="One less ${it.name}">&minus;</button><output data-n="${it.id}" aria-live="polite">0</output><button type="button" class="add" data-inc="${it.id}" aria-label="Put a ${it.name} on the peel">+</button></span></li>`).join('');
+const ITEMS = {}; C.menu.forEach(c => c.items.forEach(it => ITEMS[it.id] = it));
+const counts = {};            // key: id, or id|L for a large
+const sizeOf = {};            // the size each sized row is set to
+const money = c => '$' + (c / 100).toFixed(2);
+const keyOf = it => it.l != null && sizeOf[it.id] === 'L' ? it.id + '|L' : it.id;
+const unit = k => { const [id, L] = k.split('|'), it = ITEMS[id]; return it.p == null ? null : it.p + (L ? it.l : 0); };
+const label = k => { const [id, L] = k.split('|'), it = ITEMS[id]; return it.n + (it.l != null ? (L ? ' (large)' : ' (regular)') : ''); };
+const picks = $('[data-picks]'), cats = $('[data-cats]');
+let cat = 0;
+cats.innerHTML = C.menu.map((c, i) => `<button type="button" aria-pressed="${i === 0}" data-cat="${i}">${c.name}</button>`).join('');
+function row(it) {
+  const k = keyOf(it), sized = it.l != null;
+  const meta = it.p == null ? it.note : sized ? `${money(it.p)} · Large ${money(it.p + it.l)}` : money(it.p);
+  return `<li class="${it.img ? '' : 'nopic'}">` +
+    (it.img ? `<img class="th" src="${it.img}" alt="${it.n}" loading="lazy" width="72" height="72">` : '') +
+    `<div class="tx"><b>${it.n}</b><small>${meta}${it.top ? ` <em>${it.top} most ordered</em>` : ''}</small>` +
+    (sized ? `<span class="sz" role="group" aria-label="${it.n} size"><button type="button" data-size="${it.id}|R" aria-pressed="${sizeOf[it.id] !== 'L'}">Regular</button><button type="button" data-size="${it.id}|L" aria-pressed="${sizeOf[it.id] === 'L'}">Large</button></span>` : '') +
+    `</div><span class="step"><button type="button" data-dec="${it.id}" aria-label="One less ${it.n}">&minus;</button><output data-n="${it.id}" aria-live="polite">${counts[k] || 0}</output><button type="button" class="add" data-inc="${it.id}" aria-label="Put a ${it.n} on the peel">+</button></span></li>`;
+}
+function paintList() {
+  picks.innerHTML = C.menu[cat].items.map(row).join('');
+  $$('[data-cat]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cat === cat)));
+}
+cats.addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]'); if (!b) return;
+  cat = +b.dataset.cat; paintList();
+  cats.scrollTo({ left: b.offsetLeft - (cats.clientWidth - b.offsetWidth) / 2, behavior: RM() ? 'auto' : 'smooth' });
+});
 const total = () => Object.values(counts).reduce((a, b) => a + b, 0);
-function paintPeel(dropId) {
+const sumOf = () => Object.keys(counts).reduce((a, k) => a + (unit(k) || 0) * counts[k], 0);
+function paintPeel(dropKey) {
   const load = $('[data-load]'), toks = [];
-  C.items.forEach(it => { for (let i = 0; i < counts[it.id]; i++) toks.push(it.id); });
+  Object.keys(counts).forEach(k => { for (let i = 0; i < counts[k]; i++) toks.push(k); });
   const cap = 7, show = toks.slice(0, cap);
-  load.innerHTML = show.map((id, i) => TOK[id].replace('<svg', `<svg class="${id === 'titanic' ? 'long' : ''}" style="animation-duration:${dropId && i === show.lastIndexOf(dropId) ? '.45s' : '0s'}"`)).join('') + (toks.length > cap ? `<span class="more">+${toks.length - cap}</span>` : '');
+  load.innerHTML = show.map((k, i) => { const t = ITEMS[k.split('|')[0]].tok; return TOK[t].replace('<svg', `<svg class="${t === 'titanic' ? 'long' : ''}" style="animation-duration:${dropKey && i === show.lastIndexOf(dropKey) ? '.45s' : '0s'}"`); }).join('') + (toks.length > cap ? `<span class="more">+${toks.length - cap}</span>` : '');
   $('[data-empty]').hidden = toks.length > 0;
-  C.items.forEach(it => { $(`[data-n="${it.id}"]`).textContent = counts[it.id]; });
-  $('[data-fire]').disabled = !toks.length;
+  $$('[data-n]').forEach(o => { o.textContent = counts[keyOf(ITEMS[o.dataset.n])] || 0; });
+  const n = total(), sum = sumOf();
+  $('[data-sum]').textContent = n ? `${n} on the peel${sum ? ' · ' + money(sum) : ''}` : 'Nothing on the peel yet';
+  $('[data-fire]').disabled = !n;
 }
 picks.addEventListener('click', e => {
-  const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
-  if (inc) { counts[inc.dataset.inc] = Math.min(20, counts[inc.dataset.inc] + 1); paintPeel(inc.dataset.inc); resetOven(); }
-  if (dec && counts[dec.dataset.dec] > 0) { counts[dec.dataset.dec]--; paintPeel(); resetOven(); }
+  const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]'), sz = e.target.closest('[data-size]');
+  if (sz) { const [id, s] = sz.dataset.size.split('|'); sizeOf[id] = s; sz.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === sz))); paintPeel(); return; }
+  if (inc) { const k = keyOf(ITEMS[inc.dataset.inc]); counts[k] = Math.min(20, (counts[k] || 0) + 1); paintPeel(k); resetOven(); }
+  if (dec) { const k = keyOf(ITEMS[dec.dataset.dec]); if (counts[k] > 0) { if (!--counts[k]) delete counts[k]; paintPeel(); resetOven(); } }
 });
 let when = "When it's ready";
 $('[data-when]').addEventListener('click', e => {
@@ -119,9 +152,11 @@ $('[data-when]').addEventListener('click', e => {
   $$('[data-when] button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); when = b.textContent;
 });
 function message() {
-  const lines = C.items.filter(it => counts[it.id]).map(it => `${counts[it.id]} x ${it.name}`);
+  const keys = Object.keys(counts);
+  const lines = keys.map(k => `${counts[k]} x ${label(k)}${unit(k) != null ? ' ' + money(unit(k) * counts[k]) : ''}`);
+  const sum = sumOf(), ask = keys.some(k => unit(k) == null);
   const name = ($('[data-name]').value || '').trim();
-  return `Hi Furon Bayroot! Order from your website:\n${lines.join('\n')}\n\nPick up: ${when.toLowerCase()}${name ? '\nName: ' + name : ''}\nWhat's the total?`;
+  return `Hi Furon Bayroot! Order from your website:\n${lines.join('\n')}\n\n${sum ? `Menu total ${money(sum)}${ask ? ' plus the specials' : ''}\n` : ''}Pick up: ${when.toLowerCase()}${name ? '\nName: ' + name : ''}\nCan you confirm the total?`;
 }
 const oven = $('.oven'), ticket = $('[data-ticket]');
 function resetOven() { if (oven.classList.contains('fired')) { oven.classList.remove('fired', 'roar'); } ticket.hidden = true; }
@@ -142,6 +177,7 @@ $('[data-ig]').addEventListener('click', () => {
   try { navigator.clipboard.writeText(t); UI.toast('Order copied. Paste it in the chat.'); } catch (e) { }
 });
 $$('[data-dir]').forEach(a => a.href = C.maps);
+paintList();
 paintPeel();
 
 /* 6. page machinery */
