@@ -8,7 +8,7 @@
 <!--
   Furon Bayroot in-store TV menus. Three portrait screens (1080x1920): ?tv=1 pies, ?tv=2 manakish, ?tv=3 wraps & kaak.
   ?t=12 starts the live preview at 12 s. Everything that moves is a function of t (0..LOOP) so render.js can record a
-  seamless 60 s loop: four featured items, 15 s each, crossfade in the photo panel while their menu row is lit.
+  seamless 60 s loop: four featured items, 15 s each, crossfade in the photo panel while their menu row is lit (record at 60 fps).
   Menu names, prices and photos live in SCREENS below. They come from the DoorDash menu read on 2026-12-06
   (furonbayroot/render/doordash-menu.json). DoorDash prices can be higher than in-store: confirm with the owner and
   edit the numbers here (second number = the Large price).
@@ -61,7 +61,7 @@ body.cap .stage{left:0;top:0;transform:none!important}
 .row:last-child{border-bottom:0}
 .nm{flex:1;min-width:0}
 .nm b{display:block;font-weight:700;font-size:44px;line-height:1.04}
-.pr{font-weight:800;font-size:44px;color:var(--gold);white-space:nowrap;text-align:right;min-width:118px}
+.pr{transform-origin:100% 50%;font-weight:800;font-size:44px;color:var(--gold);white-space:nowrap;text-align:right;min-width:118px}
 .pr.l{color:#fff;opacity:.9}
 .pr.no{opacity:.35}
 .lab{display:flex;justify-content:flex-end;gap:18px;padding:0 0 2px;font:italic 600 28px/1 'Source Serif 4';color:var(--mute)}
@@ -136,9 +136,11 @@ const $p = v => '$' + Number(v).toFixed(2);
 
 /* ---------- header ---------- */
 $('title').textContent = S.title; $('sub').textContent = S.sub;
+let LOGO_VB = [0, 0, 1, 1];
 function buildLogo() {
   const L = window.PARTS, [vx, vy, vw, vh] = L.viewBox;
-  $('logo').innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" xmlns="${NS}">${L.parts.map(p => `<path d="${p.d}" fill="${p.fill}"/>`).join('')}</svg>`;
+  $('logo').innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" xmlns="${NS}"><defs><linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="lclip">${L.parts.map(p => `<path d="${p.d}"/>`).join('')}</clipPath></defs>${L.parts.map(p => `<path d="${p.d}" fill="${p.fill}"/>`).join('')}<g clip-path="url(#lclip)"><rect id="shineR" x="-9999" y="${vy}" width="60" height="${vh}" fill="url(#shine)" transform="skewX(-18)"/></g></svg>`;
+  LOGO_VB = L.viewBox;
   const c = L.parts.find(p => p.id === 'cedar'), [x0, y0, x1, y1] = c.bbox;
   const cedar = `<svg viewBox="${x0 - 2} ${y0 - 2} ${x1 - x0 + 4} ${y1 - y0 + 4}"><path d="${c.d}" fill="#fff"/></svg>`;
   $('fl').innerHTML = FOOT.map(esc).map(s => `<span>${s}</span>`).join(cedar);
@@ -200,9 +202,18 @@ async function render(t) {
   // caption: old one fades down, new one rises in
   const swap = .5, capEl = $('cap'), html = u < swap ? capHTML(c - 1) : capHTML(c);
   if (capEl.dataset.k !== html) { capEl.innerHTML = html; capEl.dataset.k = html; }
-  const co = u < swap ? 1 - clamp(u / swap) : out(clamp((u - swap) / .6));
-  capEl.style.opacity = co.toFixed(3);
-  capEl.style.transform = `translateY(${(u < swap ? 0 : (1 - co) * 18).toFixed(1)}px)`;
+  // the name, then the price, slide in from the left
+  const nb = capEl.querySelector('b'), ps = capEl.querySelector('span');
+  if (u < swap) { const o = 1 - ease(clamp(u / swap)); for (const el of [nb, ps]) { el.style.opacity = o.toFixed(3); el.style.transform = `translateX(${(-(1 - o) * 24).toFixed(1)}px)`; } }
+  else {
+    const a = out(clamp((u - swap) / .7)), b = out(clamp((u - swap - .22) / .7));
+    nb.style.opacity = a.toFixed(3); nb.style.transform = `translateX(${((1 - a) * 46).toFixed(1)}px)`;
+    ps.style.opacity = b.toFixed(3); ps.style.transform = `translateX(${((1 - b) * 46).toFixed(1)}px)`;
+  }
+  capEl.style.opacity = 1;
+  // a light sweep across the logo as each item comes up
+  const [vx, , vw] = LOGO_VB, sh = clamp((u - .9) / 1.1);
+  $('shineR').setAttribute('x', sh > 0 && sh < 1 ? (vx - 80 + ease(sh) * (vw + 200)).toFixed(1) : -9999);
   // progress bars
   [...$('dots').children].forEach((d, i) => { d.firstChild.style.width = (i < c ? 100 : i === c ? 100 * u / CL : 0).toFixed(1) + '%'; });
   // the lit menu row glides from the last item to this one
@@ -210,6 +221,9 @@ async function render(t) {
   const A = ROWY[prev], B = ROWY[cur], hl = $('hl');
   Object.assign(hl.style, { left: (lerp(A[2], B[2], k) - 18) + 'px', width: (lerp(A[3], B[3], k) + 36) + 'px', top: (lerp(A[0], B[0], k) - 2) + 'px', height: (lerp(A[1], B[1], k) + 4) + 'px' });
   ROWS.forEach((r, i) => r.classList.toggle('on', i === (k < .5 ? prev : cur)));
+  // the lit row's price gives one small pulse once the highlight lands
+  const pk = clamp((u - .9) / .6), pulse = 1 + .07 * Math.sin(Math.PI * pk);
+  ROWS.forEach((r, i) => r.querySelectorAll('.pr').forEach(el => { el.style.transform = i === cur && pk > 0 && pk < 1 ? `scale(${pulse.toFixed(4)})` : ''; }));
 }
 window.renderAt = render;
 
