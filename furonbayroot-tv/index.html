@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Furon Bayroot TV</title>
+<!--
+  Furon Bayroot in-store TV menus. Three portrait screens (1080x1920): ?tv=1 mini pies, ?tv=2 manakish, ?tv=3 wraps & kaak.
+  ?t=12 starts the live preview at 12 s. Everything that moves is a function of t (0..LOOP) so render.js can record a
+  seamless 60 s loop: the badge builds itself, the charcoal splits open, the peel loads that screen's food into the
+  brick oven, it bakes, comes out steaming and the matching menu row lights up; at the end the doors close and the
+  badge burns off into embers, which is exactly the first frame again.
+  Menu names, notes and prices live in SCREENS below. Prices are null until the owner sends them.
+-->
+<style>
+@font-face{font-family:'Source Serif 4';src:url(media/ss4-opsz-normal.woff2) format('woff2');font-weight:200 900;font-style:normal;font-display:block}
+@font-face{font-family:'Source Serif 4';src:url(media/ss4-wght-italic.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:block}
+:root{--char:#1C1D24;--char2:#25262f;--char3:#14151a;--red:#C8102F;--red2:#B4163A;--gold:#F8BF15;--cedar:#1E7A4E;--white:#fff;--mute:rgba(255,255,255,.7)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0b0b0e;height:100%;overflow:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;background:var(--char);color:#fff;font-family:'Source Serif 4',Georgia,serif;overflow:hidden;font-feature-settings:"lnum" 1,"tnum" 1}
+body.cap .stage{left:0;top:0;transform:none!important}
+.abs{position:absolute}
+.bg{inset:0;background:radial-gradient(120% 60% at 50% 0%,#262731 0,var(--char) 55%,var(--char3) 100%)}
+.glow{left:-300px;top:380px;width:1300px;height:1000px;background:radial-gradient(closest-side,rgba(255,106,26,.55),rgba(200,16,47,.18) 55%,transparent 100%);mix-blend-mode:screen}
+.tex{inset:0;opacity:.06;background:repeating-linear-gradient(0deg,transparent 0 46px,rgba(255,255,255,.5) 46px 48px),repeating-linear-gradient(90deg,transparent 0 94px,rgba(255,255,255,.5) 94px 96px);-webkit-mask:linear-gradient(transparent 0,#000 20%,transparent 60%);mask:linear-gradient(transparent 0,#000 20%,transparent 60%)}
+
+/* header */
+.title{left:0;right:0;top:300px;text-align:center;font-weight:800;font-size:132px;line-height:1;letter-spacing:-.015em;white-space:nowrap;z-index:4}
+.title .ch{display:inline-block;transform-origin:50% 100%}
+.title .sp{display:inline-block;width:.26em}
+.sub{left:0;right:0;top:450px;text-align:center;font:italic 700 44px/1 'Source Serif 4';color:var(--gold);z-index:4}
+.rule{left:50%;top:520px;height:4px;width:520px;margin-left:-260px;background:linear-gradient(90deg,transparent,var(--red) 18%,var(--red) 82%,transparent);transform-origin:50% 50%;z-index:4}
+
+/* hero */
+.hero{left:0;top:540px;width:1080px;height:640px;z-index:3;overflow:hidden}
+.win{left:716px;top:600px;width:330px;height:440px;border-radius:165px 165px 20px 20px;overflow:hidden;z-index:3;background:#000;box-shadow:0 0 0 10px var(--red),0 0 0 13px var(--gold),0 30px 60px -20px rgba(0,0,0,.8)}
+.win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cap2{left:716px;top:1062px;width:330px;text-align:center;font:italic 700 30px/1.15 'Source Serif 4';color:var(--gold);z-index:3}
+
+/* menu */
+.menu{left:56px;top:1196px;width:968px;height:560px;z-index:4}
+.fit{position:absolute;left:0;top:0;width:968px;transform-origin:0 0}
+.hl{position:absolute;border-radius:18px;background:linear-gradient(90deg,var(--red),var(--red2));box-shadow:0 14px 40px -14px rgba(200,16,47,.9),inset 0 0 0 3px rgba(248,191,21,.75)}
+.grp{position:relative}
+.grp+.grp{margin-top:18px}
+.grp.c2{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
+.grp.c2 .chips,.grp.c2 .gh{grid-column:1/-1}
+.grp.c2 .row:nth-last-child(-n+2){border-bottom:0}
+#menu.split{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
+#menu.split .grp+.grp{margin-top:0}
+#menu.split .note{grid-column:1/-1}
+.gh{font:italic 800 44px/1 'Source Serif 4';color:var(--gold);padding:6px 0 10px;display:flex;align-items:center;gap:16px}
+.gh::after{content:"";flex:1;height:3px;background:linear-gradient(90deg,rgba(248,191,21,.6),transparent)}
+.row{position:relative;display:flex;align-items:center;gap:24px;padding:14px 0;border-bottom:2px solid rgba(255,255,255,.1)}
+.row:last-child{border-bottom:0}
+.nm{flex:1;min-width:0}
+.nm b{display:block;font-weight:800;font-size:52px;line-height:1.02;letter-spacing:-.005em}
+.nm p{font-style:italic;font-weight:600;font-size:29px;line-height:1.2;color:var(--mute);margin-top:4px}
+.pr{font-weight:800;font-size:54px;color:var(--gold);white-space:nowrap}
+.row.on .nm p{color:rgba(255,255,255,.92)}
+.row.on .pr{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:12px;padding:16px 0 4px}
+.chips span{font:700 30px/1 'Source Serif 4';padding:12px 22px;border-radius:999px;border:2px solid rgba(248,191,21,.55);color:#fff}
+.note{font:italic 700 32px/1.2 'Source Serif 4';color:var(--gold);padding-top:14px;text-align:center}
+
+/* bottom */
+.bricks{left:0;top:1772px;width:1080px;height:44px;z-index:5}
+.tk{left:0;top:1816px;width:1080px;height:104px;background:var(--red);overflow:hidden;z-index:5;box-shadow:inset 0 4px 0 var(--gold)}
+.tr{position:absolute;left:0;top:0;height:104px;display:flex;align-items:center;white-space:nowrap;font:700 42px/1 'Source Serif 4';will-change:transform}
+.tr span{padding:0 26px}
+.tr svg{width:40px;height:46px;flex:none}
+.wm{right:28px;top:26px;font:600 22px/1 'Source Serif 4';letter-spacing:.04em;color:rgba(255,255,255,.42);z-index:6}
+.wm b{font-weight:800;color:rgba(255,255,255,.6)}
+
+/* the charcoal doors and the badge */
+.door{top:0;width:540px;height:1920px;z-index:8;background:linear-gradient(180deg,#22232b,var(--char3))}
+.door.l{left:0;box-shadow:inset -6px 0 0 var(--gold),18px 0 40px rgba(0,0,0,.6)}
+.door.r{left:540px;box-shadow:inset 6px 0 0 var(--gold),-18px 0 40px rgba(0,0,0,.6)}
+.door svg{position:absolute;top:0;height:1920px;width:60px}
+.door.l svg{right:6px}.door.r svg{left:6px}
+.badge{left:0;top:0;width:1080px;height:1920px;z-index:9;pointer-events:none}
+.badge svg{position:absolute;overflow:visible}
+.embers{inset:0;z-index:7;pointer-events:none}
+.ribbon{left:-40px;top:572px;width:1160px;height:96px;z-index:6;background:var(--gold);color:var(--char);display:flex;align-items:center;justify-content:center;font:italic 800 54px/1 'Source Serif 4';box-shadow:0 16px 40px -12px rgba(0,0,0,.7);transform-origin:50% 50%}
+.ribbon::before,.ribbon::after{content:"";position:absolute;left:0;right:0;height:6px;background:var(--red)}
+.ribbon::before{top:8px}.ribbon::after{bottom:8px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="abs bg"></div>
+  <div class="abs glow" id="glow"></div>
+  <div class="abs tex"></div>
+  <div class="abs title" id="title"></div>
+  <div class="abs sub" id="sub"></div>
+  <div class="abs rule" id="rule"></div>
+  <svg class="abs hero" id="hero" viewBox="0 0 1080 640"></svg>
+  <div class="abs win" id="win"><img id="wa" alt=""><img id="wb" alt=""></div>
+  <div class="abs cap2" id="cap2"></div>
+  <div class="abs menu" id="menuBox"><div class="fit" id="fit"><div class="hl" id="hl"></div><div id="menu"></div></div></div>
+  <div class="abs ribbon" id="ribbon"></div>
+  <div class="abs wm">ElaSystems <b>@ela.systems</b></div>
+  <svg class="abs bricks" id="bstrip" viewBox="0 0 1080 44"></svg>
+  <div class="abs tk"><div class="tr" id="tr"></div></div>
+  <svg class="abs embers" id="embers" viewBox="0 0 1080 1920"></svg>
+  <div class="abs door l" id="doorL"><svg viewBox="0 0 60 1920" preserveAspectRatio="none"></svg></div>
+  <div class="abs door r" id="doorR"><svg viewBox="0 0 60 1920" preserveAspectRatio="none"></svg></div>
+  <div class="abs badge" id="badgeBox"></div>
+</div>
+<script src="media/parts.js"></script>
+<script>
+/* ---------- the three screens. Names and notes are placeholders until the owner confirms the menu; prices null = not shown ---------- */
+const SCREENS = {
+  1: { title: 'Mini Pies', sub: 'Hot out of our oven', cap: 'Our mini pies, baked right here',
+       ribbon: 'A Taste of Lebanon',
+       media: [{ clip: 'pies', n: 195 }, { img: 'media/baked.jpg' }],
+       groups: [{ items: [
+         ['Meat', 'Our lahm bi ajin, open faced', null],
+         ['Cheese', 'Akkawi and mozzarella with a black olive on top', null],
+         ['Spinach', 'Spinach, onion, sumac and lemon, folded by hand', null],
+         ["Za'atar", "Za'atar and olive oil", null],
+         ['Kishk', 'Kishk with onion and tomato', null]] }],
+       note: 'Ordering for a party? Call ahead 313-777-1177',
+       feature: [[0, 'miniMeat'], [1, 'miniCheese'], [2, 'miniSpinach'], [3, 'miniZaatar']] },
+  2: { title: 'Manakish', sub: 'Best Manooshi in Dearborn', cap: 'Straight off our oven deck',
+       ribbon: 'Best Manooshi in Dearborn',
+       media: [{ clip: 'oven', n: 168 }, { clip: 'titanic', n: 180 }],
+       groups: [{ cols: 2, items: [
+         ["Za'atar", 'Za\'atar, sesame, olive oil', null],
+         ['Cheese', 'Akkawi and mozzarella', null],
+         ['Half & Half', "Half za'atar, half cheese", null],
+         ['Lahm bi Ajin', 'Spiced beef, tomato, onion', null],
+         ['Sujuk & Cheese', 'Spicy sujuk, melted cheese', null],
+         ['Kishk', 'Kishk, onion, tomato', null],
+         ['Muhammara', 'Red pepper and walnut', null],
+         ['Labneh & Veggies', 'Labneh, tomato, cucumber, mint', null]] },
+         { chips: ['Tomato', 'Cucumber', 'Mint', 'Olives', 'Pickles'], title: 'Add veggies' }],
+       feature: [[0, 'manZaatar'], [1, 'manCheese'], [3, 'manLahm'], [4, 'manSujuk']] },
+  3: { title: 'Wraps & Kaak', sub: 'Rolled and toasted to order', cap: '6055 Greenfield Rd, Dearborn',
+       ribbon: 'A Taste of Lebanon', split: 1,
+       media: [{ img: 'media/storefront.jpg' }, { img: 'media/room.jpg' }],
+       groups: [
+         { title: 'Wraps', items: [
+           ["Za'atar Wrap", 'Tomato, cucumber, mint, olives', null],
+           ['Labneh Wrap', 'Labneh, cucumber, mint', null],
+           ['Cheese Wrap', 'Akkawi and mozzarella', null],
+           ['Halloumi Wrap', 'Halloumi, tomato, cucumber', null]] },
+         { title: 'Kaak', items: [
+           ["Kaak & Za'atar", "Sesame kaak with za'atar", null],
+           ['Kaak & Cheese', 'Akkawi or Picon inside', null],
+           ['Kaak & Labneh', 'Labneh, mint, olive oil', null],
+           ['Plain Kaak', 'Just the sesame kaak', null]] }],
+       feature: [[4, 'kaak'], [0, 'wrapZaatar'], [5, 'kaak'], [2, 'wrapCheese']] }
+};
+const TICK = ['6055 Greenfield Rd, Dearborn', 'Call ahead 313-777-1177', '@furon.bayroot', 'A Taste of Lebanon', 'Best Manooshi in Dearborn'];
+
+const qs = new URLSearchParams(location.search), TV = +(qs.get('tv') || 1), S = SCREENS[TV] || SCREENS[1];
+const LOOP = 60, FPS_CLIP = 30, TAU = Math.PI * 2, NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  lin: x => x, out: x => 1 - Math.pow(1 - x, 3), in: x => x * x * x,
+  inout: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+};
+function kf(t, keys) { // [[t, v, ease], ...] ease applies to the segment that starts at that key
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [t0, v0, e] = keys[i], [t1, v1] = keys[i + 1];
+    if (t <= t1) return lerp(v0, v1, (E[e] || E.inout)((t - t0) / (t1 - t0 || 1)));
+  }
+  return keys[keys.length - 1][1];
+}
+const win = (t, a, b, f = .3) => clamp((t - a) / f) * clamp((b - t) / f);
+const pop = (t, t0, d = .45) => t <= t0 ? 0 : E.back(clamp((t - t0) / d));
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => { const A = hx(a), B = hx(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], clamp(k))).toString(16).padStart(2, '0')).join(''); };
+
+/* ---------- header text ---------- */
+$('title').innerHTML = [...S.title].map(c => c === ' ' ? '<span class="sp"></span>' : `<span class="ch">${esc(c)}</span>`).join('');
+$('sub').textContent = S.sub; $('cap2').textContent = S.cap; $('ribbon').textContent = S.ribbon;
+const CH = [...document.querySelectorAll('#title .ch')];
+
+/* ---------- menu ---------- */
+let ROWS = [];
+(function buildMenu() {
+  let h = '';
+  for (const g of S.groups) {
+    h += `<section class="grp${g.cols ? ' c2' : ''}">` + (g.title ? `<div class="gh">${esc(g.title)}</div>` : '');
+    if (g.items) h += g.items.map(([n, d, p]) => `<div class="row"><div class="nm"><b>${esc(n)}</b>${d ? `<p>${esc(d)}</p>` : ''}</div>${p != null ? `<div class="pr">$${Number(p).toFixed(2)}</div>` : ''}</div>`).join('');
+    if (g.chips) h += `<div class="chips">${g.chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>`;
+    h += '</section>';
+  }
+  if (S.note) h += `<div class="note">${esc(S.note)}</div>`;
+  $('menu').innerHTML = h; if (S.split) $('menu').classList.add('split');
+  ROWS = [...document.querySelectorAll('#menu .row')];
+})();
+let FIT = 1, ROWY = [];
+function layout() {
+  const box = $('menuBox'), f = $('fit');
+  f.style.transform = 'none';
+  FIT = Math.min(1.12, box.clientHeight / f.scrollHeight);
+  f.style.transform = `scale(${FIT})`; f.style.width = (968 / FIT) + 'px';
+  const base = $('menu').getBoundingClientRect(), sc = FIT;
+  ROWY = ROWS.map(r => { const b = r.getBoundingClientRect(); return [(b.top - base.top) / sc, b.height / sc, (b.left - base.left) / sc, b.width / sc]; });
+}
+
+/* ---------- ticker: the cedar from their badge between items ---------- */
+let LOGO = null, TKW = 1;
+function cedarIcon() {
+  const p = LOGO.parts.find(p => p.id === 'cedar'), [x0, y0, x1, y1] = p.bbox;
+  return `<svg viewBox="${x0 - 2} ${y0 - 2} ${x1 - x0 + 4} ${y1 - y0 + 4}"><path d="${p.d}" fill="#fff"/></svg>`;
+}
+function buildTicker() {
+  const one = TICK.map(s => `<span>${esc(s)}</span>${cedarIcon()}`).join('');
+  $('tr').innerHTML = one + one + one;
+  TKW = $('tr').scrollWidth / 3;
+}
+
+/* ---------- brick strip and door edges ---------- */
+(function bricks() {
+  let h = '';
+  for (let row = 0; row < 2; row++) for (let i = -1; i < 20; i++) {
+    const x = i * 60 + (row ? 30 : 0);
+    h += `<rect x="${x + 2}" y="${row * 22 + 2}" width="56" height="18" rx="3" fill="${(i + row) % 3 === 0 ? '#9e0d26' : '#C8102F'}"/>`;
+  }
+  $('bstrip').innerHTML = `<rect width="1080" height="44" fill="#14151a"/>${h}<rect id="bshine" x="-300" y="0" width="240" height="44" fill="url(#bsg)"/><defs><linearGradient id="bsg"><stop offset="0" stop-color="#ffb020" stop-opacity="0"/><stop offset=".5" stop-color="#ffd36b" stop-opacity=".75"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></linearGradient></defs>`;
+  let d = '';
+  for (let k = 0; k < 40; k++) d += `<rect x="${k % 2 ? 4 : 30}" y="${k * 48 + 4}" width="${k % 2 ? 52 : 26}" height="40" rx="3" fill="${k % 3 ? '#C8102F' : '#9e0d26'}"/>`;
+  document.querySelectorAll('.door svg').forEach(s => s.innerHTML = d);
+})();
+
+/* ---------- the oven (drawn, shaped like the arch on their badge) ---------- */
+const OV = { cx: 360, cy: 300, r1: 232, r2: 292, floor: 640, deckBack: 470, deckFront: 566 };
+const hero = $('hero');
+(function oven() {
+  const { cx, cy, r1, r2, floor } = OV, n = 13, gap = .03, step = Math.PI / n;
+  const P = (r, a) => [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+  let bricks = '';
+  for (let i = 0; i < n; i++) {
+    const a0 = Math.PI - i * step - gap / 2, a1 = Math.PI - (i + 1) * step + gap / 2;
+    const [x0, y0] = P(r1, a0), [x1, y1] = P(r2, a0), [x2, y2] = P(r2, a1), [x3, y3] = P(r1, a1);
+    bricks += `<path class="bk" data-i="${i}" d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}A${r2} ${r2} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}L${x3.toFixed(1)} ${y3.toFixed(1)}A${r1} ${r1} 0 0 0 ${x0.toFixed(1)} ${y0.toFixed(1)}Z" fill="${i % 3 === 1 ? '#9e0d26' : '#C8102F'}"/>`;
+  }
+  const w = r2 - r1, rows = 5, rh = (OV.deckFront - cy) / rows;
+  for (let k = 0; k < rows; k++) {
+    const y = cy + 4 + k * rh;
+    bricks += `<rect class="bk" x="${cx - r2}" y="${y.toFixed(1)}" width="${w - 4}" height="${(rh - 6).toFixed(1)}" rx="3" fill="${k % 2 ? '#9e0d26' : '#C8102F'}"/>`;
+    bricks += `<rect class="bk" x="${cx + r1 + 4}" y="${y.toFixed(1)}" width="${w - 4}" height="${(rh - 6).toFixed(1)}" rx="3" fill="${k % 2 ? '#C8102F' : '#9e0d26'}"/>`;
+  }
+  hero.innerHTML = `
+  <defs>
+    <radialGradient id="inside" cx="50%" cy="78%" r="70%"><stop offset="0" stop-color="#5a1d12"/><stop offset=".45" stop-color="#26100d"/><stop offset="1" stop-color="#0c0b0e"/></radialGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a26"/><stop offset="1" stop-color="#1d1718"/></linearGradient>
+    <linearGradient id="sill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4b55"/><stop offset="1" stop-color="#22232b"/></linearGradient>
+    <radialGradient id="hot" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb020" stop-opacity=".9"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d49a5c"/><stop offset="1" stop-color="#9c6431"/></linearGradient>
+    <clipPath id="mouth"><path d="M${cx - r1} ${OV.deckFront}V${cy}A${r1} ${r1} 0 0 1 ${cx + r1} ${cy}V${OV.deckFront}Z"/></clipPath>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <ellipse cx="${cx}" cy="${cy + 40}" rx="330" ry="300" fill="url(#hot)" opacity=".25" id="halo"/>
+  <g clip-path="url(#mouth)">
+    <rect x="${cx - r1}" y="${cy - r1}" width="${2 * r1}" height="${OV.deckFront - cy + r1}" fill="url(#inside)"/>
+    <ellipse id="backglow" cx="${cx}" cy="${OV.deckBack - 30}" rx="230" ry="120" fill="#ff6a1a" filter="url(#soft)" opacity=".5"/>
+    <g id="flames"></g>
+    <path d="M${cx - r1} ${OV.deckBack}H${cx + r1}V${OV.deckFront}H${cx - r1}Z" fill="url(#deck)"/>
+    <path id="deckglow" d="M${cx - 180} ${OV.deckBack + 2}H${cx + 180}" stroke="#ffb020" stroke-width="3" opacity=".5"/>
+    <g id="inner"></g>
+  </g>
+  ${bricks}
+  <rect x="${cx - r2 - 18}" y="${OV.deckFront}" width="${2 * r2 + 36}" height="34" rx="6" fill="url(#sill)"/>
+  <rect x="${cx - r2 - 18}" y="${OV.deckFront}" width="${2 * r2 + 36}" height="4" fill="rgba(255,255,255,.18)"/>
+  <g id="steam" fill="none" stroke="#fff" stroke-linecap="round"></g>
+  <g id="front"></g>
+  <g id="peel"></g>
+  <g id="stick" style="display:none"><rect x="-170" y="-50" width="340" height="100" rx="16" fill="#F8BF15"/><rect x="-162" y="-42" width="324" height="84" rx="11" fill="none" stroke="#C8102F" stroke-width="3"/><text id="stickT" x="0" y="-2" text-anchor="middle" font-family="Source Serif 4" font-weight="800" font-size="40" fill="#1C1D24"></text><text x="0" y="32" text-anchor="middle" font-family="Source Serif 4" font-style="italic" font-weight="700" font-size="26" fill="#C8102F">just came out</text></g>`;
+})();
+
+/* ---------- drawn food. Each returns SVG for bake b (0 raw dough .. 1 baked) centred on 0,0 ---------- */
+const DOUGH = '#f2e0b8', CRUST = '#d88c3d', CRUST2 = '#b5652a';
+const crust = b => mix(DOUGH, CRUST, b), crustD = b => mix('#dcc495', CRUST2, b);
+function scallop(r, n, amp, rot = 0) {
+  let d = '';
+  for (let i = 0; i <= n * 8; i++) {
+    const a = i / (n * 8) * TAU + rot, rr = r + amp * Math.pow(Math.abs(Math.cos(a * n / 2)), 3);
+    d += (i ? 'L' : 'M') + (rr * Math.cos(a)).toFixed(1) + ' ' + (rr * Math.sin(a)).toFixed(1);
+  }
+  return d + 'Z';
+}
+function dots(seed, n, rx, ry, rMin, rMax, colors, ellip = false) {
+  const R = rng(seed); let s = '';
+  for (let i = 0; i < n; i++) {
+    const a = R() * TAU, d = Math.sqrt(R()), x = Math.cos(a) * d * rx, y = Math.sin(a) * d * ry, r = lerp(rMin, rMax, R()), c = colors[Math.floor(R() * colors.length)];
+    s += ellip ? `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(r * 1.7).toFixed(1)}" ry="${(r * .8).toFixed(1)}" transform="rotate(${Math.round(R() * 180)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${c}"/>`
+      : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${c}"/>`;
+  }
+  return s;
+}
+const shadow = (rx, ry, y = 0) => `<ellipse cx="0" cy="${y}" rx="${rx}" ry="${ry}" fill="rgba(0,0,0,.35)"/>`;
+const PIE = {
+  miniMeat(b, s) {
+    return `<g transform="scale(1,.74)">${shadow(44, 14, 34)}<path d="${scallop(40, 9, 5, s)}" fill="${crust(b)}" stroke="${crustD(b)}" stroke-width="3"/>
+      <circle r="27" fill="${mix('#c0583c', '#7e2e1a', b)}"/>${dots(11 + s * 7, 26, 23, 23, 2, 4, [mix('#8f3a24', '#5a1d10', b), mix('#e0866a', '#a7442a', b), '#f3e6d0'])}</g>`;
+  },
+  miniCheese(b, s) {
+    return `<g transform="scale(1,.74)">${shadow(44, 14, 34)}<path d="${scallop(40, 5, 9, s)}" fill="${crust(b)}" stroke="${crustD(b)}" stroke-width="3"/>
+      <circle r="25" fill="${mix('#fbf4da', '#f6d47a', b)}"/>${b > .4 ? dots(5 + s * 3, 6, 18, 18, 2, 4, ['rgba(176,96,30,' + ((b - .4) * 1.2).toFixed(2) + ')']) : ''}
+      <circle cx="9" cy="10" r="3" fill="#d23a2a"/><circle cx="-12" cy="6" r="2.5" fill="#d23a2a"/>
+      <circle r="9" fill="#141416"/><circle r="3.6" fill="${mix('#fbf4da', '#f6d47a', b)}"/></g>`;
+  },
+  miniSpinach(b, s) {
+    const R = 46, pts = [0, 1, 2].map(i => [Math.cos(-Math.PI / 2 + i * TAU / 3 + s * .3) * R, Math.sin(-Math.PI / 2 + i * TAU / 3 + s * .3) * R]);
+    const tri = `M${pts[0][0]} ${pts[0][1]}Q${(pts[0][0] + pts[1][0]) * .62} ${(pts[0][1] + pts[1][1]) * .62} ${pts[1][0]} ${pts[1][1]}Q${(pts[1][0] + pts[2][0]) * .62} ${(pts[1][1] + pts[2][1]) * .62} ${pts[2][0]} ${pts[2][1]}Q${(pts[2][0] + pts[0][0]) * .62} ${(pts[2][1] + pts[0][1]) * .62} ${pts[0][0]} ${pts[0][1]}Z`;
+    return `<g transform="scale(1,.82)">${shadow(42, 13, 32)}<path d="${tri}" fill="${crust(b)}" stroke="${crustD(b)}" stroke-width="4" stroke-linejoin="round"/>
+      ${pts.map(p => `<path d="M0 0L${(p[0] * .8).toFixed(1)} ${(p[1] * .8).toFixed(1)}" stroke="${crustD(b)}" stroke-width="5" stroke-linecap="round"/>`).join('')}
+      <circle r="6" fill="${crustD(b)}"/><ellipse cx="-10" cy="-8" rx="10" ry="5" fill="rgba(255,255,255,${(.25 * b).toFixed(2)})"/></g>`;
+  },
+  miniZaatar(b, s) {
+    return `<g transform="scale(1,.74)">${shadow(44, 14, 34)}<circle r="40" fill="${crust(b)}" stroke="${crustD(b)}" stroke-width="3"/>
+      <circle r="31" fill="${mix('#7a8338', '#566020', b)}"/>${dots(31 + s * 5, 40, 28, 28, 1.6, 3.2, ['#3e4420', '#8e9a42', '#f4ead0'])}</g>`;
+  }
+};
+function minis(kind, b) {
+  const f = PIE[kind];
+  return `<g transform="translate(-92 6)">${f(b, 1)}</g><g transform="translate(92 6)">${f(b, 3)}</g><g transform="translate(0 -14)">${f(b, 2)}</g>`;
+}
+function manoushe(top, b, seed = 7) {
+  const rim = `${shadow(140, 26, 30)}<ellipse rx="136" ry="70" fill="${crust(b)}" stroke="${crustD(b)}" stroke-width="4"/>
+    <ellipse rx="136" ry="70" fill="none" stroke="rgba(255,255,255,${(.18 + .1 * b).toFixed(2)})" stroke-width="3" stroke-dasharray="40 60"/>`;
+  let t = '';
+  if (top === 'zaatar') t = `<ellipse rx="112" ry="56" fill="${mix('#75803a', '#525c21', b)}"/>${dots(seed, 160, 106, 52, 1.6, 3.4, ['#3b411c', '#8f9b45', '#f5ecd2', '#6a7430'])}${dots(seed + 1, 14, 90, 40, 4, 8, ['rgba(255,240,170,.22)'], true)}`;
+  if (top === 'cheese' || top === 'sujuk') t = `<ellipse rx="114" ry="57" fill="${mix('#fbf4da', '#f5d37c', b)}"/>${b > .35 ? dots(seed + 2, 26, 104, 50, 4, 9, ['rgba(181,101,42,' + ((b - .35) * 1.1).toFixed(2) + ')'], true) : ''}`;
+  if (top === 'sujuk') { const R = rng(seed + 9); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .3, d = i % 3 ? 70 : 32, x = Math.cos(a) * d, y = Math.sin(a) * d * .5; t += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="17" ry="9" fill="${mix('#b13a24', '#8a2416', b)}"/><ellipse cx="${(x - 4).toFixed(1)}" cy="${(y - 2).toFixed(1)}" rx="4" ry="2" fill="#f0c6a0" opacity=".7"/>`; } }
+  if (top === 'lahm') t = `<ellipse rx="112" ry="56" fill="${mix('#c25a3c', '#87321e', b)}"/>${dots(seed + 3, 130, 106, 52, 2, 4.6, [mix('#8f3a24', '#5a1d10', b), mix('#e0866a', '#a7442a', b), '#f3e6d0', '#d84a32'])}`;
+  return rim + t;
+}
+function kaak(b) {
+  const c = crust(b), d = crustD(b);
+  return `${shadow(130, 22, 66)}<path fill-rule="evenodd" fill="${c}" stroke="${d}" stroke-width="4" d="M-50 -92a50 46 0 1 0 100 0a50 46 0 1 0 -100 0ZM-27 -96a27 26 0 1 1 54 0a27 26 0 1 1 -54 0Z"/>
+    <path d="M-128 6C-128 -48 -78 -70 0 -70S128 -48 128 6C128 52 82 70 0 70S-128 52 -128 6Z" fill="${c}" stroke="${d}" stroke-width="4"/>
+    <ellipse cx="-30" cy="-30" rx="60" ry="18" fill="rgba(255,255,255,${(.12 + .12 * b).toFixed(2)})"/>
+    ${dots(77, 120, 116, 60, 1.6, 2.6, [mix('#fff8e6', '#f6e3b4', b), '#fffdf4'], true)}
+    <g transform="translate(0 -96)">${dots(78, 26, 44, 40, 1.4, 2.2, [mix('#fff8e6', '#f6e3b4', b)], true)}</g>`;
+}
+function wrap(top, b, r) { // r: 0 flat manoushe .. 1 rolled and wrapped in paper
+  if (r <= 0) return manoushe(top, b);
+  const k = E.inout(clamp(r));
+  const flat = `<g transform="scale(${lerp(1, .25, k)},${lerp(1, .6, k)})" opacity="${(1 - clamp(r * 2.2)).toFixed(2)}">${manoushe(top, b)}</g>`;
+  const fill = top === 'zaatar' ? ['#55602a', '#d23a2a', '#7fb04a', '#f4ead0'] : ['#f6d47a', '#fbf4da', '#e7b85a'];
+  const rolled = `<g opacity="${clamp(r * 2 - .4).toFixed(2)}" transform="translate(${lerp(-60, 0, k)} 0) scale(${lerp(.5, 1, k)})">
+    ${shadow(150, 18, 46)}
+    <rect x="-140" y="-40" width="280" height="80" rx="40" fill="${crust(b)}" stroke="${crustD(b)}" stroke-width="4"/>
+    ${[-90, -50, -10, 30].map(x => `<path d="M${x} -36l26 72" stroke="#7a3f16" stroke-width="7" stroke-linecap="round" opacity=".55"/>`).join('')}
+    <ellipse cx="-138" cy="0" rx="20" ry="40" fill="${crustD(b)}"/><ellipse cx="-138" cy="0" rx="14" ry="32" fill="${fill[0]}"/>
+    ${dots(5, 18, 11, 28, 2, 3.5, fill)}
+    <path d="M40 -42H150a42 42 0 0 1 0 84H40Z" fill="#fbf7ef"/><path d="M40 -42H150a42 42 0 0 1 0 84H40Z" fill="none" stroke="#e6dccb" stroke-width="3"/>
+    <rect x="40" y="-6" width="140" height="12" fill="#C8102F"/></g>`;
+  return flat + rolled;
+}
+function drawItem(kind, b, r = 0) {
+  if (kind.startsWith('mini')) return minis(kind, b);
+  if (kind === 'manZaatar') return manoushe('zaatar', b);
+  if (kind === 'manCheese') return manoushe('cheese', b);
+  if (kind === 'manLahm') return manoushe('lahm', b);
+  if (kind === 'manSujuk') return manoushe('sujuk', b);
+  if (kind === 'kaak') return kaak(b);
+  if (kind === 'wrapZaatar') return wrap('zaatar', b, r);
+  if (kind === 'wrapCheese') return wrap('cheese', b, r);
+  return '';
+}
+const PEEL = `<g><path d="M150 4L720 150" stroke="#7a4a22" stroke-width="26" stroke-linecap="round"/><path d="M150 0L720 146" stroke="#c48a4e" stroke-width="14" stroke-linecap="round"/>
+  <ellipse rx="190" ry="44" fill="url(#wood)" stroke="#7a4a22" stroke-width="5"/><path d="M-150 -6H140M-120 12H120" stroke="#8a5528" stroke-width="3" opacity=".55"/></g>`;
+
+/* ---------- flames: three layers of tongues, each sways on whole-number cycles per loop ---------- */
+function flamesSVG(t, heat) {
+  const base = OV.deckBack + 6, R = rng(4); let out = ['', '', ''];
+  for (let i = 0; i < 13; i++) {
+    const x = 150 + i * 35 + (R() - .5) * 22, w = 60 + R() * 60, k1 = 2 + Math.floor(R() * 4), k2 = 5 + Math.floor(R() * 5), ph = R() * TAU;
+    const h = (70 + R() * 150) * (.55 + .7 * heat) * (1 + .14 * Math.sin(TAU * k1 * t / LOOP * 6 + ph) + .08 * Math.sin(TAU * k2 * t / LOOP * 6 + ph * 2));
+    const sw = 22 * Math.sin(TAU * k1 * t / LOOP * 4 + ph);
+    [[1, '#C8102F'], [.72, '#ff7a1f'], [.42, '#ffd36b']].forEach(([s, c], L) => {
+      const ww = w * s, hh = h * s;
+      out[L] += `<path d="M${(x - ww / 2).toFixed(1)} ${base}C${(x - ww / 2).toFixed(1)} ${(base - hh * .5).toFixed(1)} ${(x + sw - ww * .2).toFixed(1)} ${(base - hh * .72).toFixed(1)} ${(x + sw).toFixed(1)} ${(base - hh).toFixed(1)}C${(x + sw + ww * .2).toFixed(1)} ${(base - hh * .72).toFixed(1)} ${(x + ww / 2).toFixed(1)} ${(base - hh * .5).toFixed(1)} ${(x + ww / 2).toFixed(1)} ${base}Z" fill="${c}"/>`;
+    });
+  }
+  return `<g filter="url(#soft)" opacity="${(.55 + .3 * heat).toFixed(2)}">${out[0]}</g><g opacity=".95">${out[0]}</g><g opacity=".96">${out[1]}</g><g>${out[2]}</g>`;
+}
+
+/* ---------- embers: each one loops a whole number of times in 60 s ---------- */
+const EMB = (() => { const R = rng(21), a = []; for (let i = 0; i < 46; i++) a.push({ x: 120 + R() * 500, k: 3 + Math.floor(R() * 6), ph: R(), sw: 10 + R() * 30, sk: 1 + Math.floor(R() * 4), r: 2 + R() * 3.5, top: 300 + R() * 300, c: ['#F8BF15', '#ff8a2a', '#fff3c4'][Math.floor(R() * 3)] }); return a; })();
+function embersSVG(t, heat) {
+  let s = '';
+  for (const e of EMB) {
+    const u = ((t / LOOP) * e.k + e.ph) % 1, y = 1100 - u * (1100 - e.top), x = e.x + Math.sin(TAU * (t / LOOP) * e.sk * 3 + e.ph * 9) * e.sw;
+    const o = Math.sin(Math.PI * u) * (.35 + .65 * heat);
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(e.r * (1 - u * .6)).toFixed(1)}" fill="${e.c}" opacity="${o.toFixed(2)}"/>`;
+  }
+  return s;
+}
+
+/* ---------- the badge (their logo, traced) ---------- */
+let BADGE = null, BP = [];
+function buildBadge() {
+  const [vx, vy, vw, vh] = LOGO.viewBox;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
+  let h = `<defs><linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="lclip">${LOGO.parts.map(p => `<path d="${p.d}"/>`).join('')}</clipPath>
+    <filter id="lglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="lg">`;
+  for (const p of LOGO.parts) h += `<g data-id="${p.id}"><path d="${p.d}" fill="${p.fill}"/></g>`;
+  h += `</g><g clip-path="url(#lclip)"><rect id="shineR" x="0" y="${vy}" width="70" height="${vh}" fill="url(#shine)" transform="skewX(-20)"/></g>`;
+  svg.innerHTML = h; $('badgeBox').appendChild(svg); BADGE = svg;
+  const grpOrder = g => LOGO.parts.filter(p => p.group === g).sort((a, b) => a.bbox[0] - b.bbox[0]);
+  const R = rng(99);
+  const idx = {}; ['bricks', 'furon', 'bayroot', 'tag'].forEach(g => grpOrder(g).forEach((p, i) => idx[p.id] = i));
+  BP = LOGO.parts.map(p => ({ p, g: svg.querySelector(`[data-id="${p.id}"]`), i: idx[p.id] || 0, cx: (p.bbox[0] + p.bbox[2]) / 2, cy: (p.bbox[1] + p.bbox[3]) / 2, die: 58.15 + R() * 1.05 }));
+}
+function partState(t, q) {
+  const { p, i } = q; let s = 1, o = 1, dx = 0, dy = 0, r = 0, sx = 1, sy = 1;
+  const at = (t0, d) => clamp((t - t0) / d);
+  switch (p.group) {
+    case 'bricks': { const k = at(.18 + i * .055, .4); s = E.back(k); o = clamp(k * 3); r = (1 - k) * -40; dy = (1 - E.out(k)) * -30; break; }
+    case 'sides': { const k = at(.8, .4); sx = E.back(k); o = clamp(k * 3); break; }
+    case 'fire': { const k = at(.6, .5); s = E.back(k); o = clamp(k * 3);
+      sy = 1 + .1 * Math.sin(TAU * 18 * t / LOOP * 2) + .05 * Math.sin(TAU * 53 * t / LOOP); sx = 1 - .05 * Math.sin(TAU * 18 * t / LOOP * 2); break; }
+    case 'furon': { const k = at(1.0 + i * .08, .42); s = lerp(1.8, 1, E.out(k)); o = clamp(k * 2.5); dy = (1 - E.out(k)) * -50; break; }
+    case 'bayroot': { const k = at(1.4 + i * .05, .38); s = E.back(k); o = clamp(k * 3); break; }
+    case 'rays': { const k = at(1.72, .35); sx = E.out(k); o = clamp(k * 3); break; }
+    case 'tag': { const k = at(1.82 + i * .024, .32); dy = (1 - E.out(k)) * 22; o = clamp(k * 2); break; }
+    case 'tree': { const k = at(2.2, .5); s = E.back(k); r = (1 - k) * -35; o = clamp(k * 3); break; }
+  }
+  if (t > 58) { const k = E.in(at(q.die, .55)); o *= 1 - k; dy -= k * 70; s *= 1 - .6 * k; r += k * 50 * (q.cx > 256 ? 1 : -1); }
+  return { s, o, dx, dy, r, sx, sy };
+}
+function placeBadge(t) {
+  const [vx, vy, vw, vh] = LOGO.viewBox, ar = vh / vw;
+  const k = kf(t, [[0, 0], [3.0, 0], [3.8, 1], [56.85, 1], [57.65, 0], [60, 0]]);
+  const big = { w: 860, x: 110, y: 960 - 860 * ar / 2 }, sm = { w: 370, x: 355, y: 34 };
+  const w = lerp(big.w, sm.w, k), x = lerp(big.x, sm.x, k), y = lerp(big.y, sm.y, k) - Math.sin(Math.PI * k) * 60;
+  Object.assign(BADGE.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: w * ar + 'px' });
+  for (const q of BP) {
+    const st = partState(t, q);
+    q.g.setAttribute('opacity', st.o.toFixed(3));
+    q.g.setAttribute('transform', `translate(${q.cx + st.dx} ${q.cy + st.dy}) rotate(${st.r.toFixed(2)}) scale(${(st.s * st.sx).toFixed(3)} ${(st.s * st.sy).toFixed(3)}) translate(${-q.cx} ${-q.cy})`);
+  }
+  // shine: once as it lands, then once per oven cycle
+  const sh = [2.45, 3.9, 16.9, 29.9, 42.9].map(s0 => clamp((t - s0) / .75)).find(v => v > 0 && v < 1);
+  $('shineR').setAttribute('x', sh ? (vx - 120 + sh * (vw + 260)).toFixed(1) : -9999);
+  const glow = .5 + .5 * Math.sin(TAU * 6 * t / LOOP);
+  $('lg').setAttribute('filter', k > .5 && k < 1.01 ? 'url(#lglow)' : '');
+  $('lg').style.opacity = 1; BADGE.style.filter = `drop-shadow(0 0 ${(8 + 14 * glow).toFixed(1)}px rgba(255,106,26,${(.25 + .25 * glow).toFixed(2)}))`;
+}
+
+/* ---------- the clip window: their own footage and photos, whole frames only ---------- */
+const MEDIA = S.media.map(m => m.clip ? { ...m, src: i => `media/clip/${m.clip}/${String(i % m.n + 1).padStart(3, '0')}.jpg` } : m);
+async function setImg(el, src) { if (el.getAttribute('src') !== src) { el.src = src; try { await el.decode(); } catch (e) {} } }
+async function mediaAt(t) {
+  const seg = 15, k = Math.floor(t / seg), u = t - k * seg, A = MEDIA[k % 2], B = MEDIA[(k + 1) % 2];
+  const frame = (m, tt) => m.clip ? m.src(Math.floor(tt * FPS_CLIP)) : m.img;
+  const fade = clamp((u - (seg - .7)) / .7);
+  const kb = (tt, on) => `scale(${(1.04 + .06 * ((tt % seg) / seg)).toFixed(4)})`;
+  await Promise.all([setImg($('wa'), frame(A, u)), setImg($('wb'), frame(B, Math.max(0, u - (seg - .7))))]);
+  $('wa').style.opacity = 1; $('wb').style.opacity = fade.toFixed(3);
+  $('wa').style.transform = kb(u); $('wb').style.transform = 'scale(1.04)';
+}
+
+/* ---------- the oven cycle: 4 bakes of 13 s between the doors opening and closing ---------- */
+const C0 = 4, CL = 13;
+const POS = { offR: [1300, 548, 1], front: [360, 548, 1], lift: [360, 520, 1.12], inside: [360, 478, .6], offBR: [1400, 640, 1], offL: [-420, 548, 1] };
+function pv(t, keys) { const xs = keys.map(([tt, p, e]) => [tt, POS[p][0], e]), ys = keys.map(([tt, p, e]) => [tt, POS[p][1], e]), ss = keys.map(([tt, p, e]) => [tt, POS[p][2], e]); return [kf(t, xs), kf(t, ys), kf(t, ss)]; }
+function heroAt(t) {
+  const c = Math.floor((t - C0) / CL), u = t - C0 - c * CL, live = c >= 0 && c < 4;
+  const F = live ? S.feature[c] : null;
+  let heat = .45;
+  if (live) heat += .55 * win(u, 2.3, 7.6, .6);
+  // peel and item
+  let peel = null, item = null, b = 0, rr = 0, inside = false, bob = 0, rot = 0;
+  if (live) {
+    peel = pv(u, [[0, 'offR', 'out'], [1.3, 'front'], [2.3, 'inside', 'in'], [2.9, 'offBR'], [7.2, 'offBR', 'out'], [8.0, 'inside'], [9.0, 'lift'], [11.9, 'lift', 'in'], [12.9, 'offL']]);
+    if (u < 2.3) item = peel; else if (u < 8.0) { item = POS.inside.slice(); inside = true; } else item = peel;
+    b = clamp((u - 2.6) / 4.6);
+    if (F[1].startsWith('wrap')) rr = clamp((u - 9.2) / .9);
+    bob = u > 9 && u < 11.9 ? Math.sin((u - 9) * 5) * 6 * Math.exp(-(u - 9) * 1.2) : 0;
+    rot = u > 9 && u < 11.9 ? Math.sin((u - 9) * 4) * 3 * Math.exp(-(u - 9)) : 0;
+  }
+  $('flames').innerHTML = flamesSVG(t, heat);
+  $('backglow').setAttribute('opacity', (.35 + .45 * heat).toFixed(2));
+  $('halo').setAttribute('opacity', (.15 + .3 * heat).toFixed(2));
+  $('glow').style.opacity = (.35 + .5 * heat).toFixed(2);
+  $('deckglow').setAttribute('opacity', (.3 + .6 * heat).toFixed(2));
+  const it = item && F ? `<g transform="translate(${item[0].toFixed(1)} ${(item[1] - 14 + bob).toFixed(1)}) scale(${item[2].toFixed(3)}) rotate(${rot.toFixed(2)})"${inside ? ` style="filter:sepia(.25) saturate(1.3) brightness(${(.78 + .12 * Math.sin(TAU * t)).toFixed(2)})"` : ''}>${drawItem(F[1], b, rr)}</g>` : '';
+  $('inner').innerHTML = inside ? it : '';
+  $('front').innerHTML = !inside ? it : '';
+  $('peel').innerHTML = peel ? `<g transform="translate(${peel[0].toFixed(1)} ${(peel[1] + 24).toFixed(1)}) scale(${peel[2].toFixed(3)})">${PEEL}</g>` : '';
+  // the peel sits under the food: move it below the front item in z
+  if (peel) $('hero').insertBefore($('peel'), $('front'));
+  // steam
+  let st = '';
+  if (live && u > 8.6 && u < 12.2) for (let i = 0; i < 4; i++) {
+    const k = ((u - 8.6) / 1.6 + i * .25) % 1, x = POS.lift[0] - 75 + i * 50, y0 = POS.lift[1] - 70;
+    const o = Math.sin(Math.PI * k) * win(u, 8.6, 12.2, .5) * .7;
+    st += `<path d="M${x} ${y0 - k * 160}c-14 -20 14 -36 0 -56s14 -36 0 -56" stroke-width="${(10 - k * 6).toFixed(1)}" opacity="${o.toFixed(2)}"/>`;
+  }
+  $('steam').innerHTML = st;
+  // sticker with the item's name
+  const sk = live ? win(u, 9.15, 11.8, .01) : 0;
+  if (sk > 0) {
+    const name = ROWS[F[0]].querySelector('b').textContent, p = pop(u, 9.15, .5), out = clamp((u - 11.45) / .35);
+    $('stickT').textContent = name;
+    const w = Math.max(300, 26 * name.length + 60); $('stick').querySelector('rect').setAttribute('x', -w / 2); $('stick').querySelector('rect').setAttribute('width', w);
+    $('stick').querySelectorAll('rect')[1].setAttribute('x', -w / 2 + 8); $('stick').querySelectorAll('rect')[1].setAttribute('width', w - 16);
+    $('stick').style.display = '';
+    $('stick').setAttribute('transform', `translate(360 ${170 - out * 30}) rotate(${-6 + (1 - p) * 20}) scale(${(p * (1 - out)).toFixed(3)})`);
+  } else $('stick').style.display = 'none';
+  return { heat, c, u, live };
+}
+
+/* ---------- render ---------- */
+async function render(t) {
+  t = ((t % LOOP) + LOOP) % LOOP;
+  // doors
+  const open = kf(t, [[0, 0], [3.05, 0], [3.8, 1], [56.8, 1], [57.5, 0], [60, 0]]);
+  $('doorL').style.transform = `translateX(${(-560 * open).toFixed(1)}px)`;
+  $('doorR').style.transform = `translateX(${(560 * open).toFixed(1)}px)`;
+  placeBadge(t);
+  const H = heroAt(t);
+  $('embers').innerHTML = embersSVG(t, H.heat);
+  // the hero arch builds in: bricks pop as the doors open
+  hero.querySelectorAll('.bk').forEach((el, i) => { const k = pop(t, 3.35 + i * .02, .4); el.style.transform = `scale(${k.toFixed(3)})`; el.style.transformBox = 'fill-box'; el.style.transformOrigin = '50% 50%'; });
+  // title letters drop in, then hop in a wave each time something comes out of the oven
+  CH.forEach((ch, i) => {
+    const k = clamp((t - (3.5 + i * .05)) / .5);
+    let dy = (1 - E.back(k)) * -120, r = (1 - k) * (i % 2 ? 14 : -14);
+    for (const tm of [13.2, 26.2, 39.2, 52.2]) dy -= 26 * Math.sin(Math.PI * clamp((t - (tm + i * .055)) / .38));
+    ch.style.transform = `translateY(${dy.toFixed(1)}px) rotate(${r.toFixed(1)}deg)`; ch.style.opacity = clamp(k * 3).toFixed(2);
+  });
+  const sk = clamp((t - 4.0) / .5);
+  $('sub').style.opacity = sk; $('sub').style.transform = `translateY(${((1 - E.out(sk)) * 24).toFixed(1)}px)`;
+  $('rule').style.transform = `scaleX(${E.out(clamp((t - 4.1) / .6)).toFixed(3)})`;
+  // clip window rises in
+  const wk = clamp((t - 3.9) / .7);
+  $('win').style.transform = `translateY(${((1 - E.back(wk)) * 120).toFixed(1)}px) scale(${lerp(.85, 1, E.out(wk)).toFixed(3)})`; $('win').style.opacity = clamp(wk * 3);
+  $('cap2').style.opacity = clamp((t - 4.4) / .5);
+  await mediaAt(t);
+  // menu rows slide in
+  ROWS.forEach((r, i) => { const k = clamp((t - (4.0 + i * .1)) / .55); r.style.transform = `translateX(${((1 - E.out(k)) * -80).toFixed(1)}px)`; r.style.opacity = clamp(k * 2).toFixed(2); });
+  document.querySelectorAll('#menu .gh, #menu .chips, #menu .note').forEach((g, i) => { const k = clamp((t - (4.0 + i * .2)) / .6); g.style.opacity = k.toFixed(2); g.style.transform = `translateY(${((1 - E.out(k)) * 20).toFixed(1)}px)`; });
+  // highlight follows the oven
+  const hlEl = $('hl');
+  if (H.live || (H.c === 4 && H.u < .6)) {
+    const cur = S.feature[Math.min(H.c, 3)][0], prev = H.c > 0 ? S.feature[H.c - 1][0] : cur;
+    const k = H.c === 0 ? 1 : E.inout(clamp(H.u / .7));
+    const y = lerp(ROWY[prev][0], ROWY[cur][0], k), h = lerp(ROWY[prev][1], ROWY[cur][1], k), x = lerp(ROWY[prev][2], ROWY[cur][2], k), w = lerp(ROWY[prev][3], ROWY[cur][3], k);
+    hlEl.style.left = (x - 18) + 'px'; hlEl.style.width = (w + 36) + 'px';
+    const o = H.c === 0 ? clamp(H.u / .5) : H.c === 4 ? 1 - clamp(H.u / .5) : 1;
+    Object.assign(hlEl.style, { top: (y - 2) + 'px', height: (h + 4) + 'px', opacity: o.toFixed(2) });
+    ROWS.forEach((r, i) => r.classList.toggle('on', i === cur && o > .5));
+    const pulse = H.u > 9.1 && H.u < 11.8 ? 1 + .012 * Math.sin((H.u - 9.1) * 9) : 1;
+    hlEl.style.transform = `scale(${pulse.toFixed(4)})`;
+  } else { hlEl.style.opacity = 0; ROWS.forEach(r => r.classList.remove('on')); }
+  // ribbon with their line, once mid loop
+  const rb = kf(t, [[0, -1300], [32.6, -1300, 'out'], [33.3, 0], [36.2, 0, 'in'], [36.9, 1300], [60, 1300]]);
+  $('ribbon').style.transform = `translateX(${rb.toFixed(1)}px) rotate(-3deg)`;
+  // ticker and brick shine
+  const n = Math.max(1, Math.round(120 * LOOP / TKW));
+  $('tr').style.transform = `translateX(${(-((t / LOOP) * n % 1) * TKW).toFixed(1)}px)`;
+  $('bshine').setAttribute('x', (-300 + ((t / LOOP * 5) % 1) * 1700).toFixed(1));
+}
+window.renderAt = render;
+
+/* ---------- boot ---------- */
+if (qs.has('cap')) document.body.classList.add('cap');
+else {
+  const fitStage = () => { const sc = Math.min(innerWidth / 1080, innerHeight / 1920); $('stage').style.transform = `translate(-50%,-50%) scale(${sc})`; };
+  fitStage(); addEventListener('resize', fitStage);
+}
+(async () => {
+  LOGO = window.PARTS;
+  buildBadge(); buildTicker();
+  await document.fonts.ready;
+  layout(); buildTicker();
+  // warm up this screen's footage so the recording never waits on a decode
+  const pre = []; for (const m of MEDIA) { if (m.clip) for (let i = 0; i < m.n; i++) pre.push(m.src(i)); else pre.push(m.img); }
+  await Promise.all(pre.map(s => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = s; })));
+  await render(+(qs.get('t')) || 0);
+  window.__ready = true;
+  if (!qs.has('cap') && !qs.has('still')) {
+    const t0 = performance.now() - (+(qs.get('t')) || 0) * 1000; let busy = false;
+    const loop = now => { if (!busy) { busy = true; render((now - t0) / 1000).then(() => busy = false); } requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>
