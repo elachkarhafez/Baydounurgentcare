@@ -7,8 +7,10 @@
 <title>Furon Bayroot TV</title>
 <!--
   Furon Bayroot in-store TV menus. Three portrait screens (1080x1920): ?tv=1 pies, ?tv=2 manakish, ?tv=3 wraps & kaak.
-  ?t=12 starts the live preview at 12 s. Everything that moves is a function of t (0..LOOP) so render.js can record a
-  seamless 60 s loop: four featured items, 15 s each, crossfade in the photo panel while their menu row is lit (record at 60 fps).
+  ?t=12 starts the live preview at 12 s. Everything that moves is a function of t (0..LOOP) so render/make-videos.sh can
+  record a seamless 60 s loop at 60 fps.
+  Look: their dining room (cream walls, gold cedar and serif lettering, black ceiling with gold light lines) and their logo red.
+  The arch window plays their own oven/pies footage and real DoorDash photos; the red bar sits on the item in the window.
   Menu names, prices and photos live in SCREENS below. They come from the DoorDash menu read on 2026-12-06
   (furonbayroot/render/doordash-menu.json). DoorDash prices can be higher than in-store: confirm with the owner and
   edit the numbers here (second number = the Large price).
@@ -16,214 +18,190 @@
 <style>
 @font-face{font-family:'Source Serif 4';src:url(media/ss4-opsz-normal.woff2) format('woff2');font-weight:200 900;font-style:normal;font-display:block}
 @font-face{font-family:'Source Serif 4';src:url(media/ss4-wght-italic.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:block}
-:root{--char:#1C1D24;--char3:#14151a;--red:#C8102F;--red2:#B4163A;--gold:#F8BF15;--mute:rgba(255,255,255,.62)}
+/* cream: their dining room wall · ink: their black ceiling and storefront · gold: the cedar and wall lettering · red: the logo */
+:root{--cream:#f4ead5;--ink:#141416;--gold:#ad802c;--gold2:#e4af61;--red:#C8102F;--red2:#a90d27}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#0b0b0e;height:100%;overflow:hidden}
-.stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;background:var(--char);color:#fff;font-family:'Source Serif 4',Georgia,serif;overflow:hidden;font-feature-settings:"lnum" 1,"tnum" 1}
+.stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;background:var(--cream);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;overflow:hidden;font-feature-settings:"lnum" 1,"tnum" 1}
 body.cap .stage{left:0;top:0;transform:none!important}
 .abs{position:absolute}
-.bg{inset:0;background:radial-gradient(110% 40% at 50% 0%,#2a2b35 0,var(--char) 70%),var(--char)}
 
-/* header */
-.logo{left:405px;top:30px;width:270px}
+/* black bands top and bottom, with the gold light line from their ceiling */
+.band{left:0;width:1080px;background:var(--ink)}
+.band.top{top:0;height:250px}
+.band.bot{top:1832px;height:88px;display:flex;align-items:center;justify-content:center}
+.led{left:0;width:1080px;height:4px;background:var(--gold2);box-shadow:0 0 14px 2px rgba(228,175,97,.55);overflow:hidden}
+.led.top{top:248px}.led.bot{top:1830px}
+.led i{position:absolute;top:0;width:220px;height:4px;background:linear-gradient(90deg,transparent,#fff6dc,transparent)}
+.logo{left:410px;top:32px;width:260px}
 .logo svg{display:block;width:100%;height:auto}
-.title{left:0;right:0;top:238px;text-align:center;font-weight:800;font-size:88px;line-height:1;letter-spacing:-.01em;white-space:nowrap}
-.sub{left:0;right:0;top:340px;text-align:center;font:italic 600 36px/1 'Source Serif 4';color:var(--gold)}
-.rule{left:480px;top:394px;width:120px;height:3px;background:var(--red)}
+.fl{display:flex;align-items:center;gap:22px;white-space:nowrap;font:700 25px/1 'Source Serif 4';letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);transform-origin:50% 50%}
+.fl em{font-style:normal;opacity:.55}
 
-/* featured photo */
-.hero{left:56px;top:424px;width:968px;height:560px;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 2px rgba(248,191,21,.35),0 30px 60px -24px rgba(0,0,0,.8)}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,opacity}
-.shade{position:absolute;left:0;right:0;bottom:0;height:240px;background:linear-gradient(180deg,transparent,rgba(12,12,16,.82))}
-.fcap{position:absolute;left:40px;right:220px;bottom:34px;will-change:transform,opacity}
-.fcap b{display:block;font-weight:800;font-size:56px;line-height:1.02;letter-spacing:-.005em}
-.fcap span{display:block;margin-top:10px;font-weight:700;font-size:36px;color:var(--gold)}
-.fcap span i{font-style:normal;color:#fff;opacity:.85}
-.dots{position:absolute;right:40px;bottom:46px;display:flex;gap:10px}
-.dots i{display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
-.dots i b{display:block;height:100%;width:0;background:var(--gold)}
+/* title and the arch window */
+.head{left:64px;top:304px;width:580px}
+.title{font-weight:800;font-size:100px;line-height:.98;letter-spacing:.01em;text-transform:uppercase}
+.sub{margin-top:22px;font:italic 600 36px/1.15 'Source Serif 4';color:var(--gold)}
+.arch{left:690px;top:292px;width:326px;height:410px}
+.arch .win{position:absolute;inset:0;border-radius:163px 163px 10px 10px;overflow:hidden;background:#2a2016}
+.arch .win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,opacity}
+.arch .ring{position:absolute;inset:-11px;border-radius:174px 174px 16px 16px;border:2px solid var(--gold);pointer-events:none}
 
 /* menu */
-.menu{left:56px;top:1020px;width:968px;height:778px}
-.fit{position:absolute;left:0;top:0;width:968px;transform-origin:0 0}
-.hl{position:absolute;border-radius:14px;background:linear-gradient(90deg,var(--red),var(--red2));box-shadow:inset 6px 0 0 var(--gold)}
-.grp{position:relative}
-.grp+.grp{margin-top:18px}
-.grp.c2{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
-.grp.c2 .gh{grid-column:1/-1}
-.grp.c2 .row:nth-last-child(-n+2){border-bottom:0}
-#menu.split{display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
-#menu.split .grp+.grp{margin-top:0}
-#menu.split .note{grid-column:1/-1}
-.gh{font:italic 800 44px/1 'Source Serif 4';color:var(--gold);padding:6px 0 10px;display:flex;align-items:center;gap:16px}
-.gh::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,rgba(248,191,21,.5),transparent)}
-.row{position:relative;display:flex;align-items:center;gap:18px;padding:13px 0;border-bottom:2px solid rgba(255,255,255,.09)}
-.row:last-child{border-bottom:0}
-.nm{flex:1;min-width:0}
-.nm b{display:block;font-weight:700;font-size:44px;line-height:1.04}
-.pr{transform-origin:100% 50%;font-weight:800;font-size:44px;color:var(--gold);white-space:nowrap;text-align:right;min-width:118px}
-.pr.l{color:#fff;opacity:.9}
-.pr.no{opacity:.35}
-.lab{display:flex;justify-content:flex-end;gap:18px;padding:0 0 2px;font:italic 600 28px/1 'Source Serif 4';color:var(--mute)}
-.lab span{min-width:118px;text-align:right}
-.row.on .pr{color:#fff}
-.row.on .pr.l{color:var(--gold);opacity:1}
-.note{font:italic 600 32px/1.2 'Source Serif 4';color:var(--gold);padding-top:14px;text-align:center}
-
-/* footer */
-.foot{left:0;top:1824px;width:1080px;height:96px;background:var(--red);box-shadow:inset 0 3px 0 var(--gold);display:flex;align-items:center;justify-content:center}
-.fl{display:flex;align-items:center;gap:26px;white-space:nowrap;font:700 34px/1 'Source Serif 4';transform-origin:50% 50%}
-.fl svg{width:30px;height:36px;flex:none}
-.wm{right:26px;top:24px;font:600 20px/1 'Source Serif 4';letter-spacing:.04em;color:rgba(255,255,255,.34)}
-.wm b{font-weight:800;color:rgba(255,255,255,.5)}
+.menu{left:64px;top:742px;width:952px;height:1068px}
+.fit{position:absolute;left:0;top:0;width:952px;transform-origin:0 0}
+.hl{position:absolute;border-radius:12px;background:linear-gradient(90deg,var(--red),var(--red2));box-shadow:0 12px 30px -14px rgba(169,13,39,.7)}
+.grp+.grp{margin-top:30px}
+.gh{display:flex;align-items:flex-end;gap:18px;padding-bottom:12px;margin-bottom:6px;border-bottom:2px solid var(--gold)}
+.gh b{flex:1;font-weight:800;font-size:38px;line-height:1;letter-spacing:.12em;text-transform:uppercase}
+.gh span{min-width:150px;text-align:right;font:italic 700 27px/1 'Source Serif 4';color:var(--gold)}
+.row{position:relative;display:flex;align-items:center;gap:18px;padding:11px 0}
+.nm{flex:1;min-width:0;font-weight:600;font-size:46px;line-height:1.05}
+.pr{min-width:150px;text-align:right;font-weight:700;font-size:46px;white-space:nowrap;transform-origin:100% 50%}
+.pr.no{opacity:.3}
+.note{margin-top:26px;text-align:center;font:italic 600 32px/1.2 'Source Serif 4';color:var(--gold)}
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
-  <div class="abs bg"></div>
+  <div class="abs band top"></div>
   <div class="abs logo" id="logo"></div>
-  <div class="abs title" id="title"></div>
-  <div class="abs sub" id="sub"></div>
-  <div class="abs rule"></div>
-  <div class="abs hero"><img id="wa" alt=""><img id="wb" alt=""><div class="shade"></div><div class="fcap" id="cap"></div><div class="dots" id="dots"></div></div>
+  <div class="abs led top" id="ledT"><i></i></div>
+  <div class="abs head"><div class="title" id="title"></div><div class="sub" id="sub"></div></div>
+  <div class="abs arch"><div class="win"><img id="wa" alt=""><img id="wb" alt=""></div><div class="ring"></div></div>
   <div class="abs menu" id="menuBox"><div class="fit" id="fit"><div class="hl" id="hl"></div><div id="menu"></div></div></div>
-  <div class="abs foot"><div class="fl" id="fl"></div></div>
-  <div class="abs wm">ElaSystems <b>@ela.systems</b></div>
+  <div class="abs led bot" id="ledB"><i></i></div>
+  <div class="abs band bot"><div class="fl" id="fl"></div></div>
 </div>
 <script src="media/parts.js"></script>
 <script>
 /* ---------- the three screens: the real menu from DoorDash, prices in dollars ---------- */
-// feature: [row index across the screen's groups, photo in media/photo]
+// slots play in order in the arch: { row: index across the screen's items, img: photo in media/photo } or { clip, n: frames }
+// (their own footage, 30 fps). Photos are real ones only; the wraps photos on DoorDash look like stock, so they are not used.
 const SCREENS = {
   1: { title: 'Pies', sub: 'Mini and large, baked fresh here',
        groups: [
-         { title: 'Large pies', cols: 2, items: [
-           ['Pepperoni Roll', 6.50], ['Pizza', 5.50], ['Broccoli and cheese', 2.50], ['Spinach', 3.50], ['Zaatar (Thyme)', 2.50],
-           ['Turkey Roll', 6.50], ['Sojok', 3.50], ['Labne & Zaatar', 3.50], ['Meat', 3.50], ['Sambosik', 3.50]] },
-         { title: 'Mini pies', cols: 2, items: [
+         { title: 'Large pies', items: [
+           ['Meat', 3.50], ['Spinach', 3.50], ['Sojok', 3.50], ['Sambosik', 3.50], ['Labne & Zaatar', 3.50], ['Broccoli and cheese', 2.50],
+           ['Zaatar (Thyme)', 2.50], ['Pizza', 5.50], ['Pepperoni Roll', 6.50], ['Turkey Roll', 6.50]] },
+         { title: 'Mini pies', items: [
            ['Small meat pies', 3.00], ['Pizza veggie', 3.00], ['Cheese Sambosi', 2.00]] }],
        note: 'Ordering for a party? Call ahead 313-777-1177',
-       feature: [[8, 'large-pies-meat'], [3, 'large-pies-spinach'], [2, 'large-pies-broccoli-and-cheese'], [12, 'mini-pies-cheese-sambosi']] },
+       slots: [{ clip: 'pies', n: 195 }, { row: 0, img: 'large-pies-meat' }, { row: 5, img: 'large-pies-broccoli-and-cheese' }, { row: 11, img: 'mini-pies-pizza-veggie' }] },
   2: { title: 'Manakish', sub: 'Best Manooshi in Dearborn',
-       groups: [{ cols: 2, items: [
-         ['Meat', 7.00, 9.00], ['Akawi Cheese', 6.50, 8.00], ['Cheese', 6.50, 7.50], ['Cheese with Sojok', 8.00, 9.00],
-         ['Zaatar (Thyme)', 4.50, 5.50], ['½ Zaatar, ½ Cheese', 7.50, 9.00], ['Sojok with Veggie', 7.50, 9.50], ['Kishek', 5.50, 6.50],
-         ['Cheese with Pepperoni', 8.00, 9.00], ['Sojok', 6.50, 8.50], ['Veggie', 5.00, 6.50], ['Kafta', 6.50, 7.50],
+       groups: [{ items: [
+         ['Meat', 7.00, 9.00], ['Akawi Cheese', 6.50, 8.00], ['Cheese', 6.50, 7.50], ['Zaatar (Thyme)', 4.50, 5.50],
+         ['½ Zaatar, ½ Cheese', 7.50, 9.00], ['Kafta', 6.50, 7.50], ['Sojok', 6.50, 8.50], ['Cheese with Sojok', 8.00, 9.00],
+         ['Sojok with Veggie', 7.50, 9.50], ['Kishek', 5.50, 6.50], ['Veggie', 5.00, 6.50], ['Cheese with Pepperoni', 8.00, 9.00],
          ['Pizza with Veggie', 7.50, 9.50], ['Pizza with Pepperoni', 8.00, 10.50]] }],
-       feature: [[1, 'manakish-akawi-cheese'], [0, 'manakish-meat'], [5, 'manakish-half-zaatar-half-cheese'], [9, 'manakish-sojok']] },
-  3: { title: 'Wraps & Kaak', sub: 'Rolled and toasted to order', split: 1,
+       slots: [{ clip: 'oven', n: 150 }, { row: 0, img: 'manakish-meat' }, { row: 4, img: 'manakish-half-zaatar-half-cheese' }, { row: 5, img: 'manakish-kafta' }] },
+  3: { title: 'Wraps & Kaak', sub: 'Rolled and toasted to order',
        groups: [
          { title: 'Wraps', items: [
            ['Sojok Wrap', 10.00, 14.00], ['Kafta Wrap', 11.00, 15.00], ['Bastirma Wrap', 11.00, 15.00], ['Chicken Wrap', 10.00, 14.00],
-           ['Labne Wrap', 6.50, null], ['Meat Wrap', 9.00, 12.00], ['Turkey Wrap', 10.00, 14.00]] },
+           ['Meat Wrap', 9.00, 12.00], ['Turkey Wrap', 10.00, 14.00], ['Labne Wrap', 6.50, null]] },
          { title: 'Kaak', items: [
-           ['Labne with Veggie', 10.50], ['Turkey with Veggie', 13.50], ['Kafta with Veggie', 15.00], ['Sojok with Veggie', 14.00],
-           ['Zaatar with Veggie', 9.50], ['Zaatar with Cheese', 8.50], ['Zaatar', 7.50], ['Picon', 9.50],
-           ['Chicken with Veggie', 12.00], ['Cheese with Zaatar', 10.00], ['Cheese', 9.50]] }],
-       feature: [[1, 'wraps-kafta-wrap'], [13, 'kaak-zaatar'], [0, 'wraps-sojok-wrap'], [15, 'kaak-chicken-with-veggie']] }
+           ['Zaatar', 7.50], ['Cheese', 9.50], ['Zaatar with Cheese', 8.50], ['Cheese with Zaatar', 10.00], ['Picon', 9.50],
+           ['Zaatar with Veggie', 9.50], ['Labne with Veggie', 10.50], ['Chicken with Veggie', 12.00], ['Turkey with Veggie', 13.50],
+           ['Sojok with Veggie', 14.00], ['Kafta with Veggie', 15.00]] }],
+       slots: [{ row: 7, img: 'kaak-zaatar' }, { row: 8, img: 'kaak-cheese' }, { row: 13, img: 'kaak-labne-with-veggie' }, { row: 17, img: 'kaak-kafta-with-veggie' }] }
 };
 const FOOT = ['6055 Greenfield Rd, Dearborn', '313-777-1177', '@furon.bayroot'];
 
 const qs = new URLSearchParams(location.search), TV = +(qs.get('tv') || 1), S = SCREENS[TV] || SCREENS[1];
-const LOOP = 60, N = S.feature.length, CL = LOOP / N, XF = 1.2, NS = 'http://www.w3.org/2000/svg';
+const LOOP = 60, CLIP_FPS = 30, XF = 1.1, NS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * k;
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-const out = x => 1 - Math.pow(1 - x, 3);
-const $p = v => '$' + Number(v).toFixed(2);
+const money = v => Number(v).toFixed(2);
 
-/* ---------- header ---------- */
+/* ---------- slot timing: footage plays once at its own length, photos share the rest of the minute ---------- */
+const SL = S.slots, NSL = SL.length;
+(function times() {
+  const clipLen = s => s.n / CLIP_FPS - XF; // the clip is still running under the next crossfade
+  const fixed = SL.filter(s => s.clip).reduce((a, s) => a + clipLen(s), 0), photos = SL.filter(s => !s.clip).length;
+  let t = 0; for (const s of SL) { s.dur = s.clip ? clipLen(s) : (LOOP - fixed) / photos; s.t0 = t; t += s.dur; }
+})();
+const slotAt = t => { let i = NSL - 1; while (i > 0 && SL[i].t0 > t) i--; return i; };
+
+/* ---------- header, footer ---------- */
 $('title').textContent = S.title; $('sub').textContent = S.sub;
 let LOGO_VB = [0, 0, 1, 1];
 function buildLogo() {
-  const L = window.PARTS, [vx, vy, vw, vh] = L.viewBox;
-  $('logo').innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" xmlns="${NS}"><defs><linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="lclip">${L.parts.map(p => `<path d="${p.d}"/>`).join('')}</clipPath></defs>${L.parts.map(p => `<path d="${p.d}" fill="${p.fill}"/>`).join('')}<g clip-path="url(#lclip)"><rect id="shineR" x="-9999" y="${vy}" width="60" height="${vh}" fill="url(#shine)" transform="skewX(-18)"/></g></svg>`;
-  LOGO_VB = L.viewBox;
-  const c = L.parts.find(p => p.id === 'cedar'), [x0, y0, x1, y1] = c.bbox;
-  const cedar = `<svg viewBox="${x0 - 2} ${y0 - 2} ${x1 - x0 + 4} ${y1 - y0 + 4}"><path d="${c.d}" fill="#fff"/></svg>`;
-  $('fl').innerHTML = FOOT.map(esc).map(s => `<span>${s}</span>`).join(cedar);
+  const L = window.PARTS, [vx, vy, vw, vh] = L.viewBox; LOGO_VB = L.viewBox;
+  $('logo').innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" xmlns="${NS}"><defs><linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="lclip">${L.parts.map(p => `<path d="${p.d}"/>`).join('')}</clipPath></defs>${L.parts.map(p => `<path d="${p.d}" fill="${p.fill}"/>`).join('')}<g clip-path="url(#lclip)"><rect id="shineR" x="-9999" y="${vy}" width="60" height="${vh}" fill="url(#shine)" transform="skewX(-18)"/></g></svg>`;
+  $('fl').innerHTML = FOOT.map(s => `<span>${esc(s)}</span>`).join('<em>&bull;</em>');
 }
 
 /* ---------- menu ---------- */
-let ROWS = [], ROW_ITEMS = [];
+let ROWS = [];
 (function buildMenu() {
   let h = '';
   for (const g of S.groups) {
     const two = g.items.some(it => it[2] != null);
-    h += `<section class="grp${g.cols ? ' c2' : ''}">` + (g.title ? `<div class="gh">${esc(g.title)}</div>` : '');
-    if (two) h += `<div class="lab"><span>Regular</span><span>Large</span></div>`.repeat(g.cols || 1);
-    h += g.items.map(([n, p, l]) => `<div class="row"><div class="nm"><b>${esc(n)}</b></div><div class="pr">${$p(p)}</div>${two ? `<div class="pr l${l == null ? ' no' : ''}">${l == null ? '&ndash;' : $p(l)}</div>` : ''}</div>`).join('');
+    h += `<section class="grp">`;
+    if (g.title || two) h += `<div class="gh"><b>${esc(g.title || '')}</b>${two ? '<span>Regular</span><span>Large</span>' : ''}</div>`;
+    h += g.items.map(([n, p, l]) => `<div class="row"><div class="nm">${esc(n)}</div><div class="pr">${money(p)}</div>${two ? `<div class="pr${l == null ? ' no' : ''}">${l == null ? '&ndash;' : money(l)}</div>` : ''}</div>`).join('');
     h += '</section>';
   }
   if (S.note) h += `<div class="note">${esc(S.note)}</div>`;
-  $('menu').innerHTML = h; if (S.split) $('menu').classList.add('split');
+  $('menu').innerHTML = h;
   ROWS = [...document.querySelectorAll('#menu .row')];
-  ROW_ITEMS = S.groups.flatMap(g => g.items);
-  $('dots').innerHTML = S.feature.map(() => '<i><b></b></i>').join('');
 })();
 let FIT = 1, ROWY = [];
 function layout() {
   const box = $('menuBox'), f = $('fit');
   f.style.transform = 'none';
-  // biggest scale where the menu still fits: a wider box at a smaller scale stops long names wrapping
-  const fits = k => { f.style.width = (968 / k) + 'px'; return f.scrollHeight * k <= box.clientHeight; };
-  let lo = .4, hi = 1.12;
+  const fits = k => { f.style.width = (952 / k) + 'px'; return f.scrollHeight * k <= box.clientHeight; };
+  let lo = .4, hi = 1.15;
   if (fits(hi)) lo = hi; else for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
   FIT = lo;
-  f.style.transform = `scale(${FIT})`; f.style.width = (968 / FIT) + 'px';
+  f.style.transform = `scale(${FIT})`; f.style.width = (952 / FIT) + 'px';
   const base = $('menu').getBoundingClientRect();
-  ROWY = ROWS.map(r => { const b = r.getBoundingClientRect(); return [(b.top - base.top) / FIT, b.height / FIT, (b.left - base.left) / FIT, b.width / FIT]; });
-  // footer line fits the bar
-  const fl = $('fl'); fl.style.transform = 'none';
-  const k = Math.min(1, 1000 / fl.scrollWidth); fl.style.transform = `scale(${k})`;
+  ROWY = ROWS.map(r => { const b = r.getBoundingClientRect(); return [(b.top - base.top) / FIT, b.height / FIT]; });
+  // centre the list in its box when it is shorter
+  const spare = box.clientHeight - f.scrollHeight * FIT; f.style.top = Math.max(0, spare / 2) + 'px';
+  const fl = $('fl'); fl.style.transform = 'none'; fl.style.transform = `scale(${Math.min(1, 1000 / fl.scrollWidth)})`;
 }
 
-/* ---------- render: four features, CL seconds each, crossfading ---------- */
-const img = i => 'media/photo/' + S.feature[(i + N) % N][1] + '.jpg';
-async function setImg(el, src) { if (el.getAttribute('src') !== src) { el.src = src; try { await el.decode(); } catch (e) {} } }
-const kb = (age, i) => { // slow push in, drifting a little left or right
-  const k = clamp(age / (CL + XF)), d = i % 2 ? 1 : -1;
-  return `translateX(${(d * 14 * k).toFixed(2)}px) scale(${(1.02 + .06 * k).toFixed(4)})`;
+/* ---------- render ---------- */
+const src = (s, age) => s.clip ? `media/clip/${s.clip}/${String(clamp(Math.floor(age * CLIP_FPS), 0, s.n - 1) + 1).padStart(3, '0')}.jpg` : `media/photo/${s.img}.jpg`;
+async function setImg(el, s) { if (el.getAttribute('src') !== s) { el.src = s; try { await el.decode(); } catch (e) {} } }
+const push = (s, age, i) => { // photos push in slowly, drifting left or right; footage holds still
+  if (s.clip) return 'scale(1.0)';
+  const k = clamp(age / (s.dur + XF)), d = i % 2 ? 1 : -1;
+  return `translateX(${(d * 10 * k).toFixed(2)}px) scale(${(1.03 + .07 * k).toFixed(4)})`;
 };
-function capHTML(i) {
-  const it = ROW_ITEMS[S.feature[(i + N) % N][0]];
-  return `<b>${esc(it[0])}</b><span>${$p(it[1])}${it[2] != null ? ` <i>&middot; Large ${$p(it[2])}</i>` : ''}</span>`;
-}
 async function render(t) {
   t = ((t % LOOP) + LOOP) % LOOP;
-  const c = Math.floor(t / CL), u = t - c * CL;
-  // photos: the previous one stays underneath while the current one fades up
-  await Promise.all([setImg($('wa'), img(c - 1)), setImg($('wb'), img(c))]);
-  const f = ease(clamp(u / XF));
-  $('wa').style.transform = kb(u + CL, c - 1 + N); $('wa').style.opacity = 1;
-  $('wb').style.transform = kb(u, c); $('wb').style.opacity = f.toFixed(3);
-  // caption: old one fades down, new one rises in
-  const swap = .5, capEl = $('cap'), html = u < swap ? capHTML(c - 1) : capHTML(c);
-  if (capEl.dataset.k !== html) { capEl.innerHTML = html; capEl.dataset.k = html; }
-  // the name, then the price, slide in from the left
-  const nb = capEl.querySelector('b'), ps = capEl.querySelector('span');
-  if (u < swap) { const o = 1 - ease(clamp(u / swap)); for (const el of [nb, ps]) { el.style.opacity = o.toFixed(3); el.style.transform = `translateX(${(-(1 - o) * 24).toFixed(1)}px)`; } }
-  else {
-    const a = out(clamp((u - swap) / .7)), b = out(clamp((u - swap - .22) / .7));
-    nb.style.opacity = a.toFixed(3); nb.style.transform = `translateX(${((1 - a) * 46).toFixed(1)}px)`;
-    ps.style.opacity = b.toFixed(3); ps.style.transform = `translateX(${((1 - b) * 46).toFixed(1)}px)`;
-  }
-  capEl.style.opacity = 1;
-  // a light sweep across the logo as each item comes up
-  const [vx, , vw] = LOGO_VB, sh = clamp((u - .9) / 1.1);
+  const i = slotAt(t), s = SL[i], u = t - s.t0, pi = (i - 1 + NSL) % NSL, p = SL[pi];
+  // arch: the previous slot stays underneath while this one fades up
+  await Promise.all([setImg($('wa'), src(p, u + p.dur)), setImg($('wb'), src(s, u))]);
+  $('wa').style.transform = push(p, u + p.dur, pi); $('wb').style.transform = push(s, u, i);
+  $('wb').style.opacity = ease(clamp(u / XF)).toFixed(3);
+  // red bar: glides to the item in the window, steps aside while their footage plays
+  const k = ease(clamp(u / .9)), hl = $('hl');
+  const A = p.row != null ? ROWY[p.row] : null, B = s.row != null ? ROWY[s.row] : null;
+  let y, h, o;
+  if (A && B) { y = lerp(A[0], B[0], k); h = lerp(A[1], B[1], k); o = 1; }
+  else if (B) { y = B[0]; h = B[1]; o = k; }
+  else if (A) { y = A[0]; h = A[1]; o = 1 - k; }
+  else { y = 0; h = 0; o = 0; }
+  Object.assign(hl.style, { left: '-22px', width: (952 / FIT + 44) + 'px', top: (y - 1) + 'px', height: (h + 2) + 'px', opacity: o.toFixed(3) });
+  const lit = B && (k >= .5 || !A) ? s.row : A && k < .5 ? p.row : -1;
+  ROWS.forEach((r, j) => { r.style.color = j === lit && o > .4 ? '#fff' : ''; });
+  // the lit price gives one small pulse once the bar lands
+  const pk = clamp((u - .9) / .6), pulse = 1 + .06 * Math.sin(Math.PI * pk);
+  ROWS.forEach((r, j) => r.querySelectorAll('.pr').forEach(el => { el.style.transform = j === s.row && pk > 0 && pk < 1 ? `scale(${pulse.toFixed(4)})` : ''; }));
+  // logo shine as each slot starts
+  const [vx, , vw] = LOGO_VB, sh = clamp((u - .6) / 1.2);
   $('shineR').setAttribute('x', sh > 0 && sh < 1 ? (vx - 80 + ease(sh) * (vw + 200)).toFixed(1) : -9999);
-  // progress bars
-  [...$('dots').children].forEach((d, i) => { d.firstChild.style.width = (i < c ? 100 : i === c ? 100 * u / CL : 0).toFixed(1) + '%'; });
-  // the lit menu row glides from the last item to this one
-  const cur = S.feature[c][0], prev = S.feature[(c - 1 + N) % N][0], k = ease(clamp(u / .9));
-  const A = ROWY[prev], B = ROWY[cur], hl = $('hl');
-  Object.assign(hl.style, { left: (lerp(A[2], B[2], k) - 18) + 'px', width: (lerp(A[3], B[3], k) + 36) + 'px', top: (lerp(A[0], B[0], k) - 2) + 'px', height: (lerp(A[1], B[1], k) + 4) + 'px' });
-  ROWS.forEach((r, i) => r.classList.toggle('on', i === (k < .5 ? prev : cur)));
-  // the lit row's price gives one small pulse once the highlight lands
-  const pk = clamp((u - .9) / .6), pulse = 1 + .07 * Math.sin(Math.PI * pk);
-  ROWS.forEach((r, i) => r.querySelectorAll('.pr').forEach(el => { el.style.transform = i === cur && pk > 0 && pk < 1 ? `scale(${pulse.toFixed(4)})` : ''; }));
+  // light travelling along the gold lines, like the strips in their ceiling (5 passes a minute, seamless)
+  const g = (t / LOOP * 5) % 1;
+  $('ledT').firstChild.style.left = (-240 + g * 1560).toFixed(1) + 'px';
+  $('ledB').firstChild.style.left = (1320 - g * 1560).toFixed(1) + 'px';
 }
 window.renderAt = render;
 
@@ -237,7 +215,8 @@ else {
   buildLogo();
   await document.fonts.ready;
   layout();
-  await Promise.all(S.feature.map((_, i) => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = img(i); })));
+  const pre = []; for (const s of SL) { if (s.clip) for (let f = 0; f < s.n; f++) pre.push(src(s, f / CLIP_FPS)); else pre.push(src(s, 0)); }
+  await Promise.all(pre.map(x => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = x; })));
   await render(+(qs.get('t')) || 0);
   window.__ready = true;
   if (!qs.has('cap') && !qs.has('still')) {
