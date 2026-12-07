@@ -9,75 +9,91 @@
   Furon Bayroot in-store TV menus. Three portrait screens (1080x1920): ?tv=1 pies, ?tv=2 manakish, ?tv=3 wraps & kaak.
   ?t=12 starts the live preview at 12 s. Everything that moves is a function of t (0..LOOP) so render/make-videos.sh can
   record a seamless 60 s loop at 60 fps.
-  Look: their dining room (cream walls, gold cedar and serif lettering, black ceiling with gold light lines) and their logo red.
-  The arch window plays their own oven/pies footage and real DoorDash photos; the red bar sits on the item in the window.
+  The board is their QR stand: matte black, the red arched double outline, the badge in the arch, red-outlined panels.
+  Type is what is on the stand and the sign over the door: Georgia Bold (FURON, BAYROOT), Georgia Bold Italic
+  (A Taste of Lebanon, Instagram) and Arial Bold (Google Reviews). Colours: their black, logo red, white, cedar green.
+  0-3.4 s   black; the badge builds: bricks pop, the flame lights, FURON flickers on like the sign, BAYROOT rises, the rays
+            shoot out, A Taste of Lebanon writes in, the cedar pops; the badge flies into the arch, the red frame draws
+            itself, the title drops in, rows cascade in and the prices count up.
+  3.4-57 s  their oven/pies footage and real photos in the panel, the red bar on the item showing, light running round
+            the frame, embers off the flame.
+  57-60 s   everything goes back the way it came and the badge flickers off: the first frame again.
   Menu names, prices and photos live in SCREENS below. They come from the DoorDash menu read on 2026-12-06
   (furonbayroot/render/doordash-menu.json). DoorDash prices can be higher than in-store: confirm with the owner and
   edit the numbers here (second number = the Large price).
 -->
 <style>
-@font-face{font-family:'Source Serif 4';src:url(media/ss4-opsz-normal.woff2) format('woff2');font-weight:200 900;font-style:normal;font-display:block}
-@font-face{font-family:'Source Serif 4';src:url(media/ss4-wght-italic.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:block}
-/* cream: their dining room wall · ink: their black ceiling and storefront · gold: the cedar and wall lettering · red: the logo */
-:root{--cream:#f4ead5;--ink:#141416;--gold:#ad802c;--gold2:#e4af61;--red:#C8102F;--red2:#a90d27}
+:root{--black:#0d0d0f;--red:#C8102F;--red2:#a50c26;--white:#fff;--cedar:#1E7A4E;--serif:Georgia,'Times New Roman',serif;--sans:Arial,Helvetica,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#0b0b0e;height:100%;overflow:hidden}
-.stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;background:var(--cream);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;overflow:hidden;font-feature-settings:"lnum" 1,"tnum" 1}
+html,body{background:#000;height:100%;overflow:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;background:var(--black);color:#fff;font-family:var(--serif);overflow:hidden;font-feature-settings:"lnum" 1,"tnum" 1}
 body.cap .stage{left:0;top:0;transform:none!important}
 .abs{position:absolute}
+.glow{left:0;top:0;width:1080px;height:900px;background:radial-gradient(48% 34% at 50% 10%,rgba(200,16,47,.30),rgba(200,16,47,0) 100%)}
+.vig{inset:0;background:radial-gradient(120% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
+.frame{left:0;top:0;width:1080px;height:1920px;overflow:visible}
+.logo svg{display:block;width:100%;height:auto;overflow:visible}
 
-/* black bands top and bottom, with the gold light line from their ceiling */
-.band{left:0;width:1080px;background:var(--ink)}
-.band.top{top:0;height:250px}
-.band.bot{top:1832px;height:88px;display:flex;align-items:center;justify-content:center}
-.led{left:0;width:1080px;height:4px;background:var(--gold2);box-shadow:0 0 14px 2px rgba(228,175,97,.55);overflow:hidden}
-.led.top{top:248px}.led.bot{top:1830px}
-.led i{position:absolute;top:0;width:220px;height:4px;background:linear-gradient(90deg,transparent,#fff6dc,transparent)}
-.logo{left:410px;top:32px;width:260px}
-.logo svg{display:block;width:100%;height:auto}
-.fl{display:flex;align-items:center;gap:22px;white-space:nowrap;font:700 25px/1 'Source Serif 4';letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);transform-origin:50% 50%}
-.fl em{font-style:normal;opacity:.55}
+/* title block */
+.head{left:76px;top:388px;width:500px}
+.title{font:700 74px/1 var(--serif);color:var(--red);text-transform:uppercase;letter-spacing:.015em}
+.title .ch{display:inline-block}
+.title .sp{display:inline-block;width:.28em}
+.sub{margin-top:20px;font:italic 700 38px/1.15 var(--serif);color:#fff}
 
-/* title and the arch window */
-.head{left:64px;top:304px;width:580px}
-.title{font-weight:800;font-size:100px;line-height:.98;letter-spacing:.01em;text-transform:uppercase}
-.sub{margin-top:22px;font:italic 600 36px/1.15 'Source Serif 4';color:var(--gold)}
-.arch{left:690px;top:292px;width:326px;height:410px}
-.arch .win{position:absolute;inset:0;border-radius:163px 163px 10px 10px;overflow:hidden;background:#2a2016}
-.arch .win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,opacity}
-.arch .ring{position:absolute;inset:-11px;border-radius:174px 174px 16px 16px;border:2px solid var(--gold);pointer-events:none}
+/* panel like the QR panels on their stand */
+.panel{left:588px;top:380px;width:420px;height:330px;border:4px solid var(--red);border-radius:28px;padding:8px;background:#000}
+.panel .win{position:relative;width:100%;height:100%;border-radius:19px;overflow:hidden;background:#1a0f0c}
+.panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,opacity}
+.tab{left:588px;top:726px;width:420px;height:66px;border:3px solid var(--red);border-radius:18px;display:flex;align-items:center;justify-content:center;gap:14px;white-space:nowrap;overflow:hidden}
+.tab span{font:italic 700 32px/1 var(--serif)}
+.tab b{font:700 26px/1 var(--sans);color:#fff;opacity:.85}
 
 /* menu */
-.menu{left:64px;top:742px;width:952px;height:1068px}
-.fit{position:absolute;left:0;top:0;width:952px;transform-origin:0 0}
-.hl{position:absolute;border-radius:12px;background:linear-gradient(90deg,var(--red),var(--red2));box-shadow:0 12px 30px -14px rgba(169,13,39,.7)}
-.grp+.grp{margin-top:30px}
-.gh{display:flex;align-items:flex-end;gap:18px;padding-bottom:12px;margin-bottom:6px;border-bottom:2px solid var(--gold)}
-.gh b{flex:1;font-weight:800;font-size:38px;line-height:1;letter-spacing:.12em;text-transform:uppercase}
-.gh span{min-width:150px;text-align:right;font:italic 700 27px/1 'Source Serif 4';color:var(--gold)}
-.row{position:relative;display:flex;align-items:center;gap:18px;padding:11px 0}
-.nm{flex:1;min-width:0;font-weight:600;font-size:46px;line-height:1.05}
-.pr{min-width:150px;text-align:right;font-weight:700;font-size:46px;white-space:nowrap;transform-origin:100% 50%}
+.menu{left:76px;top:826px;width:928px;height:958px}
+.fit{position:absolute;left:0;top:0;width:928px;transform-origin:0 0}
+.hl{position:absolute;border-radius:14px;background:linear-gradient(90deg,var(--red),var(--red2));box-shadow:0 0 0 2px rgba(255,255,255,.12) inset,0 14px 34px -12px rgba(200,16,47,.65)}
+.grp+.grp{margin-top:26px}
+.gh{display:flex;align-items:center;gap:20px;padding:4px 0 10px}
+.gh b{font:700 40px/1 var(--serif);color:var(--red);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.gh i{flex:1;height:14px;background:var(--red)}
+.gh i.l{clip-path:polygon(0 50%,100% 0,100% 100%)}
+.gh i.r{clip-path:polygon(0 0,100% 50%,0 100%)}
+.lab{display:flex;justify-content:flex-end;gap:18px;padding:0 0 4px}
+.lab span{min-width:150px;text-align:right;font:700 24px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.row{position:relative;display:flex;align-items:center;gap:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.09)}
+.grp .row:last-child{border-bottom:0}
+.nm{flex:1;min-width:0;font:700 48px/1.05 var(--serif)}
+.pr{min-width:150px;text-align:right;font:700 44px/1 var(--sans);white-space:nowrap;transform-origin:100% 50%}
 .pr.no{opacity:.3}
-.note{margin-top:26px;text-align:center;font:italic 600 32px/1.2 'Source Serif 4';color:var(--gold)}
+.note{margin-top:22px;text-align:center;font:italic 700 34px/1.2 var(--serif)}
+.note b{color:var(--red);font-style:normal}
+
+/* footer */
+.foot{left:76px;top:1800px;width:928px;height:62px;border-top:3px solid var(--red);display:flex;align-items:center;justify-content:center;padding-top:6px}
+.fl{display:flex;align-items:center;gap:24px;white-space:nowrap;font:italic 700 30px/1 var(--serif);transform-origin:50% 50%}
+.fl em{width:10px;height:10px;border-radius:50%;background:var(--red);display:block}
+.ember{position:absolute;border-radius:50%;background:#ffb347;box-shadow:0 0 10px 3px rgba(255,120,40,.7);pointer-events:none}
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
-  <div class="abs band top"></div>
-  <div class="abs logo" id="logo"></div>
-  <div class="abs led top" id="ledT"><i></i></div>
-  <div class="abs head"><div class="title" id="title"></div><div class="sub" id="sub"></div></div>
-  <div class="abs arch"><div class="win"><img id="wa" alt=""><img id="wb" alt=""></div><div class="ring"></div></div>
+  <div class="abs glow" id="glow"></div>
+  <svg class="abs frame" id="frame" viewBox="0 0 1080 1920"></svg>
+  <div class="abs head" id="head"><div class="title" id="title"></div><div class="sub" id="sub"></div></div>
+  <div class="abs panel" id="panel"><div class="win"><img id="wa" alt=""><img id="wb" alt=""></div></div>
+  <div class="abs tab" id="tab"></div>
   <div class="abs menu" id="menuBox"><div class="fit" id="fit"><div class="hl" id="hl"></div><div id="menu"></div></div></div>
-  <div class="abs led bot" id="ledB"><i></i></div>
-  <div class="abs band bot"><div class="fl" id="fl"></div></div>
+  <div class="abs foot" id="foot"><div class="fl" id="fl"></div></div>
+  <div class="abs" id="embers" style="inset:0;pointer-events:none"></div>
+  <div class="abs logo" id="logo"></div>
+  <div class="abs vig"></div>
 </div>
 <script src="media/parts.js"></script>
 <script>
 /* ---------- the three screens: the real menu from DoorDash, prices in dollars ---------- */
-// slots play in order in the arch: { row: index across the screen's items, img: photo in media/photo } or { clip, n: frames }
-// (their own footage, 30 fps). Photos are real ones only; the wraps photos on DoorDash look like stock, so they are not used.
+// slots play in order in the panel: { row: index across the screen's items, img: photo in media/photo } or
+// { clip, n: frames, cap } (their own footage, 30 fps). Real photos only: DoorDash's wraps photos look like stock.
 const SCREENS = {
   1: { title: 'Pies', sub: 'Mini and large, baked fresh here',
        groups: [
@@ -86,15 +102,15 @@ const SCREENS = {
            ['Zaatar (Thyme)', 2.50], ['Pizza', 5.50], ['Pepperoni Roll', 6.50], ['Turkey Roll', 6.50]] },
          { title: 'Mini pies', items: [
            ['Small meat pies', 3.00], ['Pizza veggie', 3.00], ['Cheese Sambosi', 2.00]] }],
-       note: 'Ordering for a party? Call ahead 313-777-1177',
-       slots: [{ clip: 'pies', n: 195 }, { row: 0, img: 'large-pies-meat' }, { row: 5, img: 'large-pies-broccoli-and-cheese' }, { row: 11, img: 'mini-pies-pizza-veggie' }] },
+       note: 'Ordering for a party? Call <b>313-777-1177</b>',
+       slots: [{ clip: 'pies', n: 195, cap: 'Fresh out of our oven' }, { row: 0, img: 'large-pies-meat' }, { row: 5, img: 'large-pies-broccoli-and-cheese' }, { row: 11, img: 'mini-pies-pizza-veggie' }] },
   2: { title: 'Manakish', sub: 'Best Manooshi in Dearborn',
        groups: [{ items: [
          ['Meat', 7.00, 9.00], ['Akawi Cheese', 6.50, 8.00], ['Cheese', 6.50, 7.50], ['Zaatar (Thyme)', 4.50, 5.50],
          ['½ Zaatar, ½ Cheese', 7.50, 9.00], ['Kafta', 6.50, 7.50], ['Sojok', 6.50, 8.50], ['Cheese with Sojok', 8.00, 9.00],
          ['Sojok with Veggie', 7.50, 9.50], ['Kishek', 5.50, 6.50], ['Veggie', 5.00, 6.50], ['Cheese with Pepperoni', 8.00, 9.00],
          ['Pizza with Veggie', 7.50, 9.50], ['Pizza with Pepperoni', 8.00, 10.50]] }],
-       slots: [{ clip: 'oven', n: 150 }, { row: 0, img: 'manakish-meat' }, { row: 4, img: 'manakish-half-zaatar-half-cheese' }, { row: 5, img: 'manakish-kafta' }] },
+       slots: [{ clip: 'oven', n: 150, cap: 'Straight into our oven' }, { row: 0, img: 'manakish-meat' }, { row: 4, img: 'manakish-half-zaatar-half-cheese' }, { row: 5, img: 'manakish-kafta' }] },
   3: { title: 'Wraps & Kaak', sub: 'Rolled and toasted to order',
        groups: [
          { title: 'Wraps', items: [
@@ -109,99 +125,223 @@ const SCREENS = {
 const FOOT = ['6055 Greenfield Rd, Dearborn', '313-777-1177', '@furon.bayroot'];
 
 const qs = new URLSearchParams(location.search), TV = +(qs.get('tv') || 1), S = SCREENS[TV] || SCREENS[1];
-const LOOP = 60, CLIP_FPS = 30, XF = 1.1, NS = 'http://www.w3.org/2000/svg';
+const LOOP = 60, CLIP_FPS = 30, XF = 1.1, S0 = 3.4, S1 = 57.0, NS = 'http://www.w3.org/2000/svg', TAU = Math.PI * 2;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * k;
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const out = x => 1 - Math.pow(1 - x, 3);
+const inn = x => x * x * x;
+const back = x => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const at = (t, t0, d) => clamp((t - t0) / d);
 const money = v => Number(v).toFixed(2);
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-/* ---------- slot timing: footage plays once at its own length, photos share the rest of the minute ---------- */
+/* ---------- slot timing: footage plays once at its own length, photos share the rest ---------- */
 const SL = S.slots, NSL = SL.length;
 (function times() {
-  const clipLen = s => s.n / CLIP_FPS - XF; // the clip is still running under the next crossfade
+  const clipLen = s => s.n / CLIP_FPS - XF;
   const fixed = SL.filter(s => s.clip).reduce((a, s) => a + clipLen(s), 0), photos = SL.filter(s => !s.clip).length;
-  let t = 0; for (const s of SL) { s.dur = s.clip ? clipLen(s) : (LOOP - fixed) / photos; s.t0 = t; t += s.dur; }
+  let t = S0; for (const s of SL) { s.dur = s.clip ? clipLen(s) : (S1 - S0 - fixed) / photos; s.t0 = t; t += s.dur; }
 })();
 const slotAt = t => { let i = NSL - 1; while (i > 0 && SL[i].t0 > t) i--; return i; };
 
-/* ---------- header, footer ---------- */
-$('title').textContent = S.title; $('sub').textContent = S.sub;
-let LOGO_VB = [0, 0, 1, 1];
+/* ---------- the stand's red arched double outline ---------- */
+const archPath = (m, top) => `M${m} 1920 V360 A${540 - m} ${360 - top} 0 0 1 ${1080 - m} 360 V1920`;
+(function frame() {
+  const outer = 'M28 1892 V360 A512 326 0 0 1 1052 360 V1892 Z', inner = 'M44 1876 V362 A496 312 0 0 1 1036 362 V1876 Z';
+  $('frame').innerHTML = `<defs><filter id="fg" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+    <path id="fo" d="${outer}" pathLength="1" fill="none" stroke="#C8102F" stroke-width="7" stroke-dasharray="1 1"/>
+    <path id="fi" d="${inner}" pathLength="1" fill="none" stroke="#C8102F" stroke-width="2.5" stroke-dasharray="1 1" opacity=".85"/>
+    <path id="fglo" d="${outer}" pathLength="1" fill="none" stroke="#ff5a70" stroke-width="10" stroke-dasharray=".06 .94" filter="url(#fg)"/>
+    <path id="fglc" d="${outer}" pathLength="1" fill="none" stroke="#ffd0d6" stroke-width="3" stroke-dasharray=".035 .965"/>`;
+})();
+
+/* ---------- header text ---------- */
+$('title').innerHTML = S.title.split(' ').map(w => `<span style="white-space:nowrap">${[...w].map(c => `<span class="ch">${esc(c)}</span>`).join('')}</span>`).join(' ');
+$('sub').textContent = S.sub;
+const CH = [...document.querySelectorAll('#title .ch')];
+
+/* ---------- the badge, traced from their stand, built part by part ---------- */
+let LOGO, BP = [], VB, AR, FLAME = [0, 0];
 function buildLogo() {
-  const L = window.PARTS, [vx, vy, vw, vh] = L.viewBox; LOGO_VB = L.viewBox;
-  $('logo').innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" xmlns="${NS}"><defs><linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="lclip">${L.parts.map(p => `<path d="${p.d}"/>`).join('')}</clipPath></defs>${L.parts.map(p => `<path d="${p.d}" fill="${p.fill}"/>`).join('')}<g clip-path="url(#lclip)"><rect id="shineR" x="-9999" y="${vy}" width="60" height="${vh}" fill="url(#shine)" transform="skewX(-18)"/></g></svg>`;
-  $('fl').innerHTML = FOOT.map(s => `<span>${esc(s)}</span>`).join('<em>&bull;</em>');
+  LOGO = window.PARTS; VB = LOGO.viewBox; AR = VB[3] / VB[2];
+  const [vx, vy, vw, vh] = VB;
+  let h = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" xmlns="${NS}"><defs>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="lclip">${LOGO.parts.map(p => `<path d="${p.d}"/>`).join('')}</clipPath>
+    <filter id="neon" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="b"/><feFlood flood-color="#ff1e3c"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs><g id="lg">`;
+  for (const p of LOGO.parts) h += `<g data-id="${p.id}"${p.group === 'furon' ? ' filter="url(#neon)"' : ''}><path d="${p.d}" fill="${p.fill}"/></g>`;
+  h += `</g><g clip-path="url(#lclip)"><rect id="shineR" x="-9999" y="${vy}" width="60" height="${vh}" fill="url(#shine)" transform="skewX(-18)"/></g></svg>`;
+  $('logo').innerHTML = h;
+  const svg = $('logo').firstChild;
+  const order = g => LOGO.parts.filter(p => p.group === g).sort((a, b) => a.bbox[0] - b.bbox[0]);
+  const idx = {}; ['bricks', 'furon', 'bayroot', 'tag'].forEach(g => order(g).forEach((p, i) => idx[p.id] = i));
+  const R = rng(7);
+  BP = LOGO.parts.map(p => ({ p, g: svg.querySelector(`[data-id="${p.id}"]`), i: idx[p.id] || 0, cx: (p.bbox[0] + p.bbox[2]) / 2, cy: (p.bbox[1] + p.bbox[3]) / 2, off: 58.45 + R() * .95 }));
+  const f = LOGO.parts.find(p => p.id === 'flame').bbox; FLAME = [(f[0] + f[2]) / 2, f[1] + 8];
+}
+// neon flicker as a letter comes on (0..1 -> brightness)
+const flick = k => k <= 0 ? 0 : k < .12 ? 0 : k < .24 ? 1 : k < .36 ? .2 : k < .52 ? 1 : k < .62 ? .45 : 1;
+function partState(t, q) {
+  const { p, i } = q; let s = 1, o = 1, dx = 0, dy = 0, r = 0, sx = 1, sy = 1;
+  switch (p.group) {
+    case 'bricks': { const k = at(t, .12 + i * .045, .32); s = back(k); o = clamp(k * 3); dy = (1 - out(k)) * -26; break; }
+    case 'sides': { const k = at(t, .62, .3); sx = back(k); o = clamp(k * 3); break; }
+    case 'fire': { const k = at(t, .7, .45); s = back(k); o = clamp(k * 3);
+      sy *= 1 + .07 * Math.sin(TAU * 9 * t / LOOP * 6) + .04 * Math.sin(TAU * 31 * t / LOOP * 2); sx *= 1 - .04 * Math.sin(TAU * 9 * t / LOOP * 6); break; }
+    case 'furon': { o = flick(at(t, .92 + i * .09, .34)); break; }
+    case 'bayroot': { const k = at(t, 1.45 + i * .04, .35); o = clamp(k * 2.5); dy = (1 - out(k)) * 24; break; }
+    case 'rays': { const k = at(t, 1.75, .35); sx = out(k); o = clamp(k * 3); break; }
+    case 'tag': { const k = at(t, 1.9 + i * .028, .3); o = clamp(k * 2); dx = (1 - out(k)) * -12; break; }
+    case 'tree': { const k = at(t, 2.25, .45); s = back(k); r = (1 - k) * -30; o = clamp(k * 3); break; }
+  }
+  if (t > 58.3) { // goes off part by part; the letters flicker out
+    const k = at(t, q.off, .3);
+    o *= p.group === 'furon' ? flick(1 - k) * (k < 1 ? 1 : 0) : 1 - inn(k);
+    s *= 1 - .15 * k;
+  }
+  if (p.group === 'rays' || p.group === 'sides') { sy = 1; }
+  return { s, o, dx, dy, r, sx, sy };
+}
+const BIG = { w: 820 }, SMALL = { w: 352, top: 52 };
+function placeLogo(t) {
+  const fly = ease(at(t, 2.55, .75)) * (1 - ease(at(t, 57.55, .7)));
+  const bigTop = 960 - BIG.w * AR / 2 - 30;
+  const w = lerp(BIG.w, SMALL.w, fly), top = lerp(bigTop, SMALL.top, fly) - Math.sin(Math.PI * fly) * 40;
+  Object.assign($('logo').style, { left: (540 - w / 2) + 'px', top: top + 'px', width: w + 'px' });
+  for (const q of BP) {
+    const st = partState(t, q);
+    q.g.setAttribute('opacity', st.o.toFixed(3));
+    q.g.setAttribute('transform', `translate(${q.cx + st.dx} ${q.cy + st.dy}) rotate(${st.r.toFixed(2)}) scale(${(st.s * st.sx).toFixed(3)} ${(st.s * st.sy).toFixed(3)}) translate(${-q.cx} ${-q.cy})`);
+  }
+  // the red halo of their lit sign, breathing slowly
+  const on = clamp((t - .9) / .6) * (1 - at(t, 58.4, 1));
+  const br = .5 + .5 * Math.sin(TAU * 4 * t / LOOP);
+  $('logo').style.filter = `drop-shadow(0 0 ${(14 + 10 * br).toFixed(1)}px rgba(200,16,47,${((.35 + .2 * br) * on).toFixed(3)}))`;
+  $('glow').style.opacity = (on * (.75 + .25 * br)).toFixed(3);
+  return { w, top };
 }
 
 /* ---------- menu ---------- */
-let ROWS = [];
+let ROWS = [], PRS = [];
 (function buildMenu() {
   let h = '';
   for (const g of S.groups) {
     const two = g.items.some(it => it[2] != null);
     h += `<section class="grp">`;
-    if (g.title || two) h += `<div class="gh"><b>${esc(g.title || '')}</b>${two ? '<span>Regular</span><span>Large</span>' : ''}</div>`;
-    h += g.items.map(([n, p, l]) => `<div class="row"><div class="nm">${esc(n)}</div><div class="pr">${money(p)}</div>${two ? `<div class="pr${l == null ? ' no' : ''}">${l == null ? '&ndash;' : money(l)}</div>` : ''}</div>`).join('');
+    if (g.title) h += `<div class="gh"><i class="l"></i><b>${esc(g.title)}</b><i class="r"></i></div>`;
+    if (two) h += `<div class="lab"><span>Regular</span><span>Large</span></div>`;
+    h += g.items.map(([n, p, l]) => `<div class="row"><div class="nm">${esc(n)}</div><div class="pr" data-v="${p}">${money(p)}</div>${two ? (l == null ? '<div class="pr no">&ndash;</div>' : `<div class="pr" data-v="${l}">${money(l)}</div>`) : ''}</div>`).join('');
     h += '</section>';
   }
-  if (S.note) h += `<div class="note">${esc(S.note)}</div>`;
+  if (S.note) h += `<div class="note">${S.note}</div>`;
   $('menu').innerHTML = h;
   ROWS = [...document.querySelectorAll('#menu .row')];
+  PRS = ROWS.map(r => [...r.querySelectorAll('.pr[data-v]')].map(el => [el, +el.dataset.v]));
 })();
+const ITEMS = S.groups.flatMap(g => g.items);
+const DECO = [...document.querySelectorAll('#menu .gh, #menu .lab, #menu .note')];
 let FIT = 1, ROWY = [];
 function layout() {
   const box = $('menuBox'), f = $('fit');
   f.style.transform = 'none';
-  const fits = k => { f.style.width = (952 / k) + 'px'; return f.scrollHeight * k <= box.clientHeight; };
-  let lo = .4, hi = 1.15;
+  const fits = k => { f.style.width = (928 / k) + 'px'; return f.scrollHeight * k <= box.clientHeight; };
+  let lo = .4, hi = 1.1;
   if (fits(hi)) lo = hi; else for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
   FIT = lo;
-  f.style.transform = `scale(${FIT})`; f.style.width = (952 / FIT) + 'px';
+  f.style.transform = `scale(${FIT})`; f.style.width = (928 / FIT) + 'px';
   const base = $('menu').getBoundingClientRect();
   ROWY = ROWS.map(r => { const b = r.getBoundingClientRect(); return [(b.top - base.top) / FIT, b.height / FIT]; });
-  // centre the list in its box when it is shorter
   const spare = box.clientHeight - f.scrollHeight * FIT; f.style.top = Math.max(0, spare / 2) + 'px';
-  const fl = $('fl'); fl.style.transform = 'none'; fl.style.transform = `scale(${Math.min(1, 1000 / fl.scrollWidth)})`;
+  $('fl').innerHTML = FOOT.map(s => `<span>${esc(s)}</span>`).join('<em></em>');
+  const fl = $('fl'); fl.style.transform = 'none'; fl.style.transform = `scale(${Math.min(1, 900 / fl.scrollWidth)})`;
+}
+
+/* ---------- embers off the flame ---------- */
+const EMB = (() => { const R = rng(31), a = []; for (let i = 0; i < 14; i++) a.push({ ph: R(), sp: 2 + Math.floor(R() * 3), sw: 10 + R() * 26, dx: (R() - .5) * 70, r: 2 + R() * 3, rise: 130 + R() * 120 }); return a; })();
+function embers(t, L) {
+  const host = $('embers');
+  if (!host.children.length) host.innerHTML = EMB.map(() => '<i class="ember"></i>').join('');
+  const sc = L.w / VB[2], fx = 540 - L.w / 2 + (FLAME[0] - VB[0]) * sc, fy = L.top + (FLAME[1] - VB[1]) * sc;
+  const live = clamp((t - 3.2) / .8) * (1 - clamp((t - 57.2) / .6));
+  [...host.children].forEach((el, i) => {
+    const e = EMB[i], k = ((t / LOOP) * e.sp * 8 + e.ph) % 1;
+    const x = fx + e.dx * k + Math.sin(k * TAU + i) * e.sw * .4, y = fy - e.rise * k;
+    const o = Math.sin(Math.PI * k) * live * .9;
+    Object.assign(el.style, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: (e.r * 2) + 'px', height: (e.r * 2) + 'px', opacity: o.toFixed(3) });
+  });
 }
 
 /* ---------- render ---------- */
 const src = (s, age) => s.clip ? `media/clip/${s.clip}/${String(clamp(Math.floor(age * CLIP_FPS), 0, s.n - 1) + 1).padStart(3, '0')}.jpg` : `media/photo/${s.img}.jpg`;
 async function setImg(el, s) { if (el.getAttribute('src') !== s) { el.src = s; try { await el.decode(); } catch (e) {} } }
-const push = (s, age, i) => { // photos push in slowly, drifting left or right; footage holds still
+const push = (s, age, i) => {
   if (s.clip) return 'scale(1.0)';
   const k = clamp(age / (s.dur + XF)), d = i % 2 ? 1 : -1;
-  return `translateX(${(d * 10 * k).toFixed(2)}px) scale(${(1.03 + .07 * k).toFixed(4)})`;
+  return `translateX(${(d * 12 * k).toFixed(2)}px) scale(${(1.03 + .08 * k).toFixed(4)})`;
 };
+function tabHTML(s) {
+  if (s.row == null) return `<span>${esc(s.cap)}</span>`;
+  const it = ITEMS[s.row];
+  return `<span>${esc(it[0])}</span><b>${money(it[1])}${it[2] != null ? ' / ' + money(it[2]) : ''}</b>`;
+}
 async function render(t) {
   t = ((t % LOOP) + LOOP) % LOOP;
-  const i = slotAt(t), s = SL[i], u = t - s.t0, pi = (i - 1 + NSL) % NSL, p = SL[pi];
-  // arch: the previous slot stays underneath while this one fades up
-  await Promise.all([setImg($('wa'), src(p, u + p.dur)), setImg($('wb'), src(s, u))]);
-  $('wa').style.transform = push(p, u + p.dur, pi); $('wb').style.transform = push(s, u, i);
-  $('wb').style.opacity = ease(clamp(u / XF)).toFixed(3);
-  // red bar: glides to the item in the window, steps aside while their footage plays
+  const L = placeLogo(t);
+  embers(t, L);
+  // red frame draws itself in, runs a light round, and undraws
+  const fk = ease(at(t, 2.65, .8)) * (1 - ease(at(t, 57.5, .7)));
+  $('fo').setAttribute('stroke-dashoffset', (1 - fk).toFixed(4)); $('fi').setAttribute('stroke-dashoffset', (-(1 - fk)).toFixed(4));
+  const run = (t / LOOP * 4) % 1, live = clamp((t - 3.4) / .5) * (1 - clamp((t - 57.2) / .3));
+  for (const id of ['fglo', 'fglc']) { $(id).setAttribute('stroke-dashoffset', (-run).toFixed(4)); $(id).setAttribute('opacity', live.toFixed(3)); }
+  // title letters drop in, sub and panel follow; all leave at the end
+  const leave = k0 => 1 - ease(at(t, k0, .45));
+  CH.forEach((ch, i) => { const k = at(t, 3.0 + i * .035, .45); ch.style.transform = `translateY(${((1 - back(k)) * -70).toFixed(1)}px)`; ch.style.opacity = (clamp(k * 3) * leave(57.2 + i * .02)).toFixed(3); });
+  const sk = out(at(t, 3.3, .5)); $('sub').style.opacity = (sk * leave(57.25)).toFixed(3); $('sub').style.transform = `translateY(${((1 - sk) * 20).toFixed(1)}px)`;
+  const pk = at(t, 3.1, .6), pl = leave(57.15);
+  $('panel').style.opacity = (clamp(pk * 2) * pl).toFixed(3); $('panel').style.transform = `scale(${lerp(.9, 1, back(pk)).toFixed(4)})`;
+  const tk = at(t, 3.35, .5); $('tab').style.opacity = (clamp(tk * 2) * leave(57.1)).toFixed(3); $('tab').style.transform = `translateY(${((1 - out(tk)) * 24).toFixed(1)}px)`;
+  const fo = out(at(t, 3.5, .5)) * leave(57.3); $('foot').style.opacity = fo.toFixed(3);
+  // rows cascade in, prices count up like a scoreboard; rows slide off at the end
+  ROWS.forEach((r, i) => {
+    const k = at(t, 3.2 + i * .055, .5), x = at(t, 56.95 + i * .028, .4);
+    r.style.transform = `translateX(${((1 - out(k)) * -80 + inn(x) * 90).toFixed(1)}px)`; r.style.opacity = (clamp(k * 2) * (1 - x)).toFixed(3);
+    const c = out(at(t, 3.3 + i * .055, .8));
+    for (const [el, v] of PRS[i]) { const s = money(v * c); if (el.textContent !== s) el.textContent = s; }
+  });
+  DECO.forEach((g, i) => { const k = at(t, 3.2 + i * .15, .5); g.style.opacity = (k * leave(57.0 + i * .05)).toFixed(3); });
+  // panel media
+  const tc = clamp(t, S0, S1 - 1e-3), i = slotAt(tc), s = SL[i], u = t - s.t0, pi = (i - 1 + NSL) % NSL, p = SL[pi];
+  const first = i === 0;
+  await Promise.all([setImg($('wa'), src(p, first ? 0 : u + p.dur)), setImg($('wb'), src(s, Math.max(0, u)))]);
+  $('wa').style.transform = push(p, u + p.dur, pi); $('wb').style.transform = push(s, Math.max(0, u), i);
+  $('wb').style.opacity = first ? 1 : ease(clamp(u / XF)).toFixed(3);
+  // tab under the panel: the item and its price, swapped with a quick fade
+  const swap = .45, useCur = first || u >= swap, tab = $('tab'), th = tabHTML(useCur ? s : p);
+  if (tab.dataset.k !== th) {
+    tab.innerHTML = `<div class="tw" style="display:flex;align-items:center;gap:14px;white-space:nowrap;transform-origin:50% 50%">${th}</div>`; tab.dataset.k = th;
+    const tw = tab.firstChild; tw.style.transform = `scale(${Math.min(1, 384 / tw.scrollWidth).toFixed(4)})`;
+  }
+  const tf = first ? 1 : u < swap ? 1 - clamp(u / swap) : out(clamp((u - swap) / .5));
+  tab.firstChild.style.opacity = tf.toFixed(3);
+  // red bar on the item in the panel, glides between items, steps aside for footage
   const k = ease(clamp(u / .9)), hl = $('hl');
-  const A = p.row != null ? ROWY[p.row] : null, B = s.row != null ? ROWY[s.row] : null;
-  let y, h, o;
+  const A = !first && p.row != null ? ROWY[p.row] : null, B = s.row != null ? ROWY[s.row] : null;
+  let y = 0, h = 0, o = 0;
   if (A && B) { y = lerp(A[0], B[0], k); h = lerp(A[1], B[1], k); o = 1; }
   else if (B) { y = B[0]; h = B[1]; o = k; }
   else if (A) { y = A[0]; h = A[1]; o = 1 - k; }
-  else { y = 0; h = 0; o = 0; }
-  Object.assign(hl.style, { left: '-22px', width: (952 / FIT + 44) + 'px', top: (y - 1) + 'px', height: (h + 2) + 'px', opacity: o.toFixed(3) });
-  const lit = B && (k >= .5 || !A) ? s.row : A && k < .5 ? p.row : -1;
-  ROWS.forEach((r, j) => { r.style.color = j === lit && o > .4 ? '#fff' : ''; });
-  // the lit price gives one small pulse once the bar lands
-  const pk = clamp((u - .9) / .6), pulse = 1 + .06 * Math.sin(Math.PI * pk);
-  ROWS.forEach((r, j) => r.querySelectorAll('.pr').forEach(el => { el.style.transform = j === s.row && pk > 0 && pk < 1 ? `scale(${pulse.toFixed(4)})` : ''; }));
-  // logo shine as each slot starts
-  const [vx, , vw] = LOGO_VB, sh = clamp((u - .6) / 1.2);
+  o *= clamp((t - S0) / .4) * (1 - clamp((t - 56.9) / .3));
+  Object.assign(hl.style, { left: '-22px', width: (928 / FIT + 44) + 'px', top: (y - 1) + 'px', height: (h + 2) + 'px', opacity: o.toFixed(3) });
+  const lit = B && (k >= .5 || !A) ? s.row : A ? p.row : -1;
+  const pul = clamp((u - .9) / .6), pulse = 1 + .06 * Math.sin(Math.PI * pul);
+  ROWS.forEach((r, j) => r.querySelectorAll('.pr').forEach(el => { el.style.transform = j === s.row && pul > 0 && pul < 1 ? `scale(${pulse.toFixed(4)})` : ''; }));
+  // logo shine as each new item comes up
+  const [vx, , vw] = VB, sh = t > S0 ? clamp((u - .5) / 1.2) : 0;
   $('shineR').setAttribute('x', sh > 0 && sh < 1 ? (vx - 80 + ease(sh) * (vw + 200)).toFixed(1) : -9999);
-  // light travelling along the gold lines, like the strips in their ceiling (5 passes a minute, seamless)
-  const g = (t / LOOP * 5) % 1;
-  $('ledT').firstChild.style.left = (-240 + g * 1560).toFixed(1) + 'px';
-  $('ledB').firstChild.style.left = (1320 - g * 1560).toFixed(1) + 'px';
 }
 window.renderAt = render;
 
