@@ -2,6 +2,15 @@
 
 Each folder is a single-file client website built with the `ela-studio` skill (`.claude/skills/ela-studio/`) and deployed to Vercel (team `team_AYB0SFZ1qQkp6TebSji5xEKA`).
 
+## Standing rule: static files, deployed once, never from Git (newest, overrides any gitSource deploy steps elsewhere)
+
+The user said: "Build every site as plain static files (HTML, CSS, JS, images) right here. Deploy to Vercel with no build step: set Framework to \"Other\", leave the build command empty, or use \"vercel deploy --prebuilt\". Don't connect these to Git, so they never auto-rebuild. Deploy each site once when it's finished, not after every edit."
+- Every site is plain static files in its folder (index.html, CSS, JS, media). Build scripts in `render/` run here; Vercel never builds anything.
+- Deploy by uploading the files directly with `node .claude/skills/ela-studio/kit/deploy/static.mjs <folder> <project>`. It uploads the deployable files (everything except `render/`, `src/`, dot-files and `.vercelignore` entries) straight to Vercel's API, sets the project to Framework "Other" with every build/install/output command and the root directory empty, and makes one production deployment. Nothing touches Git. It authenticates through the session's network secret for api.vercel.com; if that's missing it says so, and you ask the user with `request_credential`.
+- Never use `create_deployment` with `gitSource`, never connect a project to a Git repo, and never `vercel deploy` from inside the repo.
+- Deploy each site ONCE, when it's finished and QA'd locally (quick.mjs, phone screenshots at every scroll position). Don't redeploy after every edit; batch fixes and deploy again only when a round of changes is done. The team hit Vercel's 450-deployments-per-hour limit on 6 Dec.
+- Git commits are still fine for keeping the source safe; they just don't trigger or feed deploys.
+
 ## Standing rule: fast pipeline by default (newest)
 
 The user wants sites in about 10 minutes. Every new build uses `kit/research/brand.mjs` for research, `kit/prime/` (scaffold, trace, shared engine) for plumbing, and `kit/qa/quick.mjs` as the default check (plus `--live` after deploy). Run the full multi-size QA matrix only when the user asks for "full QA". The look and concept stay unique per site. See the top of `.claude/skills/ela-studio/SKILL.md`.
