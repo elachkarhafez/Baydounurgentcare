@@ -48,6 +48,7 @@ Sign.intro($('#sign'), LOGO, {
     { type: 'custom', at: .6, dur: .55, run: drive },
     { type: 'particles', from: 'load', shape: 'crumb', count: 14, color: ['#9B7447', '#C9C2B8'], at: 1.25, dur: .15, angle: 120, spread: 70, life: .7 },
     { type: 'rise', target: 'banner', at: 1.0, dur: .3, dy: 60 },
+    { type: 'pop', target: 'dtownx', at: 1.1, dur: .36, stagger: .055, from: .2, over: 1.2 },
     { type: 'pop', target: 'dtown', at: 1.1, dur: .36, stagger: .055, from: .2, over: 1.2 },
     { type: 'custom', at: 1.38, target: ['junk', 'removals'], run: slide },
     { type: 'rise', target: 'tag', at: 1.62, dur: .04, stagger: .028, dy: 0, order: 'x' },
@@ -59,8 +60,7 @@ Sign.intro($('#sign'), LOGO, {
 
 /* 2. hero: their reels with their own POV captions typing on */
 const vids = $$('.reel video'), ticks = $$('.ticks i'), povEl = $('#pov');
-const POVS = ['', 'POV: you under quote a job because your employees say "it\'s not that bad"',
-  'POV: you start a junk removal business and hire your best friends', '2 days of work. Not bad.'];
+const POVS = ['', '', 'POV: you start a junk removal business and hire your best friends', ''];
 let cur = -1, typeT = 0, nextT = 0;
 function typeOn(s) {
   clearInterval(typeT);
