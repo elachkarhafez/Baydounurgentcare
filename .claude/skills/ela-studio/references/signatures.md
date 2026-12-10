@@ -385,3 +385,4 @@ Each of these was built and shipped. Use them as proof of the pattern, not as te
 
 ## 369 Cafe (cafe369, https://cafe369livonia.vercel.app): book-wall menu
 Menu sections are drawn book spines stacked flat on three floating shelves (CSS buttons, brand colours). Tap: spine slides out, an overlay opens with a cover that swings open (WAAPI rotateY -165deg) over the page of real items and prices; next/prev or swipe flips a cloned leaf. First view teases one book out. Hero: their reel in an arch with chapter bars synced to currentTime, traced logo steam rising above.
+- **Al Rayes Meats And Eats** (https://alrayesmeatsandeats.vercel.app): "Build your Titanic". A drawn 4 ft dough bar with a 0-48 inch ruler; visitors tap 3 to 6 of 14 toppings and the bar splits into equal drawn zones, then an SMS order is prefilled (toppings left to right, qty, pickup, note, name) or they call. Hero runs the same bar as motion.
