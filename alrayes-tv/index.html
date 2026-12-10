@@ -6,191 +6,317 @@
 <meta name="robots" content="noindex">
 <title>Al Rayes TV</title>
 <!--
-  Al Rayes Meats & Eats in-store TV menus. Three portrait screens (1080x1920):
-    ?tv=1 Mana'eesh, Mini Pies, Calzones
-    ?tv=2 Mixed Mana'eesh, 6" Mana'eesh by the dozen, Croissants
-    ?tv=3 the Titanic spotlight, Specials, Rayes Pita, Pizza, Jreesh Dough
-  ?t=12 starts the live preview at 12 s. Everything that moves is a function of t (0..LOOP), so render.js and
-  render/make-tv-videos.sh record a seamless 60 s loop.
-  The look is their printed menu: black board, thin gold swirls, gold brush-stroke headers with black lettering,
-  white condensed item names, the Medium column on a cream strip, and the gold AL RAYES crest with MEATS & EATS and
-  THE PALACE OF DOUGH. The crest and both lines of lettering are potrace traces of the printed menu
-  (render/src/*-trace.svg -> media/parts.js via render/parts.cjs), not set in a substitute font.
-  Type on the printed menu is Arial Bold (headers, prices) and Arial Narrow Bold (item names). Arial is commercial, so
-  the boards load Liberation Sans Bold and Liberation Sans Narrow Bold, the metric-compatible free cuts of Arial and
-  Arial Narrow (media/*.ttf, SIL OFL).
+  Al Rayes Meats & Eats in-store TV menus. Two landscape screens (1920x1080):
+    ?tv=1 Mana'eesh | Mixed Mana'eesh | the crest + Mini Pies + address
+    ?tv=2 the crest + Titanic card | Specials, Pizza | Rayes Pita, Jreesh | 6" by the dozen, Croissants, Calzones
+  ?t=12 starts the live preview at 12 s. Everything that moves is a function of t (0..LOOP), so render.js records a
+  seamless 60 s loop (frame 0 and frame 60 s are the same black frame).
+
+  Brand: the black board, gold brush-stroke headers with dark lettering, the cream Medium column and the gold AL RAYES
+  crest with MEATS & EATS and THE PALACE OF DOUGH, all from their printed menu. The crest and both lines of lettering
+  are potrace traces of the printed menu (render/src/*-trace.svg -> media/parts.js via render/parts.cjs).
+  Type: the printed menu is set in Arial Bold / Arial Narrow Bold, which read as a word processor on a TV. The boards
+  use Oswald (headers, prices, the Titanic) and Barlow Condensed (item names, notes): a heavy condensed gothic like the
+  chunky caps of MEATS & EATS, and a narrow grotesque that keeps the Arial Narrow rhythm of their item lists. Both are
+  SIL OFL (media/*.woff2 from Fontsource). Prices use Oswald's tabular lining figures so the columns line up.
   Colours sampled from the menu photos: crest gold #F5D85E, brush gold #E6B955 with #F7DF8E highlights and #8A5F1E
   shadows, the cream strip #EFE6CC, board black #0B0B0B.
-  0-2.9 s   black; the crest draws itself in gold strokes, fills, MEATS & EATS rises letter by letter, THE PALACE OF
-            DOUGH writes in, a shine crosses it, flour dust drifts off; then the crest flies up to the header.
-  2.9-57 s  brush headers wipe in, rows cascade, prices count up; a gold bar glides between featured items, a shine
-            sweeps the headers in turn, the crest glints, gold swirls drift. TV3: the Titanic card, a light sweeps it
-            and the 4 ft bar measures itself out.
-  57-60 s   everything leaves the way it came: the first frame again.
+
+  0-3 s     black; the crest draws in gold strokes, fills, MEATS & EATS rises letter by letter, THE PALACE OF DOUGH
+            writes in, a gold foil burst (rays, ring, sparks), a shine crosses it, then it flies to its home slot.
+  3-56 s    brushes paint on, headers drop, rows cascade, price tags flip in. A gold bar glides between featured items
+            and slams their price; each section takes a turn (brush shine + price flip wave); embers rise from the
+            oven, flour drifts, a light sweep crosses the board. TV1 at 29 s: a price wave across the whole board.
+            TV2 at 26.5 s: the Titanic spotlight, the drawn 4 ft man'oushe slides across the whole screen over a ruler.
+  56-60 s   everything leaves the way it came and the crest undraws back to black.
   Prices are transcribed from their printed menu (alrayes/render/src/user/menu-full.jpg, menu-close.jpg), read
-  2026-12-10. Every price was legible. Edit SCREENS below if a price changes.
+  2026-12-10. Edit G below if a price changes.
 -->
 <style>
-@font-face{font-family:'LibSans';src:url(media/LiberationSans-Bold.ttf) format('truetype');font-weight:700}
-@font-face{font-family:'LibNarrow';src:url(media/LiberationSansNarrow-Bold.ttf) format('truetype');font-weight:700}
-:root{--black:#0b0b0b;--gold:#F5D85E;--brush:#E6B955;--brushHi:#F7DF8E;--brushLo:#8A5F1E;--cream:#EFE6CC;--white:#fff;--sans:'LibSans',Arial,sans-serif;--narrow:'LibNarrow','Arial Narrow',sans-serif}
+@font-face{font-family:'Oswald';src:url(media/oswald-latin-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'Oswald';src:url(media/oswald-latin-600-normal.woff2) format('woff2');font-weight:600}
+@font-face{font-family:'Oswald';src:url(media/oswald-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Barlow Condensed';src:url(media/barlow-condensed-latin-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'Barlow Condensed';src:url(media/barlow-condensed-latin-500-italic.woff2) format('woff2');font-weight:500;font-style:italic}
+@font-face{font-family:'Barlow Condensed';src:url(media/barlow-condensed-latin-600-normal.woff2) format('woff2');font-weight:600}
+@font-face{font-family:'Barlow Condensed';src:url(media/barlow-condensed-latin-700-normal.woff2) format('woff2');font-weight:700}
+:root{--black:#0b0b0b;--gold:#F5D85E;--brush:#E6B955;--hi:#F7DF8E;--lo:#8A5F1E;--cream:#EFE6CC;
+  --disp:'Oswald',sans-serif;--body:'Barlow Condensed',sans-serif;
+  --foil:linear-gradient(180deg,#FFF3C4 0%,#F7DF8E 22%,#E6B955 48%,#B9862F 62%,#E9C066 80%,#F9E29A 100%)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#000;height:100%;overflow:hidden}
-.stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;background:var(--black);color:#fff;font-family:var(--sans);font-weight:700;overflow:hidden;font-feature-settings:"lnum" 1,"tnum" 1}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;background:var(--black);color:#fff;overflow:hidden;font-variant-numeric:lining-nums tabular-nums}
 body.cap .stage{left:0;top:0;transform:none!important}
 .abs{position:absolute}
-.swirl{left:0;top:0;width:1080px;height:1920px}
-.brand{left:0;top:0;width:680px;transform-origin:0 0}
+.full{left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+#bg{background-size:cover}
+.brand{left:0;top:0;transform-origin:0 0}
 .brand svg{display:block;overflow:visible}
-.glow{left:0;top:0;width:1080px;height:900px;background:radial-gradient(40% 30% at 50% 12%,rgba(245,216,94,.16),rgba(245,216,94,0) 100%)}
 
-/* menu */
-.menu{left:64px;top:388px;width:952px;height:1404px}
-.fit{position:absolute;left:0;top:0;width:952px;transform-origin:0 0}
-.hl{position:absolute;border-radius:10px;background:linear-gradient(90deg,rgba(230,185,85,.0),rgba(230,185,85,.34) 12%,rgba(247,223,142,.40) 50%,rgba(230,185,85,.34) 88%,rgba(230,185,85,0));box-shadow:0 0 0 2px rgba(245,216,94,.55) inset}
+/* columns */
+.col{position:absolute;top:44px;height:992px}
+.cin{position:absolute;left:0;top:0;transform-origin:0 0}
 .grp{position:relative}
-.grp+.grp{margin-top:22px}
-.gh{position:relative;height:92px;margin-bottom:2px}
-.gh svg{position:absolute;left:-18px;top:0;height:92px;overflow:visible}
-.gh b{position:absolute;left:34px;top:14px;font:700 58px/1 var(--sans);color:#141414;white-space:nowrap;text-shadow:-2px -2px 0 rgba(255,255,255,.55),2px 2px 0 rgba(255,255,255,.25)}
-.gh b small{font-size:.5em;vertical-align:.35em;margin-left:10px;padding:2px 10px;border:2px solid #141414;border-radius:20px}
-.lab{display:flex;justify-content:flex-end;padding:0 0 4px}
-.lab span{width:var(--cw);text-align:center;font:700 34px/1 var(--sans);color:#fff}
-.lab span i{display:block;font:700 24px/1.1 var(--sans);font-style:normal;opacity:.8;margin-top:3px}
+.gh{position:relative;height:74px;margin:0 0 6px -14px;overflow-x:clip;overflow-y:visible}
+.gh svg{position:absolute;left:0;top:0;height:74px;overflow:visible}
+.gh b{position:absolute;left:30px;top:9px;font:600 44px/1 var(--disp);letter-spacing:.035em;text-transform:uppercase;color:#1b1307;white-space:nowrap;text-shadow:0 1px 0 rgba(255,243,196,.55)}
+.gh b small{font:700 19px/1 var(--body);letter-spacing:.12em;vertical-align:.5em;margin-left:12px;padding:4px 10px 3px;border:2px solid #1b1307;border-radius:30px}
+.lab{display:flex;justify-content:flex-end;align-items:flex-end;height:44px;padding-bottom:6px}
+.lab span{width:var(--cw);text-align:center;font:600 24px/1 var(--disp);letter-spacing:.06em;color:var(--gold)}
+.lab span i{display:block;font:600 16px/1.1 var(--body);letter-spacing:.08em;font-style:normal;color:rgba(239,230,204,.62);margin-top:3px}
 .rows{position:relative}
-.strip{position:absolute;top:0;bottom:0;background:var(--cream);border-radius:4px}
-.row{position:relative;display:flex;align-items:center;min-height:62px;padding:5px 0}
-.nm{flex:1;min-width:0;font:700 46px/1.02 var(--narrow);color:#fff;padding-left:6px}
-.nm em{display:block;font:700 30px/1.15 var(--narrow);font-style:normal;color:rgba(255,255,255,.72);margin-top:3px}
+.strip{position:absolute;top:-4px;bottom:-4px;border-radius:6px;background:linear-gradient(180deg,#F4EDD8,#EADFBF);box-shadow:inset 0 0 0 1px rgba(138,95,30,.25)}
+.row{position:relative;display:flex;align-items:center;padding:calc(5px + var(--rp,0px)) 0}
+.nm{position:relative;flex:1;min-width:0;display:flex;align-items:baseline;font:600 31px/1.05 var(--body);letter-spacing:.01em;color:#fff;padding-left:4px;white-space:nowrap}
+.nm .t{flex:none}
+.nm .ld{flex:1;min-width:14px;height:3px;margin:0 10px 0 10px;align-self:center;transform:translateY(7px);background:radial-gradient(circle,rgba(245,216,94,.55) 1.2px,transparent 1.7px) 0 0/9px 3px repeat-x}
+.row{flex-wrap:wrap}
+.ds{flex:0 0 100%;order:9;padding:3px 0 0 4px;font:500 20px/1.15 var(--body);font-style:italic;letter-spacing:.02em;color:rgba(239,230,204,.66)}
 .row.add .nm{color:var(--gold)}
-.pr{width:var(--cw);text-align:center;font:700 42px/1 var(--sans);white-space:nowrap;color:#fff;transform-origin:50% 50%}
-.pr.c{color:#111}
-.row.add .pr{color:var(--gold)}
-.row.add .pr.c{color:#5a3f0c}
-.note{margin-top:8px;text-align:center;font:700 36px/1.2 var(--narrow);color:rgba(255,255,255,.85)}
+.pr{width:var(--cw);text-align:center;perspective:500px;white-space:nowrap}
+.pv{display:inline-block;font:500 31px/1 var(--disp);color:#fff;transform-origin:50% 55%;backface-visibility:hidden}
+.pv sup{font-size:.55em;vertical-align:.62em;margin-right:1px;color:var(--gold);opacity:.95}
+.pr.c .pv{color:#17110a}
+.pr.c .pv sup{color:#8A5F1E}
+.row.add .pv{color:var(--gold)}
+.row.add .pr.c .pv{color:#6b4810}
+.note{margin-top:10px;font:500 22px/1.2 var(--body);font-style:italic;color:rgba(239,230,204,.75);padding-left:4px}
+.gap{height:26px}
+.slot{position:relative}
+.foot{font:600 23px/1.25 var(--body);letter-spacing:.04em;color:rgba(239,230,204,.86);text-align:center;border-top:2px solid rgba(245,216,94,.55);padding-top:14px;margin-top:6px}
+.foot b{font:600 21px/1 var(--disp);letter-spacing:.08em;color:var(--gold);display:block;margin-top:6px}
 
-/* Titanic */
-.titan{position:relative;height:300px;margin-bottom:24px;border:4px solid var(--gold);border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#151309,#0b0b0b)}
-.titan .tn{position:absolute;left:36px;top:24px;font:700 96px/1 var(--sans);color:var(--gold);letter-spacing:.01em}
-.titan .tp{position:absolute;right:36px;top:22px;font:700 104px/1 var(--sans);color:#fff}
-.titan .tk{position:absolute;left:38px;top:128px;font:700 30px/1 var(--sans);color:#141414;background:var(--gold);padding:8px 14px;border-radius:8px;letter-spacing:.04em}
-.titan .td{position:absolute;left:38px;right:36px;top:180px;font:700 40px/1.1 var(--narrow);color:#fff}
-.titan .bar{position:absolute;left:38px;right:36px;bottom:26px;height:40px}
-.spot{position:absolute;top:-40px;width:420px;height:420px;background:radial-gradient(closest-side,rgba(255,240,190,.32),rgba(255,240,190,0));pointer-events:none;mix-blend-mode:screen}
+/* the gold bar that visits featured rows */
+.hl{border-radius:10px;background:linear-gradient(90deg,rgba(230,185,85,0),rgba(230,185,85,.26) 10%,rgba(247,223,142,.32) 50%,rgba(230,185,85,.26) 90%,rgba(230,185,85,0));box-shadow:inset 0 0 0 2px rgba(245,216,94,.6),0 0 40px rgba(245,216,94,.18)}
 
-/* footer */
-.foot{left:64px;top:1814px;width:952px;height:72px;border-top:3px solid var(--gold);display:flex;align-items:center;justify-content:center;padding-top:8px}
-.fl{display:flex;align-items:center;gap:26px;white-space:nowrap;font:700 32px/1 var(--sans);transform-origin:50% 50%}
-.fl em{width:10px;height:10px;border-radius:50%;background:var(--gold);display:block}
-.dust{position:absolute;border-radius:50%;background:#f4ead0;pointer-events:none}
+/* TV2 Titanic card */
+.tcard{position:relative;border-radius:18px;padding:26px 30px 24px;background:radial-gradient(120% 80% at 50% 0%,#221b0b,#0e0d0a 70%);box-shadow:inset 0 0 0 2px rgba(245,216,94,.75),inset 0 0 0 9px #0e0d0a,inset 0 0 0 10px rgba(245,216,94,.35);overflow:hidden}
+.tcard .k{font:600 22px/1 var(--disp);letter-spacing:.32em;color:var(--gold);text-transform:uppercase}
+.foiltx{background:var(--foil);background-size:100% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.tcard .n{font:700 124px/1 var(--disp);letter-spacing:.02em;text-transform:uppercase;margin-top:-4px}
+.tcard .row2{display:flex;align-items:flex-end;justify-content:space-between;margin-top:12px}
+.tcard .pill{font:700 24px/1 var(--disp);letter-spacing:.12em;color:#17110a;background:var(--foil);padding:9px 14px 8px;border-radius:8px}
+.tcard .p{font:600 96px/.9 var(--disp);color:#fff;transform-origin:100% 80%}
+.tcard .p sup{font-size:.42em;vertical-align:1.05em;color:var(--gold);margin-right:3px}
+.tcard .p small{font-size:.42em;vertical-align:1.05em;color:var(--gold)}
+.tcard .d{font:500 28px/1.2 var(--body);color:rgba(255,255,255,.88);margin-top:18px}
+.tcard svg{display:block;margin-top:18px;overflow:visible}
+.tglint{position:absolute;top:-40px;width:180px;height:600px;background:linear-gradient(90deg,rgba(255,244,200,0),rgba(255,244,200,.22),rgba(255,244,200,0));transform:skewX(-18deg);mix-blend-mode:screen}
+
+/* Titanic spotlight */
+#tspot{opacity:0}
+#tdim{background:radial-gradient(80% 70% at 50% 50%,rgba(8,7,5,.965),rgba(0,0,0,.99))}
+#tbar{left:110px;top:430px;width:1700px;height:240px;overflow:visible}
+#truler{left:110px;top:690px;width:1700px;height:80px;overflow:visible}
+#tname{left:0;width:1920px;top:118px;text-align:center;font:700 250px/1 var(--disp);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+#tname span{display:inline-block}
+#tsub{left:0;width:1920px;top:810px;text-align:center;font:600 46px/1 var(--disp);letter-spacing:.2em;color:#fff;text-transform:uppercase}
+#tsub em{font-style:normal;color:var(--gold)}
+#tprice{right:150px;top:120px;width:300px;height:300px;transform-origin:50% 50%}
+#tprice .disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3C4,#F0CF72 35%,#C8962F 75%,#8A5F1E);box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 0 0 8px rgba(27,19,7,.18),inset 0 0 0 12px rgba(255,243,196,.5)}
+#tprice .v{position:absolute;left:0;right:0;top:78px;text-align:center;font:700 140px/1 var(--disp);color:#1b1307}
+#tprice .v sup{font-size:.4em;vertical-align:1.1em;margin-right:4px}
+#tprice .u{position:absolute;left:0;right:0;top:214px;text-align:center;font:700 22px/1 var(--disp);letter-spacing:.24em;color:#3a2a0e}
+#sweep{left:-900px;top:-200px;width:700px;height:1480px;background:linear-gradient(90deg,rgba(255,240,190,0),rgba(255,240,190,.10) 40%,rgba(255,250,225,.16) 50%,rgba(255,240,190,.10) 60%,rgba(255,240,190,0));transform:skewX(-20deg);mix-blend-mode:screen}
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
-  <svg class="abs swirl" id="swirl" viewBox="0 0 1080 1920"></svg>
-  <div class="abs glow" id="glow"></div>
-  <div class="abs menu" id="menuBox"><div class="fit" id="fit"><div class="hl" id="hl"></div><div id="menu"></div></div></div>
-  <div class="abs foot" id="foot"><div class="fl" id="fl"></div></div>
-  <div class="abs" id="dust" style="inset:0;pointer-events:none"></div>
+  <div class="abs full" id="bg"></div>
+  <svg class="abs full" id="swirl" viewBox="0 0 1920 1080"></svg>
+  <canvas class="abs full" id="embers" width="1920" height="1080"></canvas>
+  <div class="abs hl" id="hl"></div>
+  <div id="cols"></div>
   <div class="abs brand" id="brand"></div>
+  <div class="abs full" id="tspot">
+    <div class="abs full" id="tdim"></div>
+    <div class="abs" id="tname"></div>
+    <svg class="abs" id="tbar" viewBox="0 0 1700 240"></svg>
+    <svg class="abs" id="truler" viewBox="0 0 1700 80"></svg>
+    <div class="abs" id="tsub"></div>
+    <div class="abs" id="tprice"><div class="disc"></div><div class="v"><sup>$</sup>25</div><div class="u">4 FT LONG</div></div>
+  </div>
+  <canvas class="abs full" id="fx" width="1920" height="1080"></canvas>
+  <div class="abs" id="sweep"></div>
 </div>
 <script src="media/parts.js"></script>
 <script>
-/* ---------- the three screens: their printed menu, prices in dollars (null = blank on the menu) ---------- */
-// group: { title, tag (small pill), cols: [[label, sub]], cream: index of the cream column, items: [[name, ...prices, {d, add}]] }
-// feat: rows (index across the screen) the gold bar visits in turn.
-const SML = [['S', '8"'], ['M', '12"'], ['L', 'Long']];
-const SCREENS = {
-  1: { feat: [0, 1, 7, 10, 13, 16, 22, 23],
-       groups: [
-         { title: "Mana'eesh", cols: SML, cream: 1, items: [
-           ['Zaatar (Thyme)', 2.00, 3.50, 4.50], ['Cheese', 3.00, 5.00, 6.50], ['Akkawi Cheese', 3.25, 5.50, 7.00],
-           ['Kishik', 3.00, 5.00, 6.50, { d: 'Dried yogurt & cracked wheat' }], ['Veggie', 3.00, 5.00, 6.50], ['Spinach', 3.00, 5.00, 6.50],
-           ['Mhammara', 3.00, 5.00, 6.50, { d: 'Spicy manoushe' }], ['Pizza', 3.50, 6.00, 7.50, { d: 'Cheese w/ pizza sauce' }],
-           ['Meat', 3.00, 5.00, 6.50], ['Kafta', 3.50, 5.50, 7.50], ['Sojok', 3.50, 5.50, 7.00], ['Rayes Cheese', null, 6.00, 7.50],
-           ['Rayes Cheese Kafta', null, 6.00, 7.50], ['Seekhayn Meat', null, 8.00, 10.00], ['For Sandwich Add', null, 1.00, 2.00, { add: 1 }]] },
-         { title: 'Mini Pies', cols: [['Each'], ['½ Doz'], ['Doz']], cream: 1, items: [
-           ['Rayes Pizza', 1.00, 5.00, 10.00], ['Pizza', 1.00, 5.00, 10.00], ['Spinach', 1.00, 5.00, 10.00], ['Spinach w/ Cheese', 1.00, 5.00, 10.00],
-           ['Cheese', 1.00, 5.00, 10.00], ['Sambosa', 1.00, 5.00, 10.00], ['Sfiha (Meat)', 1.00, 5.00, 10.00]] },
-         { title: 'Calzones', cols: [['']], items: [
-           ['Pepperoni & Cheese', 7.00], ['Turkey & Cheese', 7.00], ['Veggie & Cheese', 7.00], ['Bologna & Cheese', 7.00]] }] },
-  2: { feat: [0, 3, 6, 9, 12, 15, 18, 22, 25, 27],
-       groups: [
-         { title: "Mixed Mana'eesh", cols: SML, cream: 1, items: [
-           ['Zaatar w/ Cheese', 2.50, 5.25, 6.50], ['Zaatar w/ Baked Veggies', 3.00, 4.50, 6.00], ['Zaatar w/ Labneh', 2.50, 4.00, 5.50],
-           ['Cheese w/ Baked Veggies', 3.50, 5.50, 7.00], ['Half Cheese Half Zaatar', 2.50, 4.00, 5.50], ['Mixed Cheese', 3.25, 5.25, 6.75],
-           ['Akkawi Cheese w/ Zaatar', 3.50, 6.00, 7.50], ['Spinach w/ Cheese', 3.50, 6.00, 7.50], ['Broccoli w/ Cheese', 3.50, 6.00, 7.50],
-           ['Turkey or Lunch Meat w/ Cheese', 3.50, 6.00, 8.00], ['Meat and Cheese', 3.50, 5.50, 7.50], ['Kafta and Cheese', 3.75, 6.00, 8.00],
-           ['Sojok and Cheese', 4.00, 6.00, 8.00], ['Kishik and Cheese', 3.50, 6.00, 7.00], ['Mhammara and Cheese', 3.00, 5.50, 7.50],
-           ['Eggs & Cheese', null, 6.00, 8.00], ['Meat and Eggs', null, 6.00, 8.00], ['Sojok and Eggs', 4.00, 6.00, 8.00],
-           ['Veggie and Cheese', 3.50, 5.50, 7.00], ['Potatoes & Eggs', null, 6.00, 8.00], ['For Sandwich Add', null, 1.00, 2.00, { add: 1 }]] },
-         { title: '6" Mana\'eesh', tag: 'by the dozen', cols: [['Doz']], items: [
-           ['Meat', 18.00], ['Zaatar', 15.00], ['Cheese', 18.00], ['Akkawi Cheese', 20.00]],
-           note: 'All varieties available in 6". Ask for price.' },
-         { title: 'Croissants', cols: [['']], items: [['Zaatar', 3.00], ['Cheese', 3.50], ['Strawberry & Cream Cheese', 3.50], ['Chocolate', 3.50]] }] },
-  3: { titanic: true, feat: [0, 1, 3, 5, 9, 12, 15, 16, 18],
-       groups: [
-         { title: 'Specials', cols: [['M'], ['L']], items: [
-           ['The Boat', null, 12.00, { d: 'Eggs, cheese, parsley. Add $2 for pepperoni, sojok, kafta, turkey or bologna' }],
-           ['Taj Alrayes', null, 10.00, { d: 'The crown: zaatar, mozzarella, Spanish cheese' }], ['Lebanese Flag', null, 9.00],
-           ['Duplex (Zaatar + Cheese)', 8.00, 11.00], ['Duplex (Kishik + Cheese)', 8.50, 12.00]] },
-         { title: 'Rayes Pita', tag: 'Sesame Bread', cols: [['']], items: [
-           ['Cheese', 7.00], ['Cheese & Turkey Slices', 9.00], ['Cheese & Lunch Meat (Bologna)', 9.00], ['Cheese & Pepperoni', 9.00],
-           ['Akkawi Cheese', 8.00], ['Zaatar (Thyme)', 7.00], ['Zaatar & Cheese', 8.00], ['Sojok', 9.00], ['Sojok & Cheese', 10.00],
-           ['Kafta', 9.00], ['Kafta & Cheese', 10.00]] },
-         { title: 'Pizza', cols: [['']], items: [['Small 12"', 10.00], ['Medium 14"', 12.00], ['Large 16"', 14.00], ['Additional Toppings', 1.00, { add: 1 }]] },
-         { title: 'Jreesh Dough', cols: [['M'], ['L']], items: [['For Jreesh Dough Add', 1.00, 2.00, { add: 1 }]] }] }
+/* ---------- the menu, prices in dollars (null = blank on the printed menu) ---------- */
+// group: { title, tag, cols: [[label, sub]], cream: index of the cream column, items: [[name, ...prices, {d, add}]], note }
+const SML = [['S', '8"'], ['M', '12"'], ['L', 'LONG']];
+const G = {
+  man: { title: "Mana’eesh", cols: SML, cream: 1, items: [
+    ['Zaatar (Thyme)', 2.00, 3.50, 4.50], ['Cheese', 3.00, 5.00, 6.50], ['Akkawi Cheese', 3.25, 5.50, 7.00],
+    ['Kishik', 3.00, 5.00, 6.50, { d: 'Dried yogurt & cracked wheat' }], ['Veggie', 3.00, 5.00, 6.50], ['Spinach', 3.00, 5.00, 6.50],
+    ['Mhammara', 3.00, 5.00, 6.50, { d: 'Spicy manoushe' }], ['Pizza', 3.50, 6.00, 7.50, { d: 'Cheese w/ pizza sauce' }],
+    ['Meat', 3.00, 5.00, 6.50], ['Kafta', 3.50, 5.50, 7.50], ['Sojok', 3.50, 5.50, 7.00], ['Rayes Cheese', null, 6.00, 7.50],
+    ['Rayes Cheese Kafta', null, 6.00, 7.50], ['Seekhayn Meat', null, 8.00, 10.00], ['For Sandwich Add', null, 1.00, 2.00, { add: 1 }]] },
+  mix: { title: "Mixed Mana’eesh", cols: SML, cream: 1, items: [
+    ['Zaatar w/ Cheese', 2.50, 5.25, 6.50], ['Zaatar w/ Baked Veggies', 3.00, 4.50, 6.00], ['Zaatar w/ Labneh', 2.50, 4.00, 5.50],
+    ['Cheese w/ Baked Veggies', 3.50, 5.50, 7.00], ['Half Cheese Half Zaatar', 2.50, 4.00, 5.50], ['Mixed Cheese', 3.25, 5.25, 6.75],
+    ['Akkawi Cheese w/ Zaatar', 3.50, 6.00, 7.50], ['Spinach w/ Cheese', 3.50, 6.00, 7.50], ['Broccoli w/ Cheese', 3.50, 6.00, 7.50],
+    ['Turkey or Lunch Meat w/ Cheese', 3.50, 6.00, 8.00], ['Meat and Cheese', 3.50, 5.50, 7.50], ['Kafta and Cheese', 3.75, 6.00, 8.00],
+    ['Sojok and Cheese', 4.00, 6.00, 8.00], ['Kishik and Cheese', 3.50, 6.00, 7.00], ['Mhammara and Cheese', 3.00, 5.50, 7.50],
+    ['Eggs & Cheese', null, 6.00, 8.00], ['Meat and Eggs', null, 6.00, 8.00], ['Sojok and Eggs', 4.00, 6.00, 8.00],
+    ['Veggie and Cheese', 3.50, 5.50, 7.00], ['Potatoes & Eggs', null, 6.00, 8.00], ['For Sandwich Add', null, 1.00, 2.00, { add: 1 }]] },
+  mini: { title: 'Mini Pies', cols: [['EACH'], ['½ DOZ'], ['DOZ']], cream: 1, items: [
+    ['Rayes Pizza', 1.00, 5.00, 10.00], ['Pizza', 1.00, 5.00, 10.00], ['Spinach', 1.00, 5.00, 10.00], ['Spinach w/ Cheese', 1.00, 5.00, 10.00],
+    ['Cheese', 1.00, 5.00, 10.00], ['Sambosa', 1.00, 5.00, 10.00], ['Sfiha (Meat)', 1.00, 5.00, 10.00]] },
+  spec: { title: 'Specials', cols: [['M'], ['L']], items: [
+    ['The Boat', null, 12.00, { d: 'Eggs, cheese, parsley. +$2 pepperoni, sojok, kafta, turkey or bologna' }],
+    ['Taj Alrayes', null, 10.00, { d: 'The crown: zaatar, mozzarella, Spanish cheese' }], ['Lebanese Flag', null, 9.00],
+    ['Duplex (Zaatar + Cheese)', 8.00, 11.00], ['Duplex (Kishik + Cheese)', 8.50, 12.00]] },
+  pita: { title: 'Rayes Pita', tag: 'SESAME BREAD', cols: [['']], items: [
+    ['Cheese', 7.00], ['Cheese & Turkey Slices', 9.00], ['Cheese & Lunch Meat (Bologna)', 9.00], ['Cheese & Pepperoni', 9.00],
+    ['Akkawi Cheese', 8.00], ['Zaatar (Thyme)', 7.00], ['Zaatar & Cheese', 8.00], ['Sojok', 9.00], ['Sojok & Cheese', 10.00],
+    ['Kafta', 9.00], ['Kafta & Cheese', 10.00]] },
+  six: { title: '6" Mana’eesh', tag: 'BY THE DOZEN', cols: [['']], items: [['Meat', 18.00], ['Zaatar', 15.00], ['Cheese', 18.00], ['Akkawi Cheese', 20.00]],
+    note: 'All varieties available in 6". Ask for price.' },
+  cro: { title: 'Croissants', cols: [['']], items: [['Zaatar', 3.00], ['Cheese', 3.50], ['Strawberry & Cream Cheese', 3.50], ['Chocolate', 3.50]] },
+  calz: { title: 'Calzones', cols: [['']], items: [['Pepperoni & Cheese', 7.00], ['Turkey & Cheese', 7.00], ['Veggie & Cheese', 7.00], ['Bologna & Cheese', 7.00]] },
+  pizza: { title: 'Pizza', cols: [['']], items: [['Small 12"', 10.00], ['Medium 14"', 12.00], ['Large 16"', 14.00], ['Additional Toppings', 1.00, { add: 1 }]] },
+  jr: { title: 'Jreesh Dough', cols: [['M'], ['L']], items: [['For Jreesh Dough Add', 1.00, 2.00, { add: 1 }]] }
 };
-const TITANIC = { name: 'Titanic', price: 25.00, len: '4 FT LONG', d: "A 4 ft long man'oushe with your choice of 3 to 6 toppings from all our Mana'eesh." };
+const TITANIC = { price: 25, d: "A 4 ft long man’oushe with your choice of 3 to 6 toppings from all our Mana’eesh." };
 const FOOT = ['251 Inkster Rd, Garden City', '734-744-7541', '@alrayesmeatsandeats'];
+// cols: x, w in stage px. brand: crest home width in px. feat: [group, item name] the gold bar visits in turn.
+const SCREENS = {
+  1: { cols: [{ x: 52, w: 560, g: ['man'] }, { x: 652, w: 650, g: ['mix'] }, { x: 1342, w: 526, brand: 236, g: ['mini'], foot: 1 }],
+       feat: [['man', 'Zaatar (Thyme)'], ['mix', 'Zaatar w/ Cheese'], ['mini', 'Rayes Pizza'], ['man', 'Kafta'], ['mix', 'Akkawi Cheese w/ Zaatar'],
+              ['man', 'Seekhayn Meat'], ['mix', 'Sojok and Eggs'], ['mini', 'Sfiha (Meat)'], ['man', 'Akkawi Cheese'], ['mix', 'Kafta and Cheese']],
+       wave: 29 },
+  2: { cols: [{ x: 52, w: 440, brand: 210, titanic: 1, foot: 1, own: 1 }, { x: 532, w: 440, g: ['spec', 'pizza'] }, { x: 1012, w: 432, g: ['pita', 'jr'] }, { x: 1484, w: 384, g: ['six', 'cro', 'calz'] }],
+       feat: [['spec', 'The Boat'], ['pita', 'Sojok & Cheese'], ['six', 'Zaatar'], ['spec', 'Taj Alrayes'], ['cro', 'Chocolate'], ['pizza', 'Large 16"'],
+              ['pita', 'Kafta & Cheese'], ['calz', 'Pepperoni & Cheese'], ['spec', 'Duplex (Kishik + Cheese)']],
+       spot: 26.5 }
+};
 
-const qs = new URLSearchParams(location.search), TV = +(qs.get('tv') || 1), S = SCREENS[TV] || SCREENS[1];
-const LOOP = 60, IN = 2.95, OUT0 = 57.0, NS = 'http://www.w3.org/2000/svg', TAU = Math.PI * 2;
+const qs = new URLSearchParams(location.search), TV = SCREENS[+qs.get('tv')] ? +qs.get('tv') : 1, S = SCREENS[TV];
+const LOOP = 60, NS = 'http://www.w3.org/2000/svg', TAU = Math.PI * 2, W = 1920, H = 1080;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, k) => a + (b - a) * k;
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const out = x => 1 - Math.pow(1 - x, 3);
+const out5 = x => 1 - Math.pow(1 - x, 5);
 const inn = x => x * x * x;
-const back = x => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const back = (x, c1 = 1.7) => { const c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
 const at = (t, t0, d) => clamp((t - t0) / d);
-const money = v => '$' + Number(v).toFixed(2);
+const bell = (t, t0, d) => { const k = at(t, t0, d); return Math.sin(Math.PI * k); };
+const money = v => { const n = Number(v); return `<sup>$</sup>${n.toFixed(2)}`; };
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-/* ---------- gold swirls like the printed board ---------- */
-const SW = (() => { const R = rng(11 + TV), a = []; for (let i = 0; i < 4; i++) a.push({ x0: R() * 1080, y0: 300 + R() * 1500, a: 120 + R() * 220, ph: R(), sp: 1 + Math.floor(R() * 2), w: 1.5 + R() * 2.5 }); return a; })();
+/* ---------- board texture: fine grain and soft slate blotches, drawn once ---------- */
+(function texture() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#0b0b0b'; x.fillRect(0, 0, W, H);
+  const R = rng(77);
+  for (let i = 0; i < 70; i++) { const px = R() * W, py = R() * H, r = 120 + R() * 380, g = x.createRadialGradient(px, py, 0, px, py, r), a = .018 + R() * .03;
+    g.addColorStop(0, R() < .5 ? `rgba(60,48,26,${a})` : `rgba(0,0,0,${a * 2})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); }
+  const id = x.getImageData(0, 0, W, H), d = id.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (R() - .5) * 9; d[i] += n; d[i + 1] += n; d[i + 2] += n * .9; }
+  x.putImageData(id, 0, 0);
+  const v = x.createRadialGradient(W / 2, H * .45, H * .3, W / 2, H / 2, W * .62); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
+  x.fillStyle = v; x.fillRect(0, 0, W, H);
+  $('bg').style.backgroundImage = `url(${c.toDataURL('image/jpeg', .92)})`;
+})();
+
+/* ---------- thin gold swirls like the printed board ---------- */
+const SW = (() => { const R = rng(11 + TV), a = []; for (let i = 0; i < 4; i++) a.push({ x0: 200 + R() * 1500, y0: 120 + R() * 840, a: 80 + R() * 140, ph: R(), sp: 1 + Math.floor(R() * 2), w: 1.2 + R() * 2 }); return a; })();
 $('swirl').innerHTML = `<defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#8A5F1E" stop-opacity="0"/><stop offset=".5" stop-color="#E6B955"/><stop offset="1" stop-color="#8A5F1E" stop-opacity="0"/></linearGradient></defs>` + SW.map((_, i) => `<path id="sw${i}" fill="none" stroke="url(#sg)" stroke-linecap="round"/>`).join('');
 function swirls(t, live) {
   SW.forEach((s, i) => {
-    const p = TAU * (s.sp * t / LOOP + s.ph);
-    const x = s.x0, y = s.y0, A = s.a;
-    const d = `M${x - 520} ${y + A * Math.sin(p)} C${x - 200} ${y - A * 1.4 * Math.cos(p)}, ${x + 120} ${y + A * 1.6 * Math.sin(p + 1)}, ${x + 560} ${y - A * .6 * Math.cos(p + 2)}`;
-    const el = $('sw' + i); el.setAttribute('d', d); el.setAttribute('stroke-width', s.w); el.setAttribute('opacity', (.22 * live).toFixed(3));
+    const p = TAU * (s.sp * t / LOOP + s.ph), x = s.x0, y = s.y0, A = s.a;
+    const d = `M${x - 900} ${y + A * Math.sin(p)} C${x - 300} ${y - A * 1.4 * Math.cos(p)}, ${x + 200} ${y + A * 1.6 * Math.sin(p + 1)}, ${x + 900} ${y - A * .6 * Math.cos(p + 2)}`;
+    const el = $('sw' + i); el.setAttribute('d', d); el.setAttribute('stroke-width', s.w); el.setAttribute('opacity', (.16 * live).toFixed(3));
   });
 }
 
+/* ---------- gold brush strokes behind the headers (drawn, seeded per header) ---------- */
+function brushSVG(w, seed) {
+  const R = rng(seed), Hh = 74, pts = [];
+  pts.push([12 + R() * 8, 9 + R() * 5]);
+  for (let x = 60; x < w - 60; x += 60) pts.push([x, 5 + R() * 7]);
+  for (let k = 0; k < 8; k++) pts.push([w - 30 + R() * 46, 7 + k * 8.6 + R() * 3]);
+  for (let x = w - 60; x > 60; x -= 60) pts.push([x, Hh - 5 - R() * 7]);
+  pts.push([5 + R() * 8, Hh - 10 - R() * 5], [2 + R() * 5, Hh / 2]);
+  const d = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L') + 'Z';
+  let streaks = '';
+  for (let i = 0; i < 12; i++) { const y = 9 + R() * (Hh - 18), x0 = R() * w * .4, x1 = x0 + w * (.3 + R() * .6); streaks += `<path d="M${x0.toFixed(0)} ${y.toFixed(1)} L${x1.toFixed(0)} ${(y + (R() - .5) * 3).toFixed(1)}" stroke="${R() < .5 ? '#8A5F1E' : '#FFF2BF'}" stroke-opacity="${(.18 + R() * .3).toFixed(2)}" stroke-width="${(.8 + R() * 2.4).toFixed(1)}"/>`; }
+  for (let i = 0; i < 14; i++) { const y = 5 + R() * (Hh - 10), x0 = w - 50 + R() * 36; streaks += `<path d="M${x0.toFixed(0)} ${y.toFixed(1)} L${(x0 + 50 + R() * 120).toFixed(0)} ${(y + (R() - .5) * 5).toFixed(1)}" stroke="#E6B955" stroke-opacity=".75" stroke-width="${(1.2 + R() * 2.2).toFixed(1)}" stroke-linecap="round"/>`; }
+  // the paint-on mask: a ragged bristle edge that travels left to right
+  let edge = `M-40 -30 L0 -30`; for (let y = -30; y <= Hh + 30; y += 6) edge += ` L${(R() * 26 - (Math.abs(y - Hh / 2) / Hh) * 30).toFixed(1)} ${y}`; edge += ` L-40 ${Hh + 30}Z`;
+  const tail = w + 170, id = 'b' + seed;
+  return `<svg width="${tail}" height="${Hh}" viewBox="0 0 ${tail} ${Hh}" xmlns="${NS}"><defs>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B8"/><stop offset=".18" stop-color="#F7DF8E"/><stop offset=".5" stop-color="#E6B955"/><stop offset=".72" stop-color="#C08B34"/><stop offset=".86" stop-color="#E2B35A"/><stop offset="1" stop-color="#9A6A24"/></linearGradient>
+    <linearGradient id="${id}x" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3c10" stop-opacity=".5"/><stop offset=".2" stop-color="#5a3c10" stop-opacity="0"/><stop offset=".8" stop-color="#5a3c10" stop-opacity="0"/><stop offset="1" stop-color="#5a3c10" stop-opacity=".45"/></linearGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="${id}c"><path d="${d}"/></clipPath>
+    <clipPath id="${id}w"><path class="wipe" d="${edge}" transform="translate(-60 0) scale(1 1)"/><rect class="wipeb" x="-4000" y="-40" width="4000" height="${Hh + 80}" transform="translate(-60 0)"/></clipPath>
+  </defs><g clip-path="url(#${id}w)"><path d="${d}" fill="rgba(0,0,0,.45)" transform="translate(3 5)"/><path d="${d}" fill="url(#${id}g)"/>${streaks}<g clip-path="url(#${id}c)"><rect width="${tail}" height="${Hh}" fill="url(#${id}x)"/>
+    <rect class="hs" x="-9999" y="-10" width="110" height="${Hh + 20}" fill="url(#${id}s)" transform="skewX(-20)"/></g></g></svg>`;
+}
+
+/* ---------- build the columns ---------- */
+let GROUPS = [], ROWS = [], COLS = [], BRAND_SLOT = null, TCARD = null;
+function groupHTML(key) {
+  const g = G[key], nc = g.cols.length, cw = nc === 1 ? 104 : 96;
+  let h = `<section class="grp" data-g="${key}" style="--cw:${cw}px">`;
+  h += `<div class="gh"><span class="bs"></span><b>${esc(g.title)}${g.tag ? `<small>${esc(g.tag)}</small>` : ''}</b></div>`;
+  if (g.cols.some(c => c[0])) h += `<div class="lab">${g.cols.map(c => `<span>${esc(c[0])}${c[1] ? `<i>${esc(c[1])}</i>` : ''}</span>`).join('')}</div>`;
+  h += `<div class="rows">`;
+  if (g.cream != null) h += `<div class="strip" style="right:${(nc - 1 - g.cream) * cw + 6}px;width:${cw - 12}px"></div>`;
+  h += g.items.map(it => {
+    const meta = typeof it[it.length - 1] === 'object' && it[it.length - 1] ? it[it.length - 1] : {};
+    const ps = it.slice(1).filter(v => typeof v !== 'object' || v === null).slice(0, nc);
+    return `<div class="row${meta.add ? ' add' : ''}${meta.d ? ' d' : ''}" data-n="${esc(it[0])}"><div class="nm"><span class="t">${meta.add ? '+ ' : ''}${esc(it[0])}</span><span class="ld"></span></div>${meta.d ? `<div class="ds">${esc(meta.d)}</div>` : ''}${ps.map((v, ci) => v == null ? `<div class="pr"></div>` : `<div class="pr${ci === g.cream ? ' c' : ''}"><span class="pv">${money(v)}</span></div>`).join('')}</div>`;
+  }).join('');
+  h += `</div>`;
+  if (g.note) h += `<div class="note">${esc(g.note)}</div>`;
+  return h + '</section>';
+}
+function footHTML() { return `<div class="foot">${esc(FOOT[0])}<b>${esc(FOOT[1])} &nbsp;·&nbsp; ${esc(FOOT[2])}</b></div>`; }
+function titanHTML() {
+  return `<div class="tcard" id="tcard"><div class="tglint" id="tglint"></div>
+    <div class="n foiltx">Titanic</div>
+    <div class="row2"><div class="pill">4 FT LONG</div><div class="p" id="tcp"><sup>$</sup>${TITANIC.price}<small>.00</small></div></div>
+    <div class="d">${esc(TITANIC.d)}</div>
+    <svg id="tmini" width="100%" height="44" viewBox="0 0 410 44" preserveAspectRatio="none"></svg></div>`;
+}
+(function build() {
+  $('cols').innerHTML = S.cols.map((c, ci) => {
+    let h = '';
+    if (c.brand) h += `<div class="slot" id="slot"></div>`;
+    if (c.titanic) h += `<div class="gap"></div>` + titanHTML();
+    (c.g || []).forEach((k, i) => { if (i || c.brand) h += `<div class="gap"></div>`; h += groupHTML(k); });
+    if (c.foot) h += `<div class="fgap"></div>` + footHTML();
+    return `<div class="col" style="left:${c.x}px;width:${c.w}px" data-c="${ci}"><div class="cin">${h}</div></div>`;
+  }).join('');
+  COLS = [...document.querySelectorAll('.col')].map((el, i) => ({ el, cin: el.querySelector('.cin'), cfg: S.cols[i] }));
+  TCARD = $('tcard');
+})();
+
 /* ---------- the crest, MEATS & EATS and THE PALACE OF DOUGH, traced from the printed menu ---------- */
-const BW = 680, LW = 600;
+const BW = 600, LW = 470;
 let LP = [], WORD = [], PAL = [], LH, PH, BH;
 function buildBrand() {
   const P = window.PARTS, L = P.logo, Pa = P.palace;
-  LH = LW * L.h / L.w; PH = BW * Pa.h / Pa.w; BH = LH + 22 + PH;
+  LH = LW * L.h / L.w; PH = BW * Pa.h / Pa.w; BH = LH + 20 + PH;
   const gp = (o, cls) => o.paths.map((d, i) => `<path class="${cls}" data-i="${i}" d="${d}"/>`).join('');
   $('brand').innerHTML = `
     <svg id="lsvg" width="${LW}" height="${LH}" viewBox="0 0 ${L.w} ${L.h}" style="margin-left:${(BW - LW) / 2}px" xmlns="${NS}">
       <defs>
-        <linearGradient id="lgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE58A"/><stop offset=".55" stop-color="#F5D85E"/><stop offset="1" stop-color="#D9B640"/></linearGradient>
-        <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="lgold" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FFF0B0"/><stop offset=".3" stop-color="#F5D85E"/><stop offset=".55" stop-color="#E0B748"/><stop offset=".7" stop-color="#F7DF8E"/><stop offset="1" stop-color="#C99B32"/></linearGradient>
+        <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
         <clipPath id="lclip"><g transform="translate(0,${L.h}) scale(.1,-.1)">${L.paths.map(d => `<path d="${d}"/>`).join('')}</g></clipPath>
       </defs>
       <g transform="translate(0,${L.h}) scale(.1,-.1)">${gp(L, 'lp')}</g>
-      <g clip-path="url(#lclip)"><rect id="lshine" x="-9999" y="0" width="240" height="${L.h}" fill="url(#shine)" transform="skewX(-18)"/></g>
+      <g clip-path="url(#lclip)"><rect id="lshine" x="-9999" y="0" width="260" height="${L.h}" fill="url(#shine)" transform="skewX(-18)"/></g>
     </svg>
-    <svg id="psvg" width="${BW}" height="${PH}" viewBox="0 0 ${Pa.w} ${Pa.h}" style="margin-top:22px" xmlns="${NS}">
+    <svg id="psvg" width="${BW}" height="${PH}" viewBox="0 0 ${Pa.w} ${Pa.h}" style="margin-top:20px" xmlns="${NS}">
       <g transform="translate(0,${Pa.h}) scale(.1,-.1)">${gp(Pa, 'pp')}</g>
     </svg>`;
-  // sort the crest paths: the MEATS & EATS letters (bottom band), the banner (widest), the rest of the crest
   const lps = [...document.querySelectorAll('#lsvg .lp')].map(el => ({ el, b: el.getBBox() }));
   for (const q of lps) {
     const cy = L.h - (q.b.y + q.b.height / 2) * .1; q.cx = (q.b.x + q.b.width / 2) * .1; q.cy = cy;
@@ -200,211 +326,302 @@ function buildBrand() {
   LP = lps.filter(q => q.kind !== 'word').sort((a, b) => a.cy - b.cy);
   WORD = lps.filter(q => q.kind === 'word').sort((a, b) => a.cx - b.cx);
   PAL = [...document.querySelectorAll('#psvg .pp')].map(el => ({ el, b: el.getBBox() })).sort((a, b) => a.b.x - b.b.x);
-  PAL.forEach(q => { q.cx = (q.b.x + q.b.width / 2) * .1; });
   WORD.forEach(q => q.el.setAttribute('fill', 'url(#lgold)'));
   PAL.forEach(q => q.el.setAttribute('fill', '#fff'));
 }
-const BIG = { s: 1, cx: 540, cy: 900 }, SMALL = { s: 252 / BW, top: 26 };
+let HOME = { s: .3, left: 0, top: 0 };
+const BIG_S = 1, BIG_TOP = (H - 0) / 2;
 function placeBrand(t) {
-  const fly = ease(at(t, 2.15, .8)) * (1 - ease(at(t, 58.2, .8)));
-  const s = lerp(1, SMALL.s, fly);
-  const top0 = BIG.cy - BH / 2, top = lerp(top0, SMALL.top, fly) - Math.sin(Math.PI * fly) * 30;
-  const left = 540 - BW * s / 2;
+  const fly = ease(at(t, 2.35, .85)) * (1 - ease(at(t, 57.3, .9)));
+  const s = lerp(BIG_S, HOME.s, fly);
+  const top0 = H / 2 - BH / 2 - 10, left0 = W / 2 - BW / 2;
+  const top = lerp(top0, HOME.top, fly) - Math.sin(Math.PI * fly) * 40, left = lerp(left0, HOME.left, fly);
   $('brand').style.transform = `translate(${left.toFixed(2)}px,${top.toFixed(2)}px) scale(${s.toFixed(4)})`;
-  // crest: strokes draw, then the gold fills in; it leaves the same way at the end
-  const leave = at(t, 58.25, .75);
+  const leave = at(t, 58.2, 1.2);
   LP.forEach((q, i) => {
-    const n = LP.length, k = at(t, .08 + (i / n) * .5, .55), f = at(t, .7 + (i / n) * .3, .4);
+    const n = LP.length, k = at(t, .1 + (i / n) * .55, .6), f = at(t, .75 + (i / n) * .35, .45);
     const dk = k * (1 - inn(leave));
-    q.el.setAttribute('stroke', '#F5D85E'); q.el.setAttribute('stroke-width', '2');
+    q.el.setAttribute('stroke', '#F5D85E'); q.el.setAttribute('stroke-width', '2.2');
     q.el.setAttribute('stroke-dasharray', '1 1'); q.el.setAttribute('stroke-dashoffset', (1 - out(dk)).toFixed(4));
-    q.el.setAttribute('stroke-opacity', (clamp(dk * 4) * (1 - f * .6)).toFixed(3));
-    q.el.setAttribute('fill', 'url(#lgold)'); q.el.setAttribute('fill-opacity', (out(f) * (1 - out(at(t, 58.0, .6)))).toFixed(3));
+    q.el.setAttribute('stroke-opacity', (clamp(dk * 4) * (1 - f * .7)).toFixed(3));
+    q.el.setAttribute('fill', 'url(#lgold)'); q.el.setAttribute('fill-opacity', (out(f) * (1 - out(at(t, 58.0, .7)))).toFixed(3));
   });
-  // MEATS & EATS: letters rise one by one
   WORD.forEach((q, i) => {
-    const k = at(t, 1.0 + i * .05, .42), x = at(t, 57.9 + i * .02, .35);
+    const k = at(t, 1.05 + i * .05, .42), x = at(t, 58.0 + i * .02, .4);
     q.el.setAttribute('opacity', (clamp(k * 2.5) * (1 - x)).toFixed(3));
     q.el.setAttribute('transform', `translate(0 ${((1 - back(k)) * -900 + inn(x) * -600).toFixed(1)})`);
   });
   PAL.forEach((q, i) => {
-    const k = at(t, 1.35 + i * .035, .4), x = at(t, 57.8 + i * .015, .35);
+    const k = at(t, 1.4 + i * .035, .4), x = at(t, 57.95 + i * .015, .35);
     q.el.setAttribute('opacity', (clamp(k * 2) * (1 - x)).toFixed(3));
     q.el.setAttribute('transform', `translate(${((1 - out(k)) * -300).toFixed(1)} 0)`);
   });
-  // shine across the crest: once in the intro, then every 12 s
-  const L = window.PARTS.logo; let sh = at(t, 1.55, .7);
-  if (t > IN) { const u = (t - 6) % 12; sh = u >= 0 && t < 56 ? clamp(u / 1.1) : 0; }
+  // shine: once in the intro, then every 12 s on the small crest
+  const L = window.PARTS.logo; let sh = at(t, 1.85, .7);
+  if (t > 3.5) { const u = (t - 8) % 12; sh = u >= 0 && t < 55 ? clamp(u / 1.1) : 0; }
   $('lshine').setAttribute('x', sh > 0 && sh < 1 ? (-600 + ease(sh) * (L.w + 1400)).toFixed(1) : -9999);
-  const on = clamp((t - .9) / .8) * (1 - at(t, 58.2, 1)), br = .5 + .5 * Math.sin(TAU * 5 * t / LOOP);
-  $('glow').style.opacity = (on * (.7 + .3 * br)).toFixed(3);
-  return { s, top, left };
+  return { s, top, left, cx: left + BW * s / 2, cy: top + LH * s / 2 };
 }
 
-/* ---------- flour dust off the crest in the intro, and a slow drift after ---------- */
-const DU = (() => { const R = rng(5), a = []; for (let i = 0; i < 26; i++) a.push({ ang: R() * TAU, sp: 160 + R() * 260, r: 1.5 + R() * 3, d: .15 + R() * .6, ph: R(), dx: (R() - .5) * 1080, sp2: 1 + Math.floor(R() * 2) }); return a; })();
-function dust(t) {
-  const host = $('dust');
-  if (!host.children.length) host.innerHTML = DU.map(() => '<i class="dust"></i>').join('');
-  const burst = at(t, 1.5, 1.6), bo = Math.sin(Math.PI * burst), live = clamp((t - 3.4) / 1) * (1 - clamp((t - 56.5) / 1));
-  [...host.children].forEach((el, i) => {
-    const e = DU[i];
-    let x, y, o;
-    if (t < 4.5) { const r = 120 + e.sp * out(burst); x = 540 + Math.cos(e.ang) * r * 1.2; y = 860 + Math.sin(e.ang) * r * .8 - 60 * burst; o = bo * .7; }
-    else { const k = ((t / LOOP) * e.sp2 * 3 + e.ph) % 1; x = 540 + e.dx + Math.sin(k * TAU * 2 + i) * 20; y = 1920 - k * 2000; o = Math.sin(Math.PI * k) * .08 * live; }
-    Object.assign(el.style, { left: x.toFixed(1) + 'px', top: y.toFixed(1) + 'px', width: (e.r * 2) + 'px', height: (e.r * 2) + 'px', opacity: o.toFixed(3) });
-  });
-}
-
-/* ---------- gold brush strokes behind the headers (drawn, seeded per header) ---------- */
-function brushSVG(w, seed) {
-  const R = rng(seed), H = 92, pts = [];
-  // top edge left->right, ragged tail at the right, bottom edge back
-  pts.push([14 + R() * 8, 10 + R() * 6]);
-  for (let x = 60; x < w - 60; x += 70) pts.push([x, 6 + R() * 8]);
-  const tail = w + 30;
-  for (let k = 0; k < 9; k++) pts.push([w - 30 + R() * 50, 8 + k * 9.5 + R() * 4]);
-  for (let x = w - 60; x > 60; x -= 70) pts.push([x, H - 6 - R() * 8]);
-  pts.push([6 + R() * 10, H - 12 - R() * 6], [2 + R() * 6, H / 2]);
-  const d = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L') + 'Z';
-  let streaks = '';
-  for (let i = 0; i < 9; i++) { const y = 12 + R() * (H - 24), x0 = R() * w * .4, x1 = x0 + w * (.3 + R() * .6); streaks += `<path d="M${x0.toFixed(0)} ${y.toFixed(1)} L${x1.toFixed(0)} ${(y + (R() - .5) * 4).toFixed(1)}" stroke="${R() < .5 ? '#8A5F1E' : '#FFF2BF'}" stroke-opacity="${(.25 + R() * .35).toFixed(2)}" stroke-width="${(1 + R() * 3).toFixed(1)}"/>`; }
-  for (let i = 0; i < 14; i++) { const y = 6 + R() * (H - 12), x0 = w - 60 + R() * 40; streaks += `<path d="M${x0.toFixed(0)} ${y.toFixed(1)} L${(x0 + 60 + R() * 130).toFixed(0)} ${(y + (R() - .5) * 6).toFixed(1)}" stroke="#E6B955" stroke-opacity=".7" stroke-width="${(1.5 + R() * 2.5).toFixed(1)}" stroke-linecap="round"/>`; }
-  const id = 'b' + seed;
-  return `<svg width="${tail + 140}" height="${H}" viewBox="0 0 ${tail + 140} ${H}" xmlns="${NS}"><defs>
-    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7DF8E"/><stop offset=".45" stop-color="#E6B955"/><stop offset="1" stop-color="#A9772A"/></linearGradient>
-    <linearGradient id="${id}x" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A5F1E" stop-opacity=".45"/><stop offset=".25" stop-color="#8A5F1E" stop-opacity="0"/><stop offset=".8" stop-color="#8A5F1E" stop-opacity="0"/><stop offset="1" stop-color="#8A5F1E" stop-opacity=".5"/></linearGradient>
-    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <clipPath id="${id}c"><path d="${d}"/></clipPath>
-    <clipPath id="${id}w"><rect class="wipe" x="0" y="-20" width="0" height="${H + 40}"/></clipPath>
-  </defs><g clip-path="url(#${id}w)"><path d="${d}" fill="url(#${id}g)"/>${streaks}<g clip-path="url(#${id}c)"><rect width="${tail}" height="${H}" fill="url(#${id}x)"/>
-    <rect class="hs" x="-9999" y="-10" width="120" height="${H + 20}" fill="url(#${id}s)" transform="skewX(-20)"/></g></g></svg>`;
-}
-
-/* ---------- menu ---------- */
-let ROWS = [], PRS = [], HEADS = [], DECO = [], TCARD = null;
-(function buildMenu() {
-  let h = '';
-  if (S.titanic) h += `<div class="titan" id="titan"><div class="spot" id="spot"></div><div class="tn">${esc(TITANIC.name)}</div><div class="tp" data-v="${TITANIC.price}">${money(TITANIC.price)}</div>
-    <div class="tk">${esc(TITANIC.len)}</div><div class="td">${esc(TITANIC.d)}</div><svg class="bar" id="tbar" viewBox="0 0 870 40" preserveAspectRatio="none"></svg></div>`;
-  S.groups.forEach((g, gi) => {
-    const nc = g.cols.length, cw = nc === 1 ? 190 : 150;
-    h += `<section class="grp" style="--cw:${cw}px">`;
-    h += `<div class="gh" data-w="${g.title}"><span class="bs"></span><b>${esc(g.title)}${g.tag ? `<small>${esc(g.tag)}</small>` : ''}</b></div>`;
-    if (g.cols.some(c => c[0])) h += `<div class="lab"><span style="flex:1"></span>${g.cols.map(c => `<span>${esc(c[0])}${c[1] ? `<i>${esc(c[1])}</i>` : ''}</span>`).join('')}</div>`;
-    h += `<div class="rows">`;
-    if (g.cream != null) h += `<div class="strip" style="right:${(nc - 1 - g.cream) * cw + 8}px;width:${cw - 16}px"></div>`;
-    h += g.items.map(it => {
-      const meta = typeof it[it.length - 1] === 'object' && it[it.length - 1] ? it[it.length - 1] : {};
-      const ps = it.slice(1).filter(v => typeof v !== 'object' || v === null).slice(0, nc);
-      return `<div class="row${meta.add ? ' add' : ''}"><div class="nm">${esc(it[0])}${meta.d ? `<em>${esc(meta.d)}</em>` : ''}</div>${ps.map((v, ci) => v == null ? `<div class="pr"></div>` : `<div class="pr${ci === g.cream ? ' c' : ''}" data-v="${v}">${money(v)}</div>`).join('')}</div>`;
-    }).join('');
-    h += `</div>`;
-    if (g.note) h += `<div class="note">${esc(g.note)}</div>`;
-    h += '</section>';
-  });
-  $('menu').innerHTML = h;
-  ROWS = [...document.querySelectorAll('#menu .row')];
-  PRS = ROWS.map(r => [...r.querySelectorAll('.pr[data-v]')].map(el => [el, +el.dataset.v]));
-  DECO = [...document.querySelectorAll('#menu .lab, #menu .note, #menu .strip')];
-  TCARD = $('titan');
-})();
-let FIT = 1, ROWY = [];
+/* ---------- layout: one type scale for the whole screen, columns filled top to bottom ---------- */
+let SC = 1, KK = 1, HEADS = [], PRICES = [], FEAT = [];
 function layout() {
-  // brush strokes sized to each header's lettering
-  document.querySelectorAll('#menu .gh').forEach((gh, i) => {
-    const w = gh.querySelector('b').getBoundingClientRect().width + 190;
-    gh.querySelector('.bs').outerHTML = brushSVG(w, 100 + TV * 10 + i);
+  document.querySelectorAll('.gh').forEach((gh, i) => {
+    const w = gh.querySelector('b').getBoundingClientRect().width + 120;
+    gh.querySelector('.bs').outerHTML = brushSVG(w, 300 + TV * 20 + i);
   });
-  HEADS = [...document.querySelectorAll('#menu .gh')].map(gh => ({ gh, b: gh.querySelector('b'), wipe: gh.querySelector('.wipe'), hs: gh.querySelector('.hs'), w: +gh.querySelector('svg').getAttribute('width') }));
-  const box = $('menuBox'), f = $('fit');
-  f.style.transform = 'none';
-  const fits = k => { f.style.width = (952 / k) + 'px'; return f.scrollHeight * k <= box.clientHeight; };
-  let lo = .4, hi = 1.15;
-  if (fits(hi)) lo = hi; else for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; }
-  FIT = lo;
-  f.style.transform = `scale(${FIT})`; f.style.width = (952 / FIT) + 'px';
-  const base = $('menu').getBoundingClientRect();
-  ROWY = ROWS.map(r => { const b = r.getBoundingClientRect(); return [(b.top - base.top) / FIT, b.height / FIT]; });
-  const spare = box.clientHeight - f.scrollHeight * FIT; f.style.top = Math.max(0, spare / 2) + 'px';
-  $('fl').innerHTML = FOOT.map(s => `<span>${esc(s)}</span>`).join('<em></em>');
-  const fl = $('fl'); fl.style.transform = 'none'; fl.style.transform = `scale(${Math.min(1, 930 / fl.scrollWidth)})`;
+  const set = (k, only) => {
+    COLS.forEach(C => {
+      if (only && C !== only) return;
+      if (!only && C.cfg.own && C.k) k = C.k; else if (!only) k = KK;
+      C.cin.style.transform = 'none'; C.cin.style.width = (C.cfg.w / k) + 'px';
+      C.el.querySelectorAll('.row').forEach(r => r.style.setProperty('--rp', '0px'));
+      const sl = C.el.querySelector('#slot'); if (sl) sl.style.height = ((BH * C.cfg.brand / LW) / k) + 'px';
+      const fg = C.el.querySelector('.fgap'); if (fg) fg.style.height = '0px';
+    });
+  };
+  const ok = (C, k) => C.cin.scrollHeight * k <= 992 && [...C.el.querySelectorAll('.nm')].every(n => n.querySelector('.t').getBoundingClientRect().width + 24 <= n.getBoundingClientRect().width);
+  const solve = (cols, hi) => { const f = k => cols.every(C => { set(k, C); return ok(C, k); }); let lo = .4; if (f(hi)) return hi; for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (f(m)) lo = m; else hi = m; } return lo; };
+  SC = solve(COLS.filter(C => !C.cfg.own), 1.12);
+  COLS.filter(C => C.cfg.own).forEach(C => { C.k = solve([C], 1.0); });
+  COLS.forEach(C => { if (!C.cfg.own) C.k = SC; set(C.k, C); });
+  // spread each column to fill its height: air between rows (capped), the footer pinned to the bottom
+  COLS.forEach(C => {
+    const rows = [...C.el.querySelectorAll('.row')], fg = C.el.querySelector('.fgap');
+    let spare = 992 / C.k - C.cin.scrollHeight;
+    if (rows.length) { const rp = Math.min(12, spare * .8 / (rows.length * 2)); rows.forEach(r => r.style.setProperty('--rp', rp.toFixed(2) + 'px')); }
+    spare = 992 / C.k - C.cin.scrollHeight;
+    if (fg) fg.style.height = Math.max(0, spare) + 'px';
+    C.cin.style.transform = `scale(${C.k})`;
+  });
+  // brand home: centred in its slot
+  const sl = $('slot').getBoundingClientRect(), cfg = S.cols.find(c => c.brand), hs = cfg.brand / LW;
+  HOME = { s: hs, left: sl.left + sl.width / 2 - BW * hs / 2, top: sl.top };
+  HEADS = [...document.querySelectorAll('.gh')].map(gh => ({ gh, grp: gh.closest('.grp'), b: gh.querySelector('b'), wipe: gh.querySelector('.wipe'), wipeb: gh.querySelector('.wipeb'), hs: gh.querySelector('.hs'), w: +gh.querySelector('svg').getAttribute('width'), x: gh.getBoundingClientRect().left }));
+  GROUPS = [...document.querySelectorAll('.grp')].map(el => ({ el, key: el.dataset.g, rows: [...el.querySelectorAll('.row')], deco: [...el.querySelectorAll('.lab,.note')], strip: el.querySelector('.strip'), colX: +el.closest('.col').style.left.replace('px', '') }));
+  ROWS = []; GROUPS.forEach((g, gi) => g.rows.forEach((r, ri) => { const b = r.getBoundingClientRect(); ROWS.push({ el: r, gi, ri, g: g.key, n: r.dataset.n, x: b.left, y: b.top, w: b.width, h: b.height, colX: +r.closest('.col').style.left.replace('px', ''), pv: [...r.querySelectorAll('.pv')].map(p => ({ el: p, x: p.getBoundingClientRect().left })), ld: r.querySelector('.ld') }); }));
+  FEAT = S.feat.map(([g, n]) => ROWS.find(r => r.g === g && r.n === n)).filter(Boolean);
   if (TCARD) {
-    let b = '<line x1="0" y1="20" x2="870" y2="20" stroke="#F5D85E" stroke-width="6" id="tline"/>';
-    for (let i = 0; i <= 48; i++) { const x = i / 48 * 866 + 2, big = i % 12 === 0; b += `<line class="tick" data-k="${i / 48}" x1="${x}" x2="${x}" y1="${big ? 2 : 10}" y2="${big ? 38 : 30}" stroke="#F5D85E" stroke-width="${big ? 5 : 2.5}"/>`; }
-    $('tbar').innerHTML = b;
+    let b = '<line id="tml" x1="0" y1="14" x2="410" y2="14" stroke="#F5D85E" stroke-width="4"/>';
+    for (let i = 0; i <= 48; i++) { const x = i / 48 * 406 + 2, big = i % 12 === 0; b += `<line class="tick" data-k="${i / 48}" x1="${x}" x2="${x}" y1="${big ? 2 : 8}" y2="${big ? 26 : 20}" stroke="#F5D85E" stroke-width="${big ? 3.5 : 1.6}"/>`; if (big && i) b += `<text class="tick" data-k="${i / 48}" x="${x}" y="43" fill="#EFE6CC" font-family="Oswald" font-weight="600" font-size="14" letter-spacing="1.5" text-anchor="${i === 48 ? 'end' : 'middle'}">${i / 12} FT</text>`; }
+    $('tmini').innerHTML = b;
   }
 }
 
+/* ---------- embers rising from the oven, flour drifting down ---------- */
+const EM = (() => { const R = rng(9 + TV), a = []; for (let i = 0; i < 54; i++) a.push({ x: R() * W, ph: R(), k: 1 + Math.floor(R() * 3), r: .9 + R() * 2.3, sw: 10 + R() * 40, f: R(), hot: R() }); return a; })();
+const FL = (() => { const R = rng(31 + TV), a = []; for (let i = 0; i < 22; i++) a.push({ x: R() * W, ph: R(), k: 1 + Math.floor(R() * 2), r: 1.2 + R() * 2.2, sw: 20 + R() * 60 }); return a; })();
+const ECX = $('embers').getContext('2d');
+function embers(t, live) {
+  const x = ECX; x.clearRect(0, 0, W, H); if (live <= 0) return;
+  x.globalCompositeOperation = 'lighter';
+  for (const e of EM) {
+    const u = (t / LOOP * e.k * 2 + e.ph) % 1, y = H + 30 - u * (H + 120), px = e.x + Math.sin(TAU * (u * 2 + e.f)) * e.sw;
+    const a = Math.sin(Math.PI * u) * (.35 + .45 * Math.abs(Math.sin(TAU * (t / LOOP * 6 * e.k + e.f)))) * live * (1 - u * .4);
+    const r = e.r * 5, g = x.createRadialGradient(px, y, 0, px, y, r), c = e.hot > .6 ? '255,170,80' : '245,216,94';
+    g.addColorStop(0, `rgba(255,240,200,${(a * .9).toFixed(3)})`); g.addColorStop(.25, `rgba(${c},${(a * .55).toFixed(3)})`); g.addColorStop(1, `rgba(${c},0)`);
+    x.fillStyle = g; x.fillRect(px - r, y - r, r * 2, r * 2);
+  }
+  x.globalCompositeOperation = 'source-over';
+  for (const e of FL) {
+    const u = (t / LOOP * e.k + e.ph) % 1, y = -20 + u * (H + 40), px = e.x + Math.sin(TAU * (u * 1.5 + e.ph)) * e.sw;
+    x.fillStyle = `rgba(244,234,208,${(Math.sin(Math.PI * u) * .12 * live).toFixed(3)})`; x.beginPath(); x.arc(px, y, e.r, 0, TAU); x.fill();
+  }
+}
+
+/* ---------- gold foil burst (intro, and the Titanic slam): rays, a ring, sparks ---------- */
+const SP = (() => { const R = rng(4), a = []; for (let i = 0; i < 110; i++) a.push({ ang: R() * TAU, v: 380 + R() * 1150, life: .55 + R() * 1.0, w: .8 + R() * 2.2, hot: R() }); return a; })();
+const FX = $('fx').getContext('2d');
+function burst(x, t, cx, cy, size, strength) {
+  if (t < 0 || t > 2.2) return;
+  x.save(); x.globalCompositeOperation = 'lighter';
+  // flash
+  const fl = Math.exp(-t * 7) * strength; if (fl > .005) { const g = x.createRadialGradient(cx, cy, 0, cx, cy, size * 2.2); g.addColorStop(0, `rgba(255,246,210,${(.55 * fl).toFixed(3)})`); g.addColorStop(.4, `rgba(245,216,94,${(.18 * fl).toFixed(3)})`); g.addColorStop(1, 'rgba(245,216,94,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  // rays
+  const ra = clamp(t / .15) * Math.exp(-t * 1.9) * strength;
+  if (ra > .005) { x.translate(cx, cy); x.rotate(t * .35); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, len = size * (1.6 + (i % 3) * .5) * out(clamp(t / .5)), wd = .035 + (i % 2) * .02;
+      const g = x.createLinearGradient(0, 0, Math.cos(a) * len, Math.sin(a) * len); g.addColorStop(0, `rgba(255,236,170,${(.32 * ra).toFixed(3)})`); g.addColorStop(1, 'rgba(245,216,94,0)');
+      x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a - wd) * len, Math.sin(a - wd) * len); x.lineTo(Math.cos(a + wd) * len, Math.sin(a + wd) * len); x.closePath(); x.fill(); }
+    x.setTransform(1, 0, 0, 1, 0, 0); }
+  // ring
+  const rk = clamp(t / .9); if (rk < 1) { x.strokeStyle = `rgba(247,223,142,${(.6 * (1 - rk) * strength).toFixed(3)})`; x.lineWidth = 3 + 10 * (1 - rk); x.beginPath(); x.arc(cx, cy, size * .5 + out(rk) * size * 2.4, 0, TAU); x.stroke(); }
+  // sparks with drag and a little gravity, drawn as short streaks
+  x.lineCap = 'round';
+  for (const p of SP) {
+    if (t > p.life) continue; const k = t / p.life, d = p.v * (1 - Math.exp(-t * 2.6)) / 2.6 * (size / 260);
+    const vx = Math.cos(p.ang), vy = Math.sin(p.ang), px = cx + vx * (size * .35 + d), py = cy + vy * (size * .35 + d) + 160 * t * t;
+    const sp = p.v * Math.exp(-t * 2.6) * .028 * (size / 260), a = (1 - k) * strength;
+    x.strokeStyle = p.hot > .5 ? `rgba(255,248,220,${a.toFixed(3)})` : `rgba(245,206,96,${a.toFixed(3)})`; x.lineWidth = p.w;
+    x.beginPath(); x.moveTo(px, py); x.lineTo(px - vx * sp, py - vy * sp - 320 * t * .02); x.stroke();
+  }
+  x.restore();
+}
+
+/* ---------- TV2: the Titanic spotlight, a drawn 4 ft man'oushe that slides across the whole screen ---------- */
+function buildTitanic() {
+  const R = rng(1234), L = 1700, Hb = 200, y0 = 20, pts = [];
+  // a long flatbread with a hand-stretched edge
+  const N = 120; for (let i = 0; i < N; i++) { const a = i / N * TAU, c = Math.cos(a), s = Math.sin(a);
+    const ex = Math.sign(c) * Math.pow(Math.abs(c), .22), ey = Math.sign(s) * Math.pow(Math.abs(s), .35);
+    pts.push([L / 2 + ex * (L / 2 - 6) + (R() - .5) * 6, y0 + Hb / 2 + ey * (Hb / 2 - 4) + (R() - .5) * 5]); }
+  const path = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' L') + 'Z';
+  const inner = 'M' + pts.map(p => [L / 2 + (p[0] - L / 2) * .975, y0 + Hb / 2 + (p[1] - y0 - Hb / 2) * .8].map(v => v.toFixed(1)).join(' ')).join(' L') + 'Z';
+  let tops = '';
+  const zone = (x0, x1, n, fn) => { for (let i = 0; i < n; i++) { const u = R(), x = lerp(x0, x1, u) + (R() - .5) * 60, y = y0 + 34 + R() * (Hb - 68); if (x < 40 || x > L - 40) continue; tops += fn(x, y); } };
+  // zaatar third: olive oil sheen with herb specks
+  tops += `<rect x="20" y="${y0}" width="${L / 3 + 40}" height="${Hb}" fill="url(#zo)" clip-path="url(#tin)"/>`;
+  zone(30, L / 3 + 30, 1300, (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.9 + R() * 1.9).toFixed(1)}" fill="${['#2f2a0e', '#4a4416', '#22200a', '#5d5a22', '#6f6a2a'][Math.floor(R() * 5)]}" opacity="${(.6 + R() * .4).toFixed(2)}"/>`);
+  zone(30, L / 3 + 30, 60, (x, y) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(1.5 + R() * 2.5).toFixed(1)}" ry="${(1 + R() * 1.5).toFixed(1)}" fill="#efe3b8" opacity=".75"/>`);
+  // cheese third: melted with golden blisters
+  zone(L / 3 - 10, L * 2 / 3 + 10, 70, (x, y) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(26 + R() * 40).toFixed(1)}" ry="${(16 + R() * 24).toFixed(1)}" fill="url(#ch)" opacity="${(.75 + R() * .25).toFixed(2)}"/>`);
+  zone(L / 3 + 10, L * 2 / 3, 70, (x, y) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(3 + R() * 9).toFixed(1)}" ry="${(2 + R() * 6).toFixed(1)}" fill="#c98a3a" opacity="${(.35 + R() * .45).toFixed(2)}"/>`);
+  // meat third: spiced minced meat with parsley
+  zone(L * 2 / 3 - 10, L - 30, 360, (x, y) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(3 + R() * 6).toFixed(1)}" ry="${(2.4 + R() * 4).toFixed(1)}" fill="${['#6b2a14', '#7e3519', '#58210f', '#934622', '#a8552b'][Math.floor(R() * 5)]}" opacity="${(.8 + R() * .2).toFixed(2)}"/>`);
+  zone(L * 2 / 3, L - 30, 70, (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.2 + R() * 2).toFixed(1)}" fill="#4c6a22" opacity=".85"/>`);
+  let char = ''; for (let i = 0; i < 70; i++) { const p = pts[Math.floor(R() * N)], k = .93 + R() * .06; char += `<ellipse cx="${(L / 2 + (p[0] - L / 2) * k).toFixed(1)}" cy="${(y0 + Hb / 2 + (p[1] - y0 - Hb / 2) * k).toFixed(1)}" rx="${(4 + R() * 12).toFixed(1)}" ry="${(3 + R() * 6).toFixed(1)}" fill="#6b3a12" opacity="${(.25 + R() * .4).toFixed(2)}"/>`; }
+  $('tbar').innerHTML = `<defs>
+    <linearGradient id="cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2A657"/><stop offset=".5" stop-color="#C98A3E"/><stop offset="1" stop-color="#8E5420"/></linearGradient>
+    <radialGradient id="dg" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#F3D597"/><stop offset=".7" stop-color="#E5B66C"/><stop offset="1" stop-color="#C98A3E"/></radialGradient>
+    <linearGradient id="zo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a3d14" stop-opacity=".78"/><stop offset=".78" stop-color="#5a4a1a" stop-opacity=".7"/><stop offset="1" stop-color="#5a4a1a" stop-opacity="0"/></linearGradient>
+    <radialGradient id="ch"><stop offset="0" stop-color="#FFF6DA"/><stop offset=".6" stop-color="#F6E3AE"/><stop offset="1" stop-color="#EBCB82" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="tin"><path d="${inner}"/></clipPath><clipPath id="tall"><path d="${path}"/></clipPath>
+    <filter id="tx" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035 .09" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .24  0 0 0 0 .08  0 0 0 -2.2 1.25"/></filter>
+    <filter id="bl"><feGaussianBlur stdDeviation="16"/></filter>
+  </defs>
+  <ellipse cx="${L / 2}" cy="${y0 + Hb + 6}" rx="${L / 2 - 30}" ry="22" fill="#000" opacity=".7" filter="url(#bl)"/>
+  <path d="${path}" fill="url(#cr)"/>
+  <path d="${inner}" fill="url(#dg)"/>
+  <g clip-path="url(#tall)"><rect x="0" y="${y0}" width="${L}" height="${Hb}" filter="url(#tx)" opacity=".55"/></g>
+  <g clip-path="url(#tin)">${tops}</g>${char}
+  <path d="${path}" fill="url(#sh)"/>
+  <g clip-path="url(#tall)"><rect id="tbs" x="-9999" y="0" width="160" height="240" fill="url(#shine)" opacity=".6" transform="skewX(-20)"/></g>`;
+  let r = '<line id="trl" x1="0" y1="18" x2="1700" y2="18" stroke="#F5D85E" stroke-width="5"/>';
+  for (let i = 0; i <= 48; i++) { const x = i / 48 * 1696 + 2, big = i % 12 === 0; r += `<line class="rt" data-k="${i / 48}" x1="${x}" x2="${x}" y1="${big ? 0 : 8}" y2="${big ? 40 : 28}" stroke="#F5D85E" stroke-width="${big ? 5 : 2.4}"/>`;
+    if (big) r += `<text class="rt" data-k="${i / 48}" x="${x}" y="72" fill="#F7DF8E" font-family="Oswald" font-weight="600" font-size="28" letter-spacing="2" text-anchor="${i === 0 ? 'start' : i === 48 ? 'end' : 'middle'}">${i ? i / 12 + ' FT' : '0'}</text>`; }
+  $('truler').innerHTML = r;
+  $('tname').innerHTML = [...'TITANIC'].map(c => `<span class="foiltx">${c}</span>`).join('');
+  $('tsub').innerHTML = `4 ft long &nbsp;<em>·</em>&nbsp; your choice of <em>3 to 6</em> toppings`;
+}
+function titanicSpot(t, T0) {
+  const u = t - T0, box = $('tspot');
+  if (u < 0 || u > 9.6) { box.style.opacity = 0; box.style.display = 'none'; return 0; }
+  box.style.display = ''; box.style.opacity = 1;
+  const dim = out(at(u, 0, .6)) * (1 - ease(at(u, 8.8, .8)));
+  $('tdim').style.opacity = dim.toFixed(3);
+  // the bar slides in from the left, rests, then leaves to the right
+  const xin = out5(at(u, .35, 1.7)), xout = inn(at(u, 7.6, 1.3));
+  const bx = lerp(-1900, 110, xin) + xout * 2100, tilt = (1 - xin) * -2 + xout * 2;
+  $('tbar').style.transform = `translateX(${(bx - 110).toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
+  // the ruler measures out behind it
+  const rk = ease(at(u, .6, 1.6)), ro = 1 - at(u, 7.9, .8);
+  $('trl').setAttribute('x2', (1700 * rk).toFixed(1));
+  document.querySelectorAll('#truler .rt').forEach(el => el.setAttribute('opacity', rk >= +el.dataset.k - .001 ? 1 : 0));
+  $('truler').style.opacity = ro.toFixed(3);
+  // TITANIC slams in letter by letter
+  [...$('tname').children].forEach((el, i) => { const k = at(u, 1.55 + i * .07, .38), x = at(u, 7.7 + i * .04, .4);
+    el.style.opacity = (clamp(k * 3) * (1 - x)).toFixed(3); el.style.transform = `translateY(${(inn(x) * -80).toFixed(1)}px) scale(${lerp(2.4, 1, out5(k)).toFixed(4)})`; });
+  // the $25 tag flips and slams
+  const pk = at(u, 2.45, .55), px = at(u, 7.8, .45);
+  $('tprice').style.opacity = (clamp(pk * 3) * (1 - px)).toFixed(3);
+  $('tprice').style.transform = `perspective(900px) rotateY(${((1 - out(pk)) * 88).toFixed(1)}deg) scale(${(lerp(1.7, 1, back(pk, 2.2)) * (1 - px * .4)).toFixed(4)}) rotate(${(-8 + (1 - pk) * -20).toFixed(1)}deg)`;
+  const sk = at(u, 3.0, .6), sx = at(u, 7.7, .4);
+  $('tsub').style.opacity = (sk * (1 - sx)).toFixed(3); $('tsub').style.transform = `translateY(${((1 - out(sk)) * 30).toFixed(1)}px)`;
+  // light sweep across the bar
+  const bs = at(u, 4.4, 1.2); $('tbs').setAttribute('x', bs > 0 && bs < 1 ? (-200 + ease(bs) * 2100).toFixed(1) : -9999);
+  return dim;
+}
+
 /* ---------- render ---------- */
-const FEAT = S.feat.filter(i => i < ROWS.length), FT0 = 4.0, FT1 = 56.0, FD = (FT1 - FT0) / FEAT.length;
-async function render(t) {
+const FT0 = 4.6, FT1 = 55.4;
+function render(t) {
   t = ((t % LOOP) + LOOP) % LOOP;
-  placeBrand(t);
-  dust(t);
-  const live = clamp((t - 2.6) / .8) * (1 - clamp((t - 57.4) / .8));
-  swirls(t, live);
-  const leave = k0 => 1 - ease(at(t, k0, .45));
-  // headers: brush wipes in, letters drop; shine runs across one header at a time
-  HEADS.forEach((H, i) => {
-    const k = at(t, 2.7 + i * .25, .55), x = at(t, 57.0 + i * .08, .4);
-    H.wipe.setAttribute('width', (H.w * ease(k) * (1 - ease(x))).toFixed(1));
-    const bk = at(t, 2.9 + i * .25, .45);
-    H.b.style.opacity = (clamp(bk * 2) * (1 - x)).toFixed(3); H.b.style.transform = `translateY(${((1 - back(bk)) * -30).toFixed(1)}px)`;
-    const per = 8, u = (t - 5 - i * 1.6) % per, sh = t > 5 && t < 56 && u >= 0 ? clamp(u / 1.2) : 0;
-    H.hs.setAttribute('x', sh > 0 && sh < 1 ? (-160 + ease(sh) * (H.w + 300)).toFixed(1) : -9999);
+  const B = placeBrand(t);
+  const live = clamp((t - 2.6) / .9) * (1 - clamp((t - 57.0) / 1.2));
+  swirls(t, live); embers(t, live);
+  FX.clearRect(0, 0, W, H);
+  burst(FX, t - 1.75, W / 2, H / 2 - BH / 2 - 10 + LH * .5, 300, 1);
+  // headers: the brush paints on with a ragged bristle edge, letters drop; it wipes off at the end
+  HEADS.forEach((Hd, i) => {
+    const d0 = 2.85 + (Hd.x / W) * .7 + (i % 3) * .12, k = ease(at(t, d0, .7)), x = ease(at(t, 56.3 + (Hd.x / W) * .4, .55));
+    const pos = (Hd.w + 120) * k - 60 - (Hd.w + 120) * x * 0;
+    Hd.wipe.setAttribute('transform', `translate(${pos.toFixed(1)} 0)`); Hd.wipeb.setAttribute('transform', `translate(${pos.toFixed(1)} 0)`);
+    Hd.gh.style.opacity = (1 - x).toFixed(3); Hd.gh.style.transform = `translateX(${(x * 40).toFixed(1)}px)`;
+    const bk = at(t, d0 + .3, .5);
+    Hd.b.style.opacity = clamp(bk * 2).toFixed(3); Hd.b.style.transform = `translateY(${((1 - back(bk)) * -26).toFixed(1)}px)`;
   });
-  // rows cascade in, prices count up; rows slide off at the end
-  ROWS.forEach((r, i) => {
-    const k = at(t, 3.0 + i * .045, .5), x = at(t, 56.9 + i * .02, .4);
-    r.style.transform = `translateX(${((1 - out(k)) * -70 + inn(x) * 80).toFixed(1)}px)`; r.style.opacity = (clamp(k * 2) * (1 - x)).toFixed(3);
-    const c = out(at(t, 3.1 + i * .045, .8));
-    for (const [el, v] of PRS[i]) { const s = money(v * c); if (el.textContent !== s) el.textContent = s; }
+  // section focus: each group takes a turn, its brush shines and its prices flip top to bottom
+  const NG = GROUPS.length, FP = (FT1 - FT0 - 2) / NG;
+  const focus = GROUPS.map((g, gi) => { const u = t - (FT0 + 1 + gi * FP); return u >= 0 && u < 2.6 ? u : -1; });
+  HEADS.forEach((Hd, i) => { const gi = GROUPS.findIndex(g => g.el === Hd.grp), u = focus[gi], per = 12, v = (t - 6 - i * 1.3) % per;
+    const sh = u >= 0 ? clamp(u / 1.1) : (t > 6 && t < 55 && v >= 0 ? clamp(v / 1.3) : 0);
+    Hd.hs.setAttribute('x', sh > 0 && sh < 1 ? (-160 + ease(sh) * (Hd.w + 300)).toFixed(1) : -9999); });
+  GROUPS.forEach((g, gi) => g.deco.forEach((el, j) => { const k = at(t, 3.2 + gi * .12 + j * .06, .5), x = at(t, 56.5 + gi * .05, .5); el.style.opacity = (k * (1 - x)).toFixed(3); }));
+  GROUPS.forEach(g => { if (!g.strip) return; const d0 = 3.25 + (g.colX / W) * .9, k = at(t, d0 + .2, .45 + g.rows.length * .05), x = ease(at(t, 56.2 + (g.colX / W) * .5, .5 + g.rows.length * .02));
+    g.strip.style.clipPath = `inset(${(x * 100).toFixed(2)}% 0 ${(100 - k * 100).toFixed(2)}% 0)`; });
+  // rows cascade in, price tags flip in; the TV1 wave flips every price across the board at once
+  const wave = S.wave != null ? S.wave : -99;
+  ROWS.forEach(r => {
+    const d0 = 3.25 + (r.colX / W) * .9 + r.ri * .05, k = at(t, d0, .55), x = at(t, 56.2 + (r.colX / W) * .5 + r.ri * .02, .5);
+    r.el.style.opacity = (clamp(k * 2) * (1 - x)).toFixed(3);
+    r.el.style.transform = `translateY(${((1 - out(k)) * 26 + inn(x) * -18).toFixed(1)}px)`;
+    if (r.ld) r.ld.style.clipPath = `inset(0 ${(100 - 100 * out(at(t, d0 + .2, .6))).toFixed(1)}% 0 0)`;
+    const fu = focus[r.gi];
+    r.pv.forEach((p, j) => {
+      const pk = at(t, d0 + .25 + j * .08, .6);
+      let ang = (1 - back(pk, 1.2)) * -100, sc = 1;
+      if (fu >= 0) { const fk = at(fu, .35 + r.ri * .06 + j * .05, .6); ang += -360 * ease(fk); }
+      const wu = at(t, wave + (p.x / W) * 1.6 + (r.y / H) * .5, .7); ang += -360 * ease(wu);
+      p.el.style.opacity = clamp(pk * 3).toFixed(3);
+      p.el.style.transform = `rotateX(${ang.toFixed(1)}deg) scale(${sc})`;
+    });
   });
-  DECO.forEach((g, i) => { const k = at(t, 2.9 + i * .1, .5); g.style.opacity = (k * leave(57.1 + i * .03)).toFixed(3); });
-  const fo = out(at(t, 3.3, .5)) * leave(57.3); $('foot').style.opacity = fo.toFixed(3);
-  // gold bar glides between featured items, the price pulses
-  const fi = clamp(Math.floor((t - FT0) / FD), 0, FEAT.length - 1), u = t - FT0 - fi * FD;
-  const cur = FEAT[fi], prev = FEAT[(fi - 1 + FEAT.length) % FEAT.length], gk = fi === 0 ? 1 : ease(clamp(u / .8));
-  const A = ROWY[prev], B = ROWY[cur];
-  const y = lerp(A[0], B[0], gk), hh = lerp(A[1], B[1], gk);
-  const ho = clamp((t - FT0) / .5) * (1 - clamp((t - (FT1 + .3)) / .4));
-  Object.assign($('hl').style, { left: '-16px', width: (952 / FIT + 32) + 'px', top: (y - 1) + 'px', height: (hh + 2) + 'px', opacity: ho.toFixed(3) });
-  const pul = clamp((u - .8) / .7), pulse = 1 + .08 * Math.sin(Math.PI * pul);
-  ROWS.forEach((r, j) => r.querySelectorAll('.pr').forEach(el => { el.style.transform = j === cur && t > FT0 && t < FT1 && pul > 0 && pul < 1 ? `scale(${pulse.toFixed(4)})` : ''; }));
-  // Titanic: the card lands, the 4 ft bar measures out, a spotlight sweeps across it every 10 s
+  // the gold bar visits featured rows, morphing from one to the next; the price slams when it lands
+  const FD = (FT1 - FT0) / FEAT.length, fi = clamp(Math.floor((t - FT0) / FD), 0, FEAT.length - 1), u = t - FT0 - fi * FD;
+  const cur = FEAT[fi], prev = FEAT[(fi - 1 + FEAT.length) % FEAT.length], gk = fi === 0 ? 1 : ease(clamp(u / .9));
+  const hx = lerp(prev.colX, cur.colX, gk) - 12, hy = lerp(prev.y, cur.y, gk) - 3 - Math.sin(Math.PI * gk) * 16;
+  const hw = lerp(S.cols.find(c => c.x === prev.colX).w, S.cols.find(c => c.x === cur.colX).w, gk) + 24, hh = lerp(prev.h, cur.h, gk) + 6;
+  const ho = clamp((t - FT0) / .5) * (1 - clamp((t - FT1) / .5));
+  Object.assign($('hl').style, { left: hx.toFixed(1) + 'px', top: hy.toFixed(1) + 'px', width: hw.toFixed(1) + 'px', height: hh.toFixed(1) + 'px', opacity: ho.toFixed(3) });
+  if (t > FT0 && t < FT1) {
+    const sk = clamp((u - (fi === 0 ? 0 : .8)) / .45);
+    cur.pv.forEach((p, j) => { const k = clamp(sk * 1.3 - j * .15); if (k > 0 && k < 1) p.el.style.transform += ` scale(${(1 + .55 * Math.pow(1 - k, 2) * Math.sin(Math.PI * Math.min(1, k * 2.2))).toFixed(4)})`; });
+  }
+  document.querySelectorAll('.foot').forEach(f => { const k = at(t, 3.6, .6), x = at(t, 56.5, .5); f.style.opacity = (k * (1 - x)).toFixed(3); f.style.transform = `translateY(${((1 - out(k)) * 16).toFixed(1)}px)`; });
+  // a soft light sweep across the whole board
+  const sw = [16.5, 44].map(s0 => at(t, s0, 2.2)).find(k => k > 0 && k < 1);
+  $('sweep').style.transform = `translateX(${sw ? (ease(sw) * 3600).toFixed(1) : -2000}px) skewX(-20deg)`;
+  // TV2: the Titanic card in its column, and the big spotlight
   if (TCARD) {
-    const k = at(t, 2.75, .6), x = at(t, 56.85, .45);
-    TCARD.style.opacity = (clamp(k * 2) * (1 - x)).toFixed(3); TCARD.style.transform = `scale(${lerp(.94, 1, back(k)).toFixed(4)})`;
-    const per = 10, v = ((t - 3.2) % per + per) % per, grow = t < 3.2 ? 0 : clamp(v / 2.2) * (1 - clamp((v - 9.4) / .5));
-    $('tline').setAttribute('x2', (870 * ease(grow)).toFixed(1));
-    TCARD.querySelectorAll('.tick').forEach(el => { el.setAttribute('opacity', (ease(grow) >= +el.dataset.k ? 1 : 0).toString()); });
-    const sp = clamp((v - 2.4) / 3.2), so = Math.sin(Math.PI * sp) * live;
-    Object.assign($('spot').style, { left: (lerp(-420, 952, ease(sp))).toFixed(1) + 'px', opacity: so.toFixed(3) });
-    const tp = TCARD.querySelector('.tp'), pk = clamp((v - 3.6) / .9), ps = 1 + .07 * Math.sin(Math.PI * pk) * (t > 3.2 ? 1 : 0);
-    tp.style.transform = `scale(${ps.toFixed(4)})`; tp.style.transformOrigin = '100% 50%';
-    const c = out(at(t, 3.0, .9)), s = money(TITANIC.price * c); if (tp.textContent !== s) tp.textContent = s;
-    TCARD.style.borderColor = `rgba(245,216,94,${(.6 + .4 * Math.sin(Math.PI * sp)).toFixed(3)})`;
+    const k = at(t, 3.0, .7), x = at(t, 56.4, .5);
+    TCARD.style.opacity = (clamp(k * 2) * (1 - x)).toFixed(3); TCARD.style.transform = `translateY(${((1 - out(k)) * 30).toFixed(1)}px) scale(${lerp(.95, 1, back(k)).toFixed(4)})`;
+    const per = 10, v = ((t - 3.6) % per + per) % per, grow = t < 3.6 ? 0 : clamp(v / 2) * (1 - clamp((v - 9.3) / .5));
+    $('tml').setAttribute('x2', (410 * ease(grow)).toFixed(1));
+    TCARD.querySelectorAll('.tick').forEach(el => el.setAttribute('opacity', ease(grow) >= +el.dataset.k - .001 ? 1 : 0));
+    const gl = clamp((v - 2.2) / 1.6); $('tglint').style.left = (lerp(-260, 560, ease(gl))).toFixed(1) + 'px'; $('tglint').style.opacity = (Math.sin(Math.PI * gl) * live).toFixed(3);
+    const pk = at(t, 3.5, .5), pp = clamp((v - 3.2) / .5);
+    $('tcp').style.transform = `scale(${(lerp(1.8, 1, back(pk, 2)) * (1 + .08 * Math.sin(Math.PI * pp))).toFixed(4)})`; $('tcp').style.opacity = clamp(pk * 3).toFixed(3);
+    const dim = titanicSpot(t, S.spot);
+    burst(FX, t - (S.spot + 1.95), W / 2, 240, 360, .8 * (dim > 0 ? 1 : 0));
+    burst(FX, t - (S.spot + 2.75), W - 300, 270, 170, .7 * (dim > 0 ? 1 : 0));
   }
 }
 window.renderAt = render;
 
 /* ---------- boot ---------- */
 if (qs.has('cap')) document.body.classList.add('cap');
-else {
-  const fitStage = () => { const sc = Math.min(innerWidth / 1080, innerHeight / 1920); $('stage').style.transform = `translate(-50%,-50%) scale(${sc})`; };
-  fitStage(); addEventListener('resize', fitStage);
-}
+else { const fitStage = () => { const sc = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = `translate(-50%,-50%) scale(${sc})`; }; fitStage(); addEventListener('resize', fitStage); }
 (async () => {
-  await document.fonts.load('700 40px LibSans'); await document.fonts.load('700 40px LibNarrow');
+  await Promise.all(['500 30px Oswald', '600 30px Oswald', '700 30px Oswald', '500 30px "Barlow Condensed"', 'italic 500 30px "Barlow Condensed"', '600 30px "Barlow Condensed"', '700 30px "Barlow Condensed"'].map(f => document.fonts.load(f)));
   await document.fonts.ready;
   buildBrand();
+  if (TCARD) buildTitanic(); else $('tspot').remove();
   layout();
-  await render(+(qs.get('t')) || 0);
+  render(+(qs.get('t')) || 0);
   window.__ready = true;
   if (!qs.has('cap') && !qs.has('still')) {
-    const t0 = performance.now() - (+(qs.get('t')) || 0) * 1000; let busy = false;
-    const loop = now => { if (!busy) { busy = true; render((now - t0) / 1000).then(() => busy = false); } requestAnimationFrame(loop); };
+    const t0 = performance.now() - (+(qs.get('t')) || 0) * 1000;
+    const loop = now => { render((now - t0) / 1000); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
 })();

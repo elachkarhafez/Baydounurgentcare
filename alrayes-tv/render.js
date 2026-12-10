@@ -1,24 +1,21 @@
-// Records one Al Rayes TV screen to a seamless 60 s MP4 loop (1080x1920 portrait, plays from a USB stick).
-// node alrayes-tv/render.js <tv 1|2|3> <out.mp4>   [FPS=30] [QUALITY=max for lossless PNG frames, one encode]
+// Records one Al Rayes TV screen to a seamless 60 s MP4 loop (1920x1080 landscape, H.264, small enough to text).
+// node alrayes-tv/render.js <tv 1|2> <out.mp4>   [FPS=30] [CRF=23]
 // Opens index.html straight from disk, steps window.renderAt(t) frame by frame and pipes the frames to ffmpeg.
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const path = require('path');
 (async () => {
-  const tv = process.argv[2], out = process.argv[3], LOOP = 60, FPS = +(process.env.FPS || 30), N = LOOP * FPS, MAX = process.env.QUALITY === 'max';
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+  const tv = process.argv[2], out = process.argv[3], LOOP = 60, FPS = +(process.env.FPS || 30), N = LOOP * FPS, CRF = process.env.CRF || '23';
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   await p.goto('file://' + path.join(__dirname, 'index.html') + `?tv=${tv}&cap=1&still=1`);
   await p.waitForFunction(() => window.__ready, null, { timeout: 180000 });
-  const level = FPS > 30 ? '4.2' : '4.1';
-  const args = ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', MAX ? 'png' : 'mjpeg', '-i', '-',
-    '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000', '-map', '0:v', '-map', '1:a',
-    '-c:v', 'libx264', '-preset', MAX ? 'veryslow' : 'slow', '-tune', 'animation', '-crf', MAX ? '12' : '16', '-maxrate', '24M', '-bufsize', '48M',
-    '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int',
-    '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
-    '-profile:v', 'high', '-level', level, '-r', String(FPS), '-g', String(FPS), '-keyint_min', String(FPS), '-sc_threshold', '0',
-    '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-t', String(LOOP), '-movflags', '+faststart', out];
+  const args = ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', CRF, '-pix_fmt', 'yuv420p',
+    '-vf', 'scale=out_color_matrix=bt709:flags=lanczos', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
+    '-profile:v', 'high', '-level', '4.1', '-r', String(FPS), '-g', String(FPS * 2), '-bf', '0', '-sc_threshold', '0',
+    '-t', String(LOOP), '-movflags', '+faststart', out];
   const ff = spawn('ffmpeg', args); ff.stderr.on('data', d => process.stderr.write(d));
   for (let f = 0; f < N; f++) {
     await p.evaluate(t => window.renderAt(t), f / FPS);
-    const buf = await p.screenshot(MAX ? { type: 'png' } : { type: 'jpeg', quality: 95 });
+    const buf = await p.screenshot({ type: 'jpeg', quality: 95 });
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
     if (f % 300 === 0) console.log(`tv${tv} ${f}/${N}`);
   }
