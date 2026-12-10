@@ -8,7 +8,13 @@ def _r(m):
   v=v.replace('0.','.',1) if v.startswith('0.') else (v.replace('-0.','-.',1) if v.startswith('-0.') else v)
   return v if v not in ('-0','') else '0'
 for p in d['parts']: p['d']=re.sub(r'-?\d+\.\d+',_r,p['d'])
-defs=''.join('<path id="wm%d" pathLength="1" d="%s"/>'%(i,p['d']) for i,p in enumerate(d['parts']))
+def _wrap(t,n=900):
+  out,line=[], ''
+  for w in t.split(' '):
+    if len(line)+len(w)+1>n: out.append(line); line=w
+    else: line=(line+' '+w) if line else w
+  out.append(line); return '\n'.join(out)
+defs='\n'.join('<path id="wm%d" pathLength="1" d="%s"/>'%(i,_wrap(p['d'])) for i,p in enumerate(d['parts']))
 uses=''.join('<use href="#wm%d"/>'%i for i in range(len(d['parts'])))
 t=open(os.path.join(H,'tpl.html')).read()
 t=t.replace('<!--WORDMARK-->',defs).replace('<!--USES-->',uses).replace('VIEWBOX','16 10 978 176')
@@ -22,3 +28,5 @@ open(IDX,'w').write(t)
 svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 10 978 176"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe0bb"/><stop offset=".35" stop-color="#efb673"/><stop offset=".75" stop-color="#e09a4a"/><stop offset="1" stop-color="#f4c98f"/></linearGradient></defs><g fill="url(#g)">'+''.join('<path d="%s"/>'%p['d'] for p in d['parts'])+'</g></svg>'
 open(os.path.join(H,'wordmark.svg'),'w').write(svg)
 print('index.html',len(t))
+svg2=svg.replace('#fbe0bb','#d7b67c').replace('#efb673','#a9844b').replace('#e09a4a','#8a6834').replace('#f4c98f','#c7a265')
+open(os.path.join(H,'wordmark-dark.svg'),'w').write(svg2)
