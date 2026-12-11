@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Link preview card, 1200x630 (concept demo). node .claude/skills/ela-studio/kit/og/card.mjs physiolb https://physiolb.vercel.app -->
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600&family=Young+Serif&display=block" rel="stylesheet">
+<style>
+:root{--paper:#F4EFE7;--paper2:#EBE3D6;--card:#FBF8F3;--ink:#1D2A38;--ink2:#4B5664;--clay:#B4553C;--clay2:#9A4430}
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:630px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:'Schibsted Grotesk',sans-serif;position:relative}
+.txt{position:absolute;left:72px;top:64px;bottom:60px;width:640px;display:flex;flex-direction:column;justify-content:space-between}
+.logo{width:330px;height:auto}
+h1{font:400 66px/1.06 'Young Serif',serif;letter-spacing:-.01em}
+p{font-size:27px;line-height:1.35;color:var(--ink2);margin-top:18px;max-width:560px}
+.where{display:flex;gap:14px;align-items:center;font-size:23px;font-weight:600}
+.where b{background:var(--ink);color:#F4EFE7;padding:8px 14px;border-radius:10px;font-weight:600}
+.where span{color:var(--clay2)}
+.fig{position:absolute;right:70px;top:0;width:400px;height:630px;display:flex;justify-content:center;align-items:center}
+.fig::before{content:"";position:absolute;inset:60px 10px;border-radius:50%;background:radial-gradient(closest-side,var(--paper2),transparent)}
+svg{position:relative;height:580px;width:auto;overflow:visible}
+.out{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.in{fill:none;stroke:var(--ink);stroke-width:.7;opacity:.45}
+.skin{fill:var(--card)}
+.v{fill:var(--paper2);stroke:var(--ink);stroke-width:.5}.v.lit{fill:var(--clay);stroke:var(--clay2)}
+.tag{position:absolute;right:-10px;top:330px;padding:12px 16px;border-radius:14px;background:var(--card);box-shadow:0 8px 24px rgba(29,42,56,.12);font-size:20px;line-height:1.3}
+.tag span{display:block;color:var(--ink2)}.tag b{color:var(--clay2);font-weight:600}
+</style></head>
+<body>
+<div class="txt">
+  <img class="logo" src="../media/logo.svg" alt="">
+  <div><h1>Show us where it hurts.</h1><p>Book a session or a home visit, pay yourself or through AFHIL, NSSF or your insurer.</p></div>
+  <div class="where"><b>Concept demo</b><span>A physio centre site for Lebanon</span></div>
+</div>
+<div class="fig"><svg id="b" viewBox="0 0 200 430"></svg><div class="tag"><span>Lower back</span><b>Back and neck pain</b></div></div>
+<script>
+const R=[[7,52],[9,64],[24,70],[38,76],[45,88],[48,110],[52,135],[57,160],[62,185],[67,208],[71,224],[74,236],[72,248],[66,250],[63,238],[61,224],[56,206],[50,184],[45,160],[40,136],[36,116],[33,108],[32,130],[30,152],[27,172],[30,192],[34,212],[35,240],[32,268],[29,292],[31,318],[29,346],[23,376],[22,392],[29,404],[24,410],[10,410],[10,396],[10,378],[12,348],[12,320],[10,294],[9,262],[6,236],[2,222],[0,220]];
+function smooth(p){let d='M'+p[0].join(' ');for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c,t=.17;d+=`C${b[0]+(c[0]-a[0])*t} ${b[1]+(c[1]-a[1])*t} ${c[0]-(e[0]-b[0])*t} ${c[1]-(e[1]-b[1])*t} ${c[0]} ${c[1]}`}return d}
+const O=smooth(R.map(p=>[100+p[0],p[1]]).concat(R.slice(0,-1).reverse().map(p=>[100-p[0],p[1]])));
+const m=d=>d.replace(/(-?\d+\.?\d*) (-?\d+\.?\d*)/g,(_,x,y)=>(200-x)+' '+y),both=d=>d+' '+m(d);
+const IN=[both('M110 84Q126 86 128 98Q120 118 112 116'),both('M100 204Q86 206 79 226Q90 238 100 232'),both('M119 242Q120 264 119 284'),both('M112 292Q119 295 126 292'),both('M112 302Q106 320 110 342'),both('M126 302Q131 320 126 342'),'M93 64Q100 70 107 64'];
+let h=`<path class="skin" d="${O}Z"/><ellipse class="skin" cx="100" cy="31" rx="15" ry="19"/><path class="out" d="${O}"/><ellipse class="out" cx="100" cy="31" rx="15" ry="19"/>`+IN.map(d=>`<path class="in" d="${d}"/>`).join('');
+for(let i=0;i<17;i++){const y=60+i*8.6,w=5+i*.32;h+=`<rect class="v${i>=12&&i<=16?' lit':''}" x="${100-w/2}" y="${y}" width="${w}" height="6" rx="2.2"/>`}
+h+=`<circle cx="100" cy="182" r="16" fill="#B4553C" opacity=".22"/>`;
+document.getElementById('b').innerHTML=h;
+</script>
+</body></html>
