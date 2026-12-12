@@ -104,3 +104,55 @@ In /admin there's a big "+ Walk-in" button: one on the board header and one on e
 8. **Running session controls.** Add time to a live session ("+30 min" recalculates the extra price, asks to confirm money received, then extends), pause in an emergency (logged), and End.
 
 Online bookings use the same session screen. When they arrive, staff press Check in and then Start timer. Every money action goes into the end-of-day summary by method. Test the whole walk-in loop in Playwright, including extending past the next booking (it must be blocked) and the Book button staying disabled until payment is ticked.
+
+## Update 12 Dec (user): owner dashboard (/owner)
+The owner gets a separate dashboard at **/owner** with its own demo PIN, **1234** (shown as a hint). Staff use /admin (0000) and never see the owner's money and insight views. The owner can open the staff board from /owner. Research real owner and analytics dashboards for sports clubs and venues (Playtomic Manager reports, CourtReserve reports, Mindbody business dashboard, Toast and Square owner dashboards) and list what you took. Follow the dataviz skill for every chart.
+
+- **Staff shift sign-in (no login).** At the /admin PIN screen, staff tap their name from a short list (editable in /owner) so every action is logged with who did it and when.
+- **Overview:** date range (today, 7 days, 30 days, custom) and a branch filter (Padel House: all or per branch).
+  - KPIs: revenue (by method: cash, card, Whish), bookings, court-hours played, occupancy %, average booking value, new members, no-show rate.
+  - Each KPI has a change vs the previous period.
+  - Revenue per day chart. Occupancy heatmap by weekday × hour (very useful for a 24/7 club).
+  - Per-court and per-branch comparison.
+- **All bookings:** a full searchable, filterable table (online / walk-in / assistant, status, paid, method, staff, court, branch). Export CSV.
+- **Missed bookings (lost demand), tracked automatically:**
+  - searches and assistant requests for a slot that was full (date, time, court, party size)
+  - walk-ins turned away (staff tap "Turned away" on the board)
+  - cancellations and late cancellations
+  - no-shows
+  - sessions ended unpaid
+  - overtime not charged
+  - Show the count and an estimated $ lost from the club's prices. Most-wanted full slots are shown as a heatmap.
+- **What to improve:** insight cards worked out from the data by clear rules, never invented. Each card shows the evidence and an action button. Examples:
+  - "Tue–Thu 2–5 PM averages 18% full → send a 30% off offer to regulars" opens a prefilled offer in Offers.
+  - "Fri 8–11 PM is full and 12 requests were turned away this month → consider a peak price or longer hours."
+  - "3 numbers caused 7 no-shows → require a deposit or block."
+  - "140 overtime minutes weren't charged this week (≈ $93)."
+  - "Court 2 is used 22% less than Court 1, check the court or lights."
+  - "31 members haven't booked in 30 days → send We miss you."
+- **Money and staff accountability:**
+  - cash log by staff and shift
+  - edits, voids and discounts given (who, why)
+  - timers started late or paused
+  - sessions ended without payment
+  - an end-of-day close per shift with expected vs counted cash (staff type the counted cash; the difference is flagged)
+- **Customers:** new vs returning, top customers, members at risk (inactive), loyalty rewards earned and redeemed (cost), Kids Academy and membership sign-ups.
+- **Marketing:** offers sent, opens (demo), coupon redemptions, and revenue that came from coupons.
+- **Settings (owner only):** prices, opening hours, courts and branches, staff names, loyalty rule, auto-emails on/off, alert thresholds.
+- **Reports:** a daily digest email to the owner (preview in the demo inbox: yesterday's revenue, bookings, missed demand, top 3 insights), and a printable weekly report.
+- **Demo data:** seed about 90 days of realistic history relative to today so charts and insights look real on first open. It's clearly labelled "Demo data", consistent with the club's real prices and hours (example prices where the club has none), with generic first names only. Reset demo restores it.
+- **Responsive:**
+  - Phone: KPI cards, swipeable charts, bottom tabs.
+  - Tablet: two columns.
+  - Laptop: the full grid.
+  - Fast, nothing janky.
+
+QA: Playwright through /owner:
+- every tab
+- filters change the numbers
+- an insight's action opens the prefilled offer
+- turned-away and full-slot searches show up under Missed bookings
+- staff actions appear in the log with the staff name
+- the cash-close difference is flagged
+
+Screenshots on phone, tablet and laptop.
