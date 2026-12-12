@@ -4,6 +4,7 @@
    booking kit (kit/booking: store, emails, assistant) and render/club.json are inlined where tpl.html says /*CLUB*/ and /*KIT*/.
 2. /admin, /account (and /owner when the kit has it): kit/booking/build.py, styled with Padel Town's fonts and colours."""
 import os, sys, json, importlib.util
+sys.dont_write_bytecode = True  # never leave __pycache__ in the shared kit
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
 root = HERE
