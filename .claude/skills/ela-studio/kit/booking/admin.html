@@ -236,14 +236,26 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
   </div>
 </div>
 
+<div id="staffView" class="pin" hidden>
+  <div class="pin-card">
+    <img src="{{LOGO}}" alt="{{NAME}}">
+    <h1>Who's on shift?</h1>
+    <p class="muted">Every action you take is logged under your name.</p>
+    <div class="keys" id="staffNames" style="grid-template-columns:1fr;margin-top:18px"></div>
+    <p class="hint">Names are set by the owner in /owner.</p>
+  </div>
+</div>
+
 <div id="app" hidden>
   <header class="top">
     <div class="top-in">
       <img class="logo" src="{{LOGO}}" alt="{{NAME}}">
       <span class="club">Front desk<br><span class="pill demo">Demo</span></span>
+      <button class="btn sm" type="button" id="onShift" title="Change who's on shift">On shift: <b id="shiftName"></b></button>
       <div class="clock" aria-live="off"><span id="clock">--:--:--</span><small id="clockDate"></small></div>
       <div class="tools">
         <button class="btn sm pri" type="button" data-walkin>+ Walk-in</button>
+        <button class="btn sm" type="button" data-away>Turned away</button>
         <span class="democlock">Demo clock <span class="seg" role="group" aria-label="Demo clock speed"><button type="button" data-speed="1" aria-pressed="true">Real</button><button type="button" data-speed="10" aria-pressed="false">10x</button><button type="button" data-speed="60" aria-pressed="false">60x</button></span></span>
         <button class="btn sm more-btn" type="button" id="moreTools" aria-expanded="false">More</button>
         <button class="btn sm" type="button" id="sound" aria-pressed="false">Sound off</button>
@@ -329,7 +341,14 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
   document.addEventListener('keydown', function (e) { if (!$('#pinView').hidden && /^[0-9]$|^Backspace$/.test(e.key)) pinKey(e.key === 'Backspace' ? '⌫' : e.key); });
   var unlocked = get(PINKEY, sessionStorage) === '1';
   $('#lock').addEventListener('click', function () { unlocked = false; try { sessionStorage.removeItem(PINKEY); } catch (e) { } show(); });
-  function show() { $('#pinView').hidden = unlocked; $('#app').hidden = !unlocked; if (unlocked) { renderAll(); } }
+  function show() {
+    var who = S.staff.current();
+    $('#pinView').hidden = unlocked; $('#staffView').hidden = !unlocked || !!who; $('#app').hidden = !unlocked || !who;
+    if (unlocked && !who) { $('#staffNames').innerHTML = S.staff.list().map(function (n) { return '<button type="button" data-staff="' + esc(n) + '">' + esc(n) + '</button>'; }).join(''); }
+    if (unlocked && who) { $('#shiftName').textContent = who; renderAll(); }
+  }
+  $('#staffNames').addEventListener('click', function (e) { var b = e.target.closest('[data-staff]'); if (b) { S.staff.set(b.dataset.staff); show(); toast(b.dataset.staff + ' on shift', 'ok'); } });
+  $('#onShift').addEventListener('click', function () { S.staff.clear(); show(); });
 
   /* ---------------- views + nav ---------------- */
   var VIEWS = [['board', 'Board', 'board'], ['timeline', 'Timeline', 'tl'], ['upcoming', 'Upcoming', 'list'], ['alerts', 'Alerts', 'bell'], ['search', 'Search', 'search'], ['members', 'Members', 'users'], ['offers', 'Offers & emails', 'mail'], ['summary', 'End of day', 'sum'], ['prices', 'Prices', 'tag']];
@@ -395,7 +414,7 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
     var st = S.state(), t = S.clock.ms();
     if (!known) { known = {}; st.bookings.forEach(function (b) { known[b.id] = 1; }); }
     st.bookings.forEach(function (b) {
-      if (!known[b.id]) { known[b.id] = 1; if (b.via !== 'walk-in') alertOnce('new:' + b.id, 'New booking: ' + S.rel(b.date).toLowerCase().replace('today', 'today') + ' ' + S.fmtTime(b.min) + ', ' + S.court(b.court).short + ' (' + b.name + ', ' + b.players + ' players)', 'new'); }
+      if (!known[b.id]) { known[b.id] = 1; if (b.via !== 'walk-in') alertOnce('new:' + b.id, 'New booking: ' + (/^(Today|Tomorrow)$/.test(S.rel(b.date)) ? S.rel(b.date).toLowerCase() : S.fmtDate(b.date)) + ' ' + S.fmtTime(b.min) + ', ' + S.court(b.court).short + ' (' + b.name + ', ' + b.players + ' players)', 'new'); }
       if (b.status === 'reserved' && !(b.session && b.session.startMs) && b.date === S.now().date && t > S.sessions.startMs(b) + 15 * 6e4 && t < S.sessions.startMs(b) + 6 * 36e5) alertOnce('noshow:' + b.id, 'No-show? ' + S.court(b.court).short + ', ' + S.fmtTime(b.min) + ' booking (' + b.name + ') not checked in', 'noshow');
       if (b.session && b.session.endedMs && !b.paid && b.status !== 'cancelled' && b.date === S.now().date) alertOnce('unpaid:' + b.id, 'Unpaid: ' + S.court(b.court).short + ' session ended (' + b.name + '), not marked paid', 'unpaid');
     });
@@ -446,12 +465,12 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
   function actions(o) {
     var b = o.booking, id = b ? b.id : '', A = function (act, label, cls, extra) { return '<button type="button" class="btn ' + (cls || '') + '" data-act="' + act + '" data-id="' + id + '" data-court="' + o.court.id + '"' + (extra || '') + '>' + label + '</button>'; };
     switch (o.state) {
-      case 'free': return A('walkin', ico('plus') + 'Walk-in', 'pri');
+      case 'free': return A('walkin', ico('plus') + 'Walk-in', 'pri') + A('away', 'Turned away');
       case 'blocked': return A('unblock', 'Remove block', '', ' data-blk="' + o.block.id + '"');
       case 'next': return A('checkin', 'Check in', 'pri') + A('open', 'Session') + (b.paid ? '' : A('pay', 'Mark paid'));
       case 'ready': return A('start', 'Start timer', 'pri') + A('open', 'Start at…') + (b.paid ? '' : A('pay', 'Mark paid'));
       case 'noshow': return A('checkin', 'Check in', 'pri') + A('noshow', 'No-show', 'warn') + A('open', 'Session');
-      default: return (o.state === 'over' ? A('end', 'End session', 'pri') : '') + A('ext30', '+30') + A('ext60', '+60') + (b.paid ? '' : A('pay', 'Mark paid', o.state === 'over' ? '' : 'pri')) + A('open', 'More') + (o.state !== 'over' ? A('end', 'End') : '');
+      default: return (o.state === 'over' ? A('end', 'End session', 'pri') : '') + A('ext30', '+30') + A('ext60', '+60') + (b.paid ? '' : A('pay', 'Mark paid', o.state === 'over' ? '' : 'pri')) + A('open', 'More') + (o.state !== 'over' ? A('end', 'End') : '') + A('away', 'Turned away');
     }
   }
   function renderBoard() {
@@ -470,6 +489,7 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
     var a = e.target.closest('[data-act]'); if (!a) return;
     var id = a.dataset.id, act = a.dataset.act, b = id ? S.find(id) : null;
     if (act === 'walkin') return walkin(a.dataset.court);
+    if (act === 'away') return turnedAway(a.dataset.court);
     if (act === 'unblock') { S.blocks.remove(a.dataset.blk); return toast('Block removed', 'ok'); }
     if (!b) return;
     if (act === 'checkin') { S.sessions.checkIn(id); toast(b.name + ' checked in on ' + S.court(b.court).short, 'ok'); return; }
@@ -638,6 +658,21 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
     paint();
   }
   $$('[data-walkin]').forEach(function (b) { b.addEventListener('click', function () { walkin(); }); });
+  /* turned away: a walk-in the club couldn't fit (feeds the owner's missed demand) */
+  function turnedAway(courtId) {
+    var T = { court: courtId || '', players: 4, dur: S.DURATIONS[1] || S.DURATIONS[0] };
+    openSheet(head('Turned away') + '<p class="muted" style="margin:0 0 10px">Log a group you couldn\'t fit. The owner sees it under missed bookings, with what it was worth.</p>' +
+      '<div class="f">Wanted court<div class="opts"><button type="button" class="opt" data-tc="" aria-pressed="' + !T.court + '">Any court</button>' + S.COURTS.map(function (c) { return '<button type="button" class="opt" data-tc="' + c.id + '" aria-pressed="' + (T.court === c.id) + '">' + esc(c.short) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="f" style="margin-top:10px">Players<div class="opts">' + [2, 4].map(function (n) { return '<button type="button" class="opt" data-tp="' + n + '" aria-pressed="' + (T.players === n) + '">' + n + ' players</button>'; }).join('') + '</div></div>' +
+      '<div class="f" style="margin-top:10px">For how long<div class="opts">' + S.DURATIONS.map(function (d) { return '<button type="button" class="opt" data-td="' + d + '" aria-pressed="' + (T.dur === d) + '">' + S.dur(d) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="acts"><button type="button" class="btn pri" id="taOk">Log turned away</button></div>');
+    var sh = $('#sheet');
+    $$('[data-tc]', sh).forEach(function (c) { c.addEventListener('click', function () { T.court = c.dataset.tc; $$('[data-tc]', sh).forEach(function (x) { x.setAttribute('aria-pressed', x === c); }); }); });
+    $$('[data-tp]', sh).forEach(function (c) { c.addEventListener('click', function () { T.players = +c.dataset.tp; $$('[data-tp]', sh).forEach(function (x) { x.setAttribute('aria-pressed', x === c); }); }); });
+    $$('[data-td]', sh).forEach(function (c) { c.addEventListener('click', function () { T.dur = +c.dataset.td; $$('[data-td]', sh).forEach(function (x) { x.setAttribute('aria-pressed', x === c); }); }); });
+    $('#taOk').addEventListener('click', function () { var n = S.now(); S.missed.log({ kind: 'turnedaway', court: T.court || null, date: n.date, min: n.min, dur: T.dur, players: T.players, source: 'desk' }); closeSheet(); toast('Logged: ' + T.players + ' players turned away', 'unpaid'); });
+  }
+  $$('[data-away]').forEach(function (b) { b.addEventListener('click', function () { turnedAway(); }); });
 
   /* ---------------- timeline ---------------- */
   var tlDay = null;

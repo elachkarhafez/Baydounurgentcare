@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{NAME}} owner dashboard (demo)</title>
+<meta name="theme-color" content="#0b1226">
+<link rel="icon" href="{{FAVICON}}" type="image/svg+xml">
+<script>/*CLUB*/</script>
+<script>(function (d) { var t = null; try { t = localStorage.getItem(window.CLUB.key + ':owner:theme'); } catch (e) { } d.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })(document.documentElement);</script>
+<style>
+/*BRAND_CSS*/
+/* kit/booking owner dashboard. Charts follow the dataviz method: one hue for magnitude (sequential), fixed categorical slots
+   for courts (slot 1 blue, slot 2 orange, validated reference palette), status colours only with an icon + text,
+   thin marks with 4px rounded ends and 2px gaps, recessive grid, hover tooltips, a table view for every chart. */
+:root,[data-theme=light]{--bg:#eef2fb;--panel:#fff;--panel2:#f5f7fd;--fg:#14203f;--mute:#5d6a8f;--line:rgba(20,32,63,.12);--grid:rgba(20,32,63,.08);--lane:rgba(20,32,63,.04);
+  --s1:#257de0;--s2:#f47230;--seq0:#e6effb;--seq1:#b9d2f3;--seq2:#7eaee9;--seq3:#3f86dd;--seq4:#1c5fb0;--warm0:#fdeee5;--warm1:#f9cdb3;--warm2:#f5a37a;--warm3:#ef7a43;--warm4:#c4561f;
+  --good:#0a8a2a;--bad:#d83a3b;--warn:#b77900;--shadow:0 16px 32px -24px rgba(20,32,63,.5)}
+[data-theme=dark]{--bg:#0b1226;--panel:#121c38;--panel2:#18244a;--fg:#e8eeff;--mute:#9aa8cf;--line:rgba(232,238,255,.12);--grid:rgba(232,238,255,.08);--lane:rgba(232,238,255,.05);
+  --s1:#338ced;--s2:#e76624;--seq0:#16264f;--seq1:#1d3d78;--seq2:#2557a6;--seq3:#3577d2;--seq4:#6ea6ef;--warm0:#2a1f2a;--warm1:#5a2e1f;--warm2:#8f4321;--warm3:#c65c24;--warm4:#f08a4f;
+  --good:#3ccf6a;--bad:#f06a6b;--warn:#e6a92a;--shadow:0 20px 40px -24px rgba(0,0,0,.8)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 14px/1.45 var(--font-body,system-ui),system-ui,sans-serif;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.2}
+.disp{font-family:var(--font-display,inherit);font-style:italic;font-weight:800}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;color:var(--fg);touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font:600 11px var(--font-body,inherit);background:var(--lane);color:var(--mute);white-space:nowrap}
+.pill.demo{background:color-mix(in srgb,var(--accent) 25%,transparent);color:var(--fg);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent)}
+.muted{color:var(--mute)}
+.f{display:grid;gap:5px;font:600 11px var(--font-body,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);min-width:0}
+.f input,.f select,.f textarea{width:100%;min-width:0;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);font:400 15px var(--font-body,inherit);letter-spacing:0;text-transform:none;color:var(--fg)}
+.f textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+/* PIN */
+.pin{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(70% 50% at 50% 0%,var(--brand),transparent 70%),var(--bg)}
+.pin-card{width:min(100%,340px);text-align:center}
+.pin-card img{height:44px;width:auto;margin:0 auto 12px;display:block}
+.dots{display:flex;justify-content:center;gap:14px;margin:22px 0 18px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mute)}
+.dots i.on{background:var(--accent);border-color:var(--accent)}
+.pin-card.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.keys button{height:64px;border-radius:20px;border:1.5px solid var(--line);background:var(--panel);font:600 24px var(--font-body,inherit);cursor:pointer}
+.hint{margin-top:16px;color:var(--mute);font-size:13px}.hint b{color:var(--fg)}
+/* shell */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.top-in{display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+.top .logo{height:26px;width:auto}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.filters select,.filters input{min-height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel2);padding:0 10px;color:var(--fg)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 14px 8px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:40px;padding:0 14px;border-radius:12px;border:0;background:none;color:var(--mute);font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--panel2);color:var(--fg);box-shadow:inset 0 -2px 0 var(--accent)}
+main{padding:14px;padding-bottom:96px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr);max-width:1400px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0;box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.card-h h2{font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow);min-width:0}
+.kpi small{display:block;font:600 10px var(--font-body,inherit);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.kpi b{display:block;font:800 24px/1.15 var(--font-body,inherit);margin-top:3px;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12px;color:var(--mute);margin-top:2px}
+.delta{display:inline-flex;align-items:center;gap:3px;font:600 12px var(--font-body,inherit);margin-top:4px;color:var(--mute)}
+.delta.up{color:var(--good)}.delta.down{color:var(--bad)}
+.delta svg{width:12px;height:12px;fill:currentColor}
+.grid2{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+/* charts */
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.axis text{font:500 10px var(--font-body,inherit);fill:var(--mute)}
+.gridl{stroke:var(--grid);stroke-width:1}
+.bar{fill:var(--s1)}
+.bar-hit{fill:transparent;cursor:crosshair}
+.bar-hit:hover+.bar,.bar.hl{fill:color-mix(in srgb,var(--s1) 75%,var(--fg))}
+.hm-cell{stroke:var(--panel);stroke-width:2;cursor:crosshair}
+.tip{position:absolute;z-index:5;pointer-events:none;background:var(--fg);color:var(--bg);padding:6px 9px;border-radius:8px;font-size:12px;line-height:1.35;white-space:nowrap;opacity:0;transform:translate(-50%,-110%);transition:opacity .12s}
+.tip.on{opacity:1}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--fg)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.scale{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute)}
+.scale i{width:18px;height:10px;border-radius:2px}
+.tview{font-size:12px;max-height:280px;overflow:auto}
+.swipe{display:grid;grid-auto-flow:column;grid-auto-columns:88%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+.swipe::-webkit-scrollbar{display:none}
+.swipe>*{scroll-snap-align:start}
+/* tables */
+.scrollx{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;font:600 10px var(--font-body,inherit);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+table.t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.flag{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.flag.bad{color:var(--bad)}.flag.good{color:var(--good)}
+.flag svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2}
+/* insight cards */
+.ins{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.icard{border-radius:18px;background:var(--panel);border:1px solid var(--line);padding:14px 16px;box-shadow:var(--shadow);border-left:5px solid var(--c,var(--s1))}
+.icard[data-tone=risk]{--c:var(--bad)}.icard[data-tone=opportunity]{--c:var(--good)}.icard[data-tone=check]{--c:var(--warn)}
+.icard h3{font-size:16px;margin:4px 0 6px}
+.icard .ev{font-size:13px;color:var(--mute)}
+.icard .sg{font-size:14px;margin:8px 0 10px}
+.tone{font:700 11px var(--font-body,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.preview{width:100%;height:560px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.toggle input{width:22px;height:22px;accent-color:var(--brand)}
+.toast{position:fixed;left:50%;top:12px;translate:-50% -20px;opacity:0;z-index:80;padding:12px 16px;border-radius:14px;background:var(--fg);color:var(--bg);font-weight:600;transition:all .3s;pointer-events:none;max-width:92vw}
+.toast.on{translate:-50% 0;opacity:1}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.bottom button{flex:1 0 72px;min-height:50px;border:0;background:none;border-radius:12px;color:var(--mute);font:600 11px var(--font-body,inherit);cursor:pointer}
+.bottom button[aria-selected=true]{color:var(--fg);background:var(--panel2)}
+@media (min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.ins{grid-template-columns:repeat(2,minmax(0,1fr))}.swipe{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;margin:0;padding:0}.bottom{display:none}main{padding-bottom:24px}}
+@media (max-width:699px){.tabs{display:none}}
+@media (min-width:1200px){.kpis{grid-template-columns:repeat(7,minmax(0,1fr))}.ins{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{.top,.bottom,.noprint{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none;break-inside:avoid}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="pinView" class="pin" hidden>
+  <div class="pin-card" id="pinCard">
+    <img src="{{LOGO}}" alt="{{NAME}}">
+    <h1>Owner</h1>
+    <p class="muted">Money, missed demand and what to improve</p>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="keys" id="keys"></div>
+    <p class="hint">Demo PIN: <b id="pinHint">0000</b></p>
+  </div>
+</div>
+<div id="app" hidden>
+  <header class="top">
+    <div class="top-in">
+      <img class="logo" src="{{LOGO}}" alt="{{NAME}}">
+      <span><b>Owner</b> <span class="pill demo">Demo data</span></span>
+      <div class="filters">
+        <select id="range" aria-label="Date range"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="custom">Custom</option></select>
+        <span id="customRange" hidden><input type="date" id="rFrom" aria-label="From"> <input type="date" id="rTo" aria-label="To"></span>
+        <select id="branch" aria-label="Branch"></select>
+        <a class="btn sm" href="../admin/">Staff board</a>
+        <button class="btn sm" type="button" id="theme">Dark</button>
+        <button class="btn sm" type="button" id="lock">Lock</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Owner views"></nav>
+  </header>
+  <main id="main"></main>
+  <nav class="bottom" id="bottom" role="tablist" aria-label="Owner views"></nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>/*STORE*/</script>
+<script>/*EMAILS*/</script>
+<script>
+(function () {
+  'use strict';
+  var K = window.CLUB, S = ClubKit.create(K), O = S.owner;
+  var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var money = S.prices.money, PIN = (K.owner && K.owner.pin) || (K.staff && K.staff.pin) || '0000', UNL = K.key + ':owner:unlocked';
+  var tt; function toast(t) { var e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, 2600); }
+  $('#pinHint').textContent = PIN;
+  /* PIN */
+  var typed = '', unlocked = false; try { unlocked = sessionStorage.getItem(UNL) === '1'; } catch (e) { }
+  $('#keys').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(function (k) { return k ? '<button type="button" data-k="' + k + '" aria-label="' + (k === '⌫' ? 'Delete' : k) + '">' + k + '</button>' : '<span></span>'; }).join('');
+  function pinKey(k) { if (k === '⌫') typed = typed.slice(0, -1); else if (typed.length < 4) typed += k; $$('#dots i').forEach(function (d, i) { d.classList.toggle('on', i < typed.length); });
+    if (typed.length === 4) setTimeout(function () { if (typed === PIN) { unlocked = true; try { sessionStorage.setItem(UNL, '1'); } catch (e) { } show(); } else { var c = $('#pinCard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } typed = ''; $$('#dots i').forEach(function (d) { d.classList.remove('on'); }); }, 120); }
+  $('#keys').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) pinKey(b.dataset.k); });
+  document.addEventListener('keydown', function (e) { if (!$('#pinView').hidden && /^[0-9]$|^Backspace$/.test(e.key)) pinKey(e.key === 'Backspace' ? '⌫' : e.key); });
+  $('#lock').addEventListener('click', function () { unlocked = false; try { sessionStorage.removeItem(UNL); } catch (e) { } show(); });
+  $('#theme').addEventListener('click', function () { var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem(K.key + ':owner:theme', t); } catch (e) { } paintTheme(); render(); });
+  function paintTheme() { $('#theme').textContent = document.documentElement.dataset.theme === 'dark' ? 'Light' : 'Dark'; }
+  function show() { $('#pinView').hidden = unlocked; $('#app').hidden = !unlocked; if (unlocked) { paintTheme(); nav(); render(); } }
+
+  /* filters */
+  var F = { days: 30, from: null, to: null, branch: 'all' };
+  $('#branch').innerHTML = '<option value="all">' + (S.BRANCHES.length > 1 ? 'All branches' : 'All courts') + '</option>' + (S.BRANCHES.length > 1 ? S.BRANCHES.map(function (b) { return '<option value="' + b.id + '">' + esc(b.name) + '</option>'; }).join('') : '');
+  $('#branch').hidden = S.BRANCHES.length < 2;
+  function period() {
+    var n = S.now(), to = F.days === 'custom' ? (F.to || n.date) : n.date, from = F.days === 'custom' ? (F.from || S.addDays(n.date, -29)) : S.addDays(n.date, -(+F.days - 1));
+    if (from > to) { var x = from; from = to; to = x; }
+    var len = S.dayIndex(to) - S.dayIndex(from) + 1; return { from: from, to: to, len: len, pfrom: S.addDays(from, -len), pto: S.addDays(from, -1) };
+  }
+  $('#range').addEventListener('change', function (e) { F.days = e.target.value === 'custom' ? 'custom' : +e.target.value; $('#customRange').hidden = F.days !== 'custom'; if (F.days === 'custom') { var p = period(); $('#rFrom').value = p.from; $('#rTo').value = p.to; } render(); });
+  ['#rFrom', '#rTo'].forEach(function (s) { $(s).addEventListener('change', function () { F.from = $('#rFrom').value; F.to = $('#rTo').value; render(); }); });
+  $('#branch').addEventListener('change', function (e) { F.branch = e.target.value; render(); });
+
+  /* nav */
+  var VIEWS = [['overview', 'Overview'], ['bookings', 'Bookings'], ['missed', 'Missed'], ['improve', 'What to improve'], ['money', 'Money & staff'], ['customers', 'Customers'], ['marketing', 'Marketing'], ['settings', 'Settings'], ['reports', 'Reports']];
+  var view = 'overview';
+  function nav() { var h = VIEWS.map(function (v) { return '<button type="button" role="tab" data-go="' + v[0] + '" aria-selected="' + (v[0] === view) + '">' + v[1] + '</button>'; }).join(''); $('#tabs').innerHTML = h; $('#bottom').innerHTML = h; }
+  function go(v) { view = v; nav(); render(); scrollTo(0, 0); }
+  document.addEventListener('click', function (e) { var g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+
+  /* charts */
+  var tip = $('#tip');
+  document.addEventListener('pointermove', function (e) { var t = e.target.closest && e.target.closest('[data-tip]'); if (!t) { tip.classList.remove('on'); return; } tip.innerHTML = t.getAttribute('data-tip'); tip.style.left = e.clientX + 'px'; tip.style.top = (e.clientY - 8 + scrollY) + 'px'; tip.style.position = 'absolute'; tip.classList.add('on'); });
+  document.addEventListener('pointerleave', function () { tip.classList.remove('on'); });
+  function nice(v) { if (v <= 0) return 1; var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+  function barChart(rows, valueKey, fmt, labelFn) {
+    var W = 640, H = 220, L = 44, B = 24, T = 8, max = nice(Math.max.apply(null, rows.map(function (r) { return r[valueKey]; }).concat([1]))), n = rows.length, bw = (W - L) / n, g = '';
+    for (var i = 0; i <= 4; i++) { var y = T + (H - T - B) * (1 - i / 4); g += '<line class="gridl" x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '"/><text x="' + (L - 6) + '" y="' + (y + 3) + '" text-anchor="end">' + fmt(max * i / 4, true) + '</text>'; }
+    var every = Math.ceil(n / 8);
+    rows.forEach(function (r, i) {
+      var v = r[valueKey], h = (H - T - B) * v / max, x = L + i * bw + 1, w = Math.max(1, bw - 2), y = H - B - h, rr = Math.min(4, w / 2, h);
+      var path = h > 0 ? 'M' + x + ' ' + (H - B) + 'V' + (y + rr) + 'Q' + x + ' ' + y + ' ' + (x + rr) + ' ' + y + 'H' + (x + w - rr) + 'Q' + (x + w) + ' ' + y + ' ' + (x + w) + ' ' + (y + rr) + 'V' + (H - B) + 'Z' : '';
+      g += '<rect class="bar-hit" x="' + (L + i * bw) + '" y="' + T + '" width="' + bw + '" height="' + (H - T - B) + '" data-tip="' + esc(labelFn(r)) + ': <b>' + esc(fmt(v)) + '</b>"/>' + (path ? '<path class="bar" d="' + path + '"/>' : '');
+      if (i % every === 0) g += '<text x="' + (L + i * bw + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(labelFn(r, true)) + '</text>';
+    });
+    return '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bar chart"><g class="axis">' + g + '</g></svg></div>';
+  }
+  var DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ORDER = [1, 2, 3, 4, 5, 6, 0];
+  function heatmap(grid, kind, fmt) {
+    var W = 640, cw = (W - 40) / 24, ch = 22, H = 7 * ch + 22, g = '', max = Math.max.apply(null, grid.reduce(function (a, r) { return a.concat(r); }, [0.0001]));
+    var steps = kind === 'warm' ? ['--warm0', '--warm1', '--warm2', '--warm3', '--warm4'] : ['--seq0', '--seq1', '--seq2', '--seq3', '--seq4'];
+    ORDER.forEach(function (w, ri) {
+      g += '<text x="34" y="' + (ri * ch + 15) + '" text-anchor="end">' + DN[w] + '</text>';
+      for (var h = 0; h < 24; h++) { var v = grid[w][h], k = kind === 'warm' ? (v <= 0 ? 0 : Math.min(4, 1 + Math.floor(v / max * 3.999))) : Math.min(4, Math.floor(v * 5)); g += '<rect class="hm-cell" x="' + (40 + h * cw) + '" y="' + (ri * ch) + '" width="' + cw + '" height="' + ch + '" rx="3" fill="var(' + steps[k] + ')" data-tip="' + DN[w] + ' ' + hr(h) + ': <b>' + esc(fmt(v)) + '</b>"/>'; }
+    });
+    for (var h = 0; h < 24; h += 3) g += '<text x="' + (40 + h * cw + cw / 2) + '" y="' + (7 * ch + 16) + '" text-anchor="middle">' + hr(h).replace(' ', '') + '</text>';
+    var scale = '<div class="scale">' + (kind === 'warm' ? 'Fewer' : '0%') + steps.map(function (s) { return '<i style="background:var(' + s + ')"></i>'; }).join('') + (kind === 'warm' ? 'More requests' : '100% full') + '</div>';
+    return '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Weekday by hour heatmap"><g class="axis">' + g + '</g></svg></div>' + scale;
+  }
+  function hr(h) { return (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM'); }
+  function hbars(items, fmt) {
+    var max = Math.max.apply(null, items.map(function (i) { return i.v; }).concat([1]));
+    return items.map(function (i) { return '<div style="display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:13px"><span>' + esc(i.label) + '</span><span style="height:14px;border-radius:0 4px 4px 0;background:var(' + i.c + ');width:' + Math.max(1, i.v / max * 100).toFixed(1) + '%" data-tip="' + esc(i.label) + ': <b>' + esc(fmt(i.v)) + '</b>"></span><b style="font-variant-numeric:tabular-nums">' + esc(fmt(i.v)) + '</b></div>'; }).join('');
+  }
+  function tableToggle(id, html) { return '<details class="noprint" style="margin-top:8px"><summary class="muted" style="cursor:pointer;font-size:12px">Show as a table</summary><div class="tview scrollx">' + html + '</div></details>'; }
+  var UP = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2l4 6H2z"/></svg>', DOWN = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10L2 4h8z"/></svg>';
+  function delta(cur, prev, goodUp, pts) {
+    if (!prev && !cur) return '<span class="delta">no change</span>';
+    var d = pts ? (cur - prev) * 100 : prev ? (cur - prev) / prev * 100 : 100, good = goodUp ? d >= 0 : d <= 0, abs0 = Math.abs(d);
+    return '<span class="delta ' + (abs0 < .5 ? '' : good ? 'up' : 'down') + '">' + (d >= 0 ? UP : DOWN) + (d >= 0 ? '+' : '−') + abs0.toFixed(pts ? 1 : 0) + (pts ? ' pts' : '%') + ' vs previous ' + period().len + ' days</span>';
+  }
+  var pct = function (v) { return Math.round(v * 100) + '%'; }, n1 = function (v) { return Math.round(v * 10) / 10; };
+
+  /* views */
+  function render() {
+    if (!unlocked) return;
+    var P = period(), m = $('#main'), V = VIEWS.filter(function (v) { return v[0] === view; })[0];
+    var head = '<div class="card-h" style="margin:0"><h1 class="disp" style="font-size:22px">' + V[1] + '</h1><span class="muted">' + S.fmtDate(P.from) + ' to ' + S.fmtDate(P.to) + (F.branch !== 'all' ? ' · ' + esc(F.branch) : '') + '</span></div>';
+    m.innerHTML = head + (VIEW[view] ? VIEW[view](P) : '');
+    if (AFTER[view]) AFTER[view](P);
+  }
+  var VIEW = {}, AFTER = {};
+  VIEW.overview = function (P) {
+    var a = O.analytics(P.from, P.to, F.branch), b = O.analytics(P.pfrom, P.pto, F.branch);
+    var kp = [
+      ['Revenue', money(a.revenue), delta(a.revenue, b.revenue, true), Object.keys(a.byMethod).map(function (k) { return k + ' ' + money(a.byMethod[k]); }).join(' · ')],
+      ['Bookings', a.bookings, delta(a.bookings, b.bookings, true), a.sources.picker + ' online · ' + a.sources.assistant + ' chat · ' + a.sources.walkin + ' walk-in'],
+      ['Court-hours played', n1(a.hours), delta(a.hours, b.hours, true), ''],
+      ['Occupancy', pct(a.occupancy), delta(a.occupancy, b.occupancy, true, true), 'of open court-hours'],
+      ['Average booking', money(a.avgValue), delta(a.avgValue, b.avgValue, true), ''],
+      ['New members', a.newMembers, delta(a.newMembers, b.newMembers, true), ''],
+      ['No-show rate', pct(a.noShowRate), delta(a.noShowRate, b.noShowRate, false, true), a.noShows + ' no-shows']
+    ];
+    var cols = ['--s1', '--s2'];
+    return '<div class="kpis">' + kp.map(function (k) { return '<div class="kpi"><small>' + k[0] + '</small><b>' + k[1] + '</b>' + k[2] + (k[3] ? '<div class="sub">' + esc(k[3]) + '</div>' : '') + '</div>'; }).join('') + '</div>' +
+      '<div class="swipe">' +
+      '<section class="card"><div class="card-h"><h2>Revenue per day</h2><span class="muted" style="font-size:12px">' + ((S.prices.get() || {}).example ? '<span class="pill">Example prices</span>' : '') + '</span></div>' + barChart(a.perDay, 'revenue', function (v, ax) { return ax ? '$' + (v >= 1000 ? Math.round(v / 100) / 10 + 'k' : Math.round(v)) : money(v); }, function (r, ax) { return ax ? r.date.slice(8) + '/' + r.date.slice(5, 7) : S.fmtDate(r.date); }) +
+        tableToggle('rev', '<table class="t"><tr><th>Day</th><th>Revenue</th><th>Bookings</th><th>Hours</th></tr>' + a.perDay.map(function (r) { return '<tr><td>' + S.fmtDate(r.date) + '</td><td class="n">' + money(r.revenue) + '</td><td class="n">' + r.bookings + '</td><td class="n">' + n1(r.hours) + '</td></tr>'; }).join('') + '</table>') + '</section>' +
+      '<section class="card"><div class="card-h"><h2>When the courts are full</h2><span class="muted" style="font-size:12px">Share of court time played, weekday × hour</span></div>' + heatmap(a.heat, 'seq', pct) +
+        tableToggle('heat', '<table class="t"><tr><th></th>' + [0, 3, 6, 9, 12, 15, 18, 21].map(function (h) { return '<th>' + hr(h) + '</th>'; }).join('') + '</tr>' + ORDER.map(function (w) { return '<tr><td>' + DN[w] + '</td>' + [0, 3, 6, 9, 12, 15, 18, 21].map(function (h) { return '<td class="n">' + pct((a.heat[w][h] + a.heat[w][h + 1] + a.heat[w][h + 2]) / 3) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>') + '</section>' +
+      '</div>' +
+      '<section class="card"><div class="card-h"><h2>Courts compared</h2><div class="legend">' + a.perCourt.map(function (c, i) { return '<span><i style="background:var(' + cols[i % 2] + ')"></i>' + esc(c.court.name) + '</span>'; }).join('') + '</div></div><div class="grid2"><div><h3 style="font-size:13px;margin-bottom:4px" class="muted">Court-hours played</h3>' +
+        hbars(a.perCourt.map(function (c, i) { return { label: c.court.short, v: c.hours, c: cols[i % 2] }; }), function (v) { return n1(v) + ' h'; }) + '</div><div><h3 style="font-size:13px;margin-bottom:4px" class="muted">Revenue</h3>' +
+        hbars(a.perCourt.map(function (c, i) { return { label: c.court.short, v: c.revenue, c: cols[i % 2] }; }), money) + '</div></div>' +
+        tableToggle('courts', '<table class="t"><tr><th>Court</th><th>Hours</th><th>Revenue</th><th>Bookings</th></tr>' + a.perCourt.map(function (c) { return '<tr><td>' + esc(c.court.name) + '</td><td class="n">' + n1(c.hours) + '</td><td class="n">' + money(c.revenue) + '</td><td class="n">' + c.bookings + '</td></tr>'; }).join('') + '</table>') + '</section>';
+  };
+  // bookings table
+  var BF = { q: '', via: '', status: '', paid: '', method: '', staff: '', court: '', limit: 100 };
+  function bookingRows(P) {
+    var st = S.state(), pays = {}; (st.payments || []).forEach(function (p) { (pays[p.bookingId] = pays[p.bookingId] || []).push(p); });
+    return st.bookings.filter(function (b) {
+      if (b.date < P.from || b.date > P.to) return false; if (F.branch !== 'all' && S.court(b.court).branch !== F.branch) return false;
+      var staff = (pays[b.id] || []).map(function (p) { return p.staff; }).join(' ');
+      if (BF.q && (b.name + ' ' + b.code + ' ' + b.phone).toLowerCase().indexOf(BF.q.toLowerCase()) < 0) return false;
+      if (BF.via && (BF.via === 'online' ? b.via !== 'picker' : b.via !== BF.via)) return false;
+      if (BF.status && b.status !== BF.status) return false; if (BF.paid && (BF.paid === 'yes') !== !!b.paid) return false;
+      if (BF.method && !(b.paid && b.paid.method === BF.method)) return false; if (BF.staff && staff.indexOf(BF.staff) < 0) return false; if (BF.court && b.court !== BF.court) return false;
+      return true;
+    }).sort(function (a, b) { return S.abs(b.date, b.min) - S.abs(a.date, a.min); }).map(function (b) { b._staff = (pays[b.id] || []).map(function (p) { return p.staff; }).filter(Boolean)[0] || ''; return b; });
+  }
+  VIEW.bookings = function (P) {
+    var opt = function (id, label, list) { return '<label class="f">' + label + '<select data-bf="' + id + '"><option value="">All</option>' + list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (BF[id] === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
+    return '<section class="card"><div class="row"><label class="f">Search<input data-bf="q" type="search" value="' + esc(BF.q) + '" placeholder="Name, code, phone"></label>' +
+      opt('via', 'Source', [['online', 'Online'], ['assistant', 'Assistant'], ['walk-in', 'Walk-in']]) + opt('status', 'Status', Object.keys(S.STATUS).map(function (k) { return [k, S.STATUS[k].replace(', pay at the club', '')]; })) +
+      opt('paid', 'Paid', [['yes', 'Paid'], ['no', 'Not paid']]) + opt('method', 'Method', (K.paymentMethods || ['Cash', 'Card']).map(function (m) { return [m, m]; })) + opt('staff', 'Staff', S.staff.list().map(function (s0) { return [s0, s0]; })) +
+      opt('court', 'Court', S.COURTS.map(function (c) { return [c.id, c.name]; })) + '</div><div class="card-h" style="margin:12px 0 6px"><span class="muted" id="bCount"></span><button class="btn sm" type="button" id="csv">Export CSV</button></div><div class="scrollx" id="bTable"></div></section>';
+  };
+  AFTER.bookings = function (P) {
+    var paint = function () {
+      var rows = bookingRows(P);
+      $('#bCount').textContent = rows.length + ' bookings';
+      $('#bTable').innerHTML = '<table class="t"><thead><tr><th>Date</th><th>Time</th><th>Court</th><th>Name</th><th>Code</th><th>Source</th><th>Status</th><th>Paid</th><th>Staff</th></tr></thead><tbody>' + rows.slice(0, BF.limit).map(function (b) {
+        return '<tr><td>' + S.fmtDate(b.date) + '</td><td>' + S.fmtTime(b.min) + '</td><td>' + esc(S.court(b.court).short) + '</td><td>' + esc(b.name) + (b.demo ? ' <span class="pill">Demo</span>' : '') + '</td><td>' + esc(b.code) + '</td><td>' + (b.via === 'picker' ? 'Online' : b.via === 'assistant' ? 'Assistant' : 'Walk-in') + '</td><td>' + esc(S.STATUS[b.status].replace(', pay at the club', '')) + '</td><td class="n">' + (b.paid ? money(b.paid.amount || 0) + ' ' + esc(b.paid.method) : '—') + '</td><td>' + esc(b._staff) + '</td></tr>'; }).join('') + '</tbody></table>' +
+        (rows.length > BF.limit ? '<button class="btn sm" type="button" id="more" style="margin-top:10px">Show ' + Math.min(100, rows.length - BF.limit) + ' more</button>' : '');
+      var mo = $('#more'); mo && mo.addEventListener('click', function () { BF.limit += 100; paint(); });
+    };
+    $$('[data-bf]').forEach(function (i) { i.addEventListener(i.tagName === 'INPUT' ? 'input' : 'change', function () { BF[i.dataset.bf] = i.value; BF.limit = 100; paint(); }); });
+    $('#csv').addEventListener('click', function () {
+      var rows = bookingRows(P), q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var csv = [['date', 'time', 'court', 'name', 'phone', 'code', 'source', 'status', 'paid', 'method', 'amount', 'players', 'minutes', 'staff', 'coupon']].concat(rows.map(function (b) { return [b.date, S.fmtTime(b.min), S.court(b.court).name, b.name, b.phone, b.code, b.via, b.status, b.paid ? 'yes' : 'no', b.paid ? b.paid.method : '', b.paid ? b.paid.amount : '', b.players, S.span(b), b._staff, b.coupon || '']; })).map(function (r) { return r.map(q).join(','); }).join('\r\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = K.key + '-bookings-' + P.from + '-to-' + P.to + '.csv'; document.body.appendChild(a); a.click(); a.remove(); toast('CSV downloaded: ' + rows.length + ' bookings');
+    });
+    paint();
+  };
+  VIEW.missed = function (P) {
+    var M = S.missed.summary(P.from, P.to, F.branch), tot = M.full.lost + M.assistant.lost + M.turnedaway.lost + M.lateCancels.lost + M.noshows.lost + M.unpaid.lost + M.overtime.lost;
+    var tiles = [['Full-slot searches', M.full], ['Chat requests for a full slot', M.assistant], ['Walk-ins turned away', M.turnedaway], ['Cancellations', M.cancellations, M.lateCancels.count + ' late, ≈ ' + money(M.lateCancels.lost)], ['No-shows', M.noshows], ['Sessions ended unpaid', M.unpaid], ['Overtime not charged', M.overtime, M.overtime.minutes + ' min']];
+    var recent = (S.state().missed || []).filter(function (x) { var d = S.dateOfMs(x.at); return d >= P.from && d <= P.to; }).sort(function (a, b) { return b.at - a.at; }).slice(0, 40);
+    return '<section class="card"><p style="margin:0">Estimated lost: <b style="font-size:22px">' + money(tot) + '</b> <span class="muted">from the club\'s ' + ((S.prices.get() || {}).example ? 'example ' : '') + 'prices. Estimates, not invoices.</span></p></section>' +
+      '<div class="kpis">' + tiles.map(function (t) { return '<div class="kpi"><small>' + t[0] + '</small><b>' + t[1].count + '</b><div class="sub">' + (t[2] || '≈ ' + money(t[1].lost) + ' lost') + '</div></div>'; }).join('') + '</div>' +
+      '<section class="card"><div class="card-h"><h2>Most-wanted full slots</h2><span class="muted" style="font-size:12px">Searches, chat requests and walk-ins turned away, weekday × hour</span></div>' + heatmap(M.heat, 'warm', function (v) { return v + ' requests'; }) + '</section>' +
+      '<section class="card"><div class="card-h"><h2>Latest</h2></div><div class="scrollx"><table class="t"><tr><th>When</th><th>What</th><th>Wanted</th><th>Party</th><th>Logged by</th><th>≈ Lost</th></tr>' + recent.map(function (x) { return '<tr><td>' + new Date(x.at).toLocaleString('en-GB', { timeZone: S.TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</td><td>' + ({ full: 'Searched a full slot', assistant: 'Asked the assistant', turnedaway: 'Turned away at the desk' }[x.kind] || x.kind) + '</td><td>' + (x.court ? esc(S.court(x.court).short) + ', ' : '') + S.fmtDate(x.date) + ' ' + S.fmtTime(x.min) + ', ' + S.dur(x.dur) + '</td><td>' + (x.players || '—') + '</td><td>' + esc(x.staff || (x.source === 'assistant' ? 'Assistant' : 'Website')) + '</td><td class="n">' + money(O.priceOf(x.court || S.COURTS[0].id, x.date, x.min, x.dur, x.players)) + '</td></tr>'; }).join('') + '</table></div></section>';
+  };
+  VIEW.improve = function (P) {
+    var I = O.insights(P.from, P.to, F.branch);
+    return '<p class="muted" style="margin:0">Worked out from this period\'s bookings, payments and missed requests by fixed rules. Each card shows its evidence.</p><div class="ins">' + (I.length ? I.map(function (i, k) { return '<article class="icard" data-tone="' + i.tone + '"><span class="tone">' + ({ risk: 'Risk', opportunity: 'Opportunity', check: 'Check' }[i.tone]) + '</span><h3>' + esc(i.title) + '</h3><p class="ev">' + esc(i.evidence) + '</p><p class="sg">' + esc(i.suggestion) + '</p><button class="btn pri sm" type="button" data-ins="' + k + '">' + esc(i.action.label) + '</button></article>'; }).join('') : '<p class="muted">Nothing stands out in this period.</p>') + '</div>';
+  };
+  AFTER.improve = function (P) {
+    var I = O.insights(P.from, P.to, F.branch);
+    $$('[data-ins]').forEach(function (b) { b.addEventListener('click', function () { var a = I[+b.dataset.ins].action;
+      if (a.type === 'offer') { DRAFT = { segment: a.segment, subject: a.subject, headline: a.headline, body: a.body, pct: a.pct }; go('marketing'); toast('Offer prefilled. Check it and send.'); }
+      else if (a.type === 'bookings') { BF.status = a.status || ''; go('bookings'); }
+      else go(a.tab); }); });
+  };
+  VIEW.money = function (P) {
+    var st = S.state(), t0 = S.sessions.startMs({ date: P.from, min: 0 }), t1 = S.sessions.startMs({ date: S.addDays(P.to, 1), min: 0 });
+    var pays = (st.payments || []).filter(function (p) { return p.at >= t0 && p.at < t1; }), by = {};
+    pays.forEach(function (p) { var k = (p.staff || 'Unknown') + '|' + S.dateOfMs(p.at); var r = by[k] = by[k] || { staff: p.staff || 'Unknown', date: S.dateOfMs(p.at), total: 0, m: {} }; r.total += p.amount || 0; r.m[p.method] = (r.m[p.method] || 0) + (p.amount || 0); });
+    var shifts = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 40);
+    var log = (st.audit || []).filter(function (a) { return a.at >= t0 && a.at < t1; }).sort(function (a, b) { return b.at - a.at; });
+    var count = function (re) { return log.filter(function (a) { return re.test(a.action); }).length; };
+    var staffOpts = S.staff.list().map(function (s0) { return '<option>' + esc(s0) + '</option>'; }).join('');
+    var closes = (st.closes || []).slice().reverse().slice(0, 10);
+    return '<div class="kpis">' + [['Late timer starts', count(/late/i)], ['Paused timers', count(/^Paused/)], ['Ended unpaid', count(/unpaid/i)], ['Discounts / coupons at desk', count(/discount/i)], ['Extensions not charged', count(/not charged/i)], ['Walk-ins turned away', S.missed.summary(P.from, P.to, F.branch).turnedaway.count], ['Payments', pays.length]].map(function (k) { return '<div class="kpi"><small>' + k[0] + '</small><b>' + k[1] + '</b></div>'; }).join('') + '</div>' +
+      '<section class="card"><div class="card-h"><h2>Close a shift</h2><span class="muted" style="font-size:12px">Expected = cash this person took since their last close today</span></div><div class="row"><label class="f">Staff<select id="cStaff">' + staffOpts + '</select></label><div class="kpi" style="box-shadow:none"><small>Expected cash</small><b id="cExp"></b></div><label class="f">Counted cash<input id="cCount" type="number" min="0" step="1" inputmode="decimal"></label><button class="btn pri" type="button" id="cClose" style="align-self:end">Close shift</button></div><div id="cResult" style="margin-top:10px"></div>' +
+        (closes.length ? '<div class="scrollx" style="margin-top:10px"><table class="t"><tr><th>When</th><th>Staff</th><th>Expected</th><th>Counted</th><th>Difference</th></tr>' + closes.map(function (c) { return '<tr><td>' + new Date(c.at).toLocaleString('en-GB', { timeZone: S.TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</td><td>' + esc(c.staff) + '</td><td class="n">' + money(c.expected) + '</td><td class="n">' + money(c.counted) + '</td><td class="n">' + flag(c.diff) + '</td></tr>'; }).join('') + '</table></div>' : '') + '</section>' +
+      '<section class="card"><div class="card-h"><h2>Cash log by staff and shift</h2></div><div class="scrollx"><table class="t"><tr><th>Day</th><th>Staff</th>' + (K.paymentMethods || ['Cash', 'Card']).map(function (m) { return '<th>' + esc(m) + '</th>'; }).join('') + '<th>Total</th></tr>' + shifts.map(function (r) { return '<tr><td>' + S.fmtDate(r.date) + '</td><td>' + esc(r.staff) + '</td>' + (K.paymentMethods || ['Cash', 'Card']).map(function (m) { return '<td class="n">' + money(r.m[m] || 0) + '</td>'; }).join('') + '<td class="n"><b>' + money(r.total) + '</b></td></tr>'; }).join('') + '</table></div></section>' +
+      '<section class="card"><div class="card-h"><h2>Staff log</h2><label class="f" style="min-width:160px">Who<select id="logStaff"><option value="">Everyone</option>' + staffOpts + '<option>Owner</option></select></label></div><div class="scrollx" id="logT"></div></section>';
+  };
+  function flag(d) { if (!d) return '<span class="flag good"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>' + money(0) + '</span>'; return '<span class="flag bad"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>' + (d > 0 ? '+' : '−') + money(Math.abs(d)) + (d > 0 ? ' over' : ' short') + '</span>'; }
+  AFTER.money = function (P) {
+    var exp = function () { $('#cExp').textContent = money(O.cashExpected($('#cStaff').value)); }; exp(); $('#cStaff').addEventListener('change', exp);
+    $('#cClose').addEventListener('click', function () { var v = $('#cCount').value; if (v === '') { toast('Type the counted cash'); return; } var c = O.cashClose($('#cStaff').value, +v); $('#cResult').innerHTML = '<p style="font-size:16px;margin:0">Expected ' + money(c.expected) + ', counted ' + money(c.counted) + ': ' + flag(c.diff) + '</p>'; toast(c.diff ? 'Difference flagged' : 'Cash matches'); setTimeout(render, 1500); });
+    var t0 = S.sessions.startMs({ date: P.from, min: 0 }), t1 = S.sessions.startMs({ date: S.addDays(P.to, 1), min: 0 });
+    var paint = function () { var who = $('#logStaff').value, log = (S.state().audit || []).filter(function (a) { return a.at >= t0 && a.at < t1 && (!who || a.staff === who); }).sort(function (a, b) { return b.at - a.at; }).slice(0, 150);
+      $('#logT').innerHTML = '<table class="t"><tr><th>When</th><th>Who</th><th>What</th><th>Detail</th></tr>' + log.map(function (a) { return '<tr><td style="white-space:nowrap">' + new Date(a.at).toLocaleString('en-GB', { timeZone: S.TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</td><td>' + esc(a.staff) + '</td><td>' + esc(a.action) + '</td><td>' + esc(a.detail) + '</td></tr>'; }).join('') + '</table>'; };
+    $('#logStaff').addEventListener('change', paint); paint();
+  };
+  VIEW.customers = function (P) {
+    var C = O.customers(P.from, P.to, F.branch);
+    return '<div class="kpis">' + [['Customers', C.total], ['New', C.fresh], ['Returning', C.returning], ['Member sign-ups', C.signups], ['Academy parents', C.academy], ['Rewards earned', C.rewardsEarned], ['Rewards redeemed', C.rewardsRedeemed + ' (≈ ' + money(C.rewardCost) + ')']].map(function (k) { return '<div class="kpi"><small>' + k[0] + '</small><b>' + k[1] + '</b></div>'; }).join('') + '</div>' +
+      '<div class="grid2"><section class="card"><div class="card-h"><h2>Top customers</h2></div><div class="scrollx"><table class="t"><tr><th>Name</th><th>Phone</th><th>Bookings</th><th>Spend</th></tr>' + C.top.map(function (c) { return '<tr><td>' + esc(c.name) + (c.memberId ? ' <span class="pill">Member</span>' : '') + '</td><td>' + esc(c.phone) + '</td><td class="n">' + c.bookings + '</td><td class="n">' + money(c.spend) + '</td></tr>'; }).join('') + '</table></div></section>' +
+      '<section class="card"><div class="card-h"><h2>Members at risk</h2><button class="btn sm pri" type="button" id="winBack">Send We miss you</button></div><p class="muted" style="margin:0 0 8px;font-size:13px">No visit in 30+ days.</p><div class="scrollx"><table class="t"><tr><th>Member</th><th>Last visit</th><th>Bookings</th><th>Offers</th></tr>' + C.atRisk.slice(0, 30).map(function (m) { return '<tr><td>' + esc(m.name) + '</td><td>' + (m.lastVisit ? S.fmtDate(m.lastVisit) : 'never') + '</td><td class="n">' + m.bookings + '</td><td>' + (m.optIn ? 'Yes' : 'No') + '</td></tr>'; }).join('') + '</table></div></section></div>';
+  };
+  AFTER.customers = function () { $('#winBack').addEventListener('click', function () { DRAFT = { segment: 'inactive', subject: 'The court misses you', headline: 'Come back for a game', body: 'It\'s been a while. Book any hour this month and take 20% off your next game.\n\nUse the code at checkout.', pct: 20 }; go('marketing'); }); };
+  var DRAFT = null;
+  VIEW.marketing = function (P) {
+    var Mk = O.marketing(P.from, P.to), d = DRAFT || { segment: 'all', subject: '', headline: '', body: '', pct: 0 };
+    return '<div class="kpis">' + [['Offers sent', Mk.sent], ['Opens (demo)', Mk.opens], ['Open rate', Mk.sent ? pct(Mk.opens / Mk.sent) : '—'], ['Coupon redemptions', Mk.redemptions], ['Revenue from coupons', money(Mk.revenue)]].map(function (k) { return '<div class="kpi"><small>' + k[0] + '</small><b>' + k[1] + '</b></div>'; }).join('') + '</div>' +
+      '<section class="card"><div class="card-h"><h2>Campaigns</h2></div><div class="scrollx"><table class="t"><tr><th>Sent</th><th>Subject</th><th>To</th><th>Opens</th><th>Coupon</th><th>Redeemed</th><th>Revenue</th></tr>' + Mk.campaigns.slice().reverse().map(function (c) { return '<tr><td>' + new Date(c.at).toLocaleDateString('en-GB', { timeZone: S.TZ, day: 'numeric', month: 'short' }) + '</td><td>' + esc(c.subject) + '</td><td class="n">' + c.count + '</td><td class="n">' + c.opens + '</td><td>' + esc(c.coupon || '—') + '</td><td class="n">' + c.redemptions + '</td><td class="n">' + money(c.revenue) + '</td></tr>'; }).join('') + '</table></div></section>' +
+      '<section class="card" id="composer"><div class="card-h"><h2>New offer</h2>' + (DRAFT ? '<span class="pill demo">Prefilled from an insight</span>' : '') + '</div><div class="grid2"><div>' +
+      '<div class="row"><label class="f">Send to<select id="oSeg">' + Object.keys(S.SEGMENTS).map(function (k) { return '<option value="' + k + '"' + (d.segment === k ? ' selected' : '') + '>' + S.SEGMENTS[k] + '</option>'; }).join('') + '</select></label><label class="f">Discount %<input id="oPct" type="number" min="0" max="100" value="' + (d.pct || '') + '" placeholder="No coupon"></label></div>' +
+      '<label class="f" style="margin-top:8px">Subject<input id="oSub" value="' + esc(d.subject) + '"></label><label class="f" style="margin-top:8px">Headline<input id="oHead" value="' + esc(d.headline) + '"></label><label class="f" style="margin-top:8px">Message<textarea id="oBody">' + esc(d.body) + '</textarea></label>' +
+      '<p class="muted" id="oCount" style="font-size:13px"></p><button class="btn pri" type="button" id="oSend">Send offer</button></div><iframe class="preview" id="oPrev" title="Offer preview"></iframe></div></section>';
+  };
+  AFTER.marketing = function () {
+    var prev = function () { var pc = +$('#oPct').value; $('#oPrev').srcdoc = S.mail.preview('offer', { member: { name: 'Lea' }, headline: $('#oHead').value, body: $('#oBody').value, coupon: pc ? { code: 'OFFER-' + pc, label: pc + '% off', expires: S.addDays(S.now().date, 30) } : null }).html; $('#oCount').textContent = 'Goes to ' + S.mail.segment($('#oSeg').value).length + ' opted-in members. Members who said no to offers never get these.'; };
+    ['#oSeg', '#oPct', '#oSub', '#oHead', '#oBody'].forEach(function (s0) { $(s0).addEventListener('input', prev); }); prev();
+    if (DRAFT) setTimeout(function () { $('#composer').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+    $('#oSend').addEventListener('click', function () {
+      var pc = +$('#oPct').value, n = S.mail.segment($('#oSeg').value).length; if (!$('#oSub').value.trim()) return toast('Add a subject');
+      if (!n) return toast('Nobody in that group has said yes to offers'); if (!confirm('Send to ' + n + ' members?')) return;
+      var cp = pc ? S.coupons.create({ kind: 'percent', value: pc, days: 30, multi: false, prefix: 'OFFER' }) : null;
+      var r = S.mail.offer({ segment: $('#oSeg').value, subject: $('#oSub').value, headline: $('#oHead').value, body: $('#oBody').value, couponId: cp ? cp.id : null });
+      DRAFT = null; toast('Sent to ' + r.count + ' members (demo inboxes)'); render();
+    });
+  };
+  VIEW.settings = function () {
+    var st = S.state(), H = st.settings.hours || K.hours, L = st.settings.loyalty || K.loyalty || {}, T = st.settings.thresholds || {}, P = S.prices.get() || { perHour: {} }, KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    return '<section class="card"><div class="card-h"><h2>Prices</h2>' + (P.example ? '<span class="pill demo">Example prices: edit to the real ones</span>' : '') + '</div><div class="row">' + S.COURTS.map(function (c) { return '<label class="f">' + esc(c.name) + ' per hour<input type="number" min="0" data-rate="' + c.id + '" value="' + (P.perHour && P.perHour[c.id] != null ? P.perHour[c.id] : '') + '"></label>'; }).join('') + '<label class="f">Peak price (+%) Fri–Sat 8 PM–midnight<input type="number" id="peak" min="0" max="200" value="' + ((P.peak && P.peak.pct) || '') + '" placeholder="None"></label></div><button class="btn pri sm" type="button" id="savePrices" style="margin-top:10px">Save prices</button><p class="muted" style="font-size:12px">Discounts and paid extras are edited on the staff board under Prices.</p></section>' +
+      '<section class="card"><div class="card-h"><h2>Opening hours</h2></div><label class="toggle"><span>Open 24/7</span><input type="checkbox" id="h247"' + (H === '24/7' ? ' checked' : '') + '></label><div id="hDays" class="row" style="margin-top:8px"' + (H === '24/7' ? ' hidden' : '') + '>' + KEYS.map(function (k) { var w = H !== '24/7' && H && H[k]; return '<label class="f">' + k + '<span style="display:flex;gap:4px"><input type="time" data-ho="' + k + '" value="' + (w ? w[0] : '08:00') + '"><input type="time" data-hc="' + k + '" value="' + (w ? (w[1] === '24:00' ? '00:00' : w[1]) : '00:00') + '"></span></label>'; }).join('') + '</div><button class="btn pri sm" type="button" id="saveHours" style="margin-top:10px">Save hours</button></section>' +
+      '<section class="card"><div class="card-h"><h2>Courts</h2></div><div class="row">' + S.COURTS.map(function (c) { return '<label class="f">' + esc(c.id) + '<input data-cn="' + c.id + '" value="' + esc(c.name) + '"></label>'; }).join('') + '</div><button class="btn pri sm" type="button" id="saveCourts" style="margin-top:10px">Save names</button></section>' +
+      '<section class="card"><div class="card-h"><h2>Staff names</h2></div><label class="f">One per line<textarea id="staffNames">' + esc(S.staff.list().join('\n')) + '</textarea></label><button class="btn pri sm" type="button" id="saveStaff" style="margin-top:10px">Save staff</button></section>' +
+      '<section class="card"><div class="card-h"><h2>Loyalty rule</h2>' + (L.example ? '<span class="pill">Set by the club: this is an example</span>' : '') + '</div><div class="row"><label class="f">Every N games<input id="lEvery" type="number" min="1" value="' + (L.every || '') + '"></label><label class="f">Reward<input id="lReward" value="' + esc(L.reward || '') + '"></label></div><button class="btn pri sm" type="button" id="saveLoyalty" style="margin-top:10px">Save rule</button></section>' +
+      '<section class="card"><div class="card-h"><h2>Automatic emails</h2></div>' + Object.keys(S.AUTO).map(function (k) { return '<label class="toggle"><span>' + esc(S.AUTO[k]) + '</span><input type="checkbox" data-auto="' + k + '"' + (S.mail.autoOn(k) ? ' checked' : '') + '></label>'; }).join('') + '</section>' +
+      '<section class="card"><div class="card-h"><h2>Alert thresholds</h2></div><div class="row"><label class="f">Ending soon (min)<input id="tSoon" type="number" min="1" value="' + (T.soon || 10) + '"></label><label class="f">Up next (min)<input id="tNext" type="number" min="5" value="' + (T.next || 30) + '"></label><label class="f">No-show after (min)<input id="tGrace" type="number" min="5" value="' + (T.grace || 15) + '"></label></div><button class="btn pri sm" type="button" id="saveTh" style="margin-top:10px">Save thresholds</button></section>' +
+      '<section class="card"><div class="card-h"><h2>Demo</h2></div><button class="btn sm" type="button" id="reset">Reset demo data</button> <span class="muted" style="font-size:12px">Restores the 90 days of demo history around today.</span></section>';
+  };
+  AFTER.settings = function () {
+    $('#savePrices').addEventListener('click', function () { var P = JSON.parse(JSON.stringify(S.prices.get() || { currency: '$', perHour: {}, discounts: [], extras: [] })); $$('[data-rate]').forEach(function (i) { P.perHour[i.dataset.rate] = i.value === '' ? null : +i.value; }); var pk = +$('#peak').value;
+      P.discounts = (P.discounts || []).filter(function (d) { return !d.peak; }); if (pk) { P.peak = { pct: pk }; P.discounts.push({ peak: true, days: [5, 6], from: '20:00', to: '24:00', pct: -pk, label: 'Peak +' + pk + '%' }); } else delete P.peak; S.prices.set(P); toast('Prices saved'); });
+    $('#h247').addEventListener('change', function (e) { $('#hDays').hidden = e.target.checked; });
+    $('#saveHours').addEventListener('click', function () { var v = '24/7'; if (!$('#h247').checked) { v = {}; ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].forEach(function (k) { var c = $('[data-hc="' + k + '"]').value; v[k] = [$('[data-ho="' + k + '"]').value, c === '00:00' ? '24:00' : c]; }); } O.setSetting('hours', v, 'Opening hours'); toast('Hours saved. The booking grid follows them.'); });
+    $('#saveCourts').addEventListener('click', function () { var nm = {}; $$('[data-cn]').forEach(function (i) { nm[i.dataset.cn] = i.value.trim(); }); O.setSetting('courtNames', nm, 'Court names'); toast('Court names saved'); });
+    $('#saveStaff').addEventListener('click', function () { var l = $('#staffNames').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); if (!l.length) return; O.setSetting('staff', l, 'Staff names: ' + l.join(', ')); toast('Staff saved'); });
+    $('#saveLoyalty').addEventListener('click', function () { O.setSetting('loyalty', { every: +$('#lEvery').value || 10, reward: $('#lReward').value || 'a free court hour', example: false }, 'Loyalty rule'); toast('Loyalty rule saved'); });
+    $$('[data-auto]').forEach(function (i) { i.addEventListener('change', function () { S.mail.setAuto(i.dataset.auto, i.checked); toast(S.AUTO[i.dataset.auto] + (i.checked ? ' on' : ' off')); }); });
+    $('#saveTh').addEventListener('click', function () { O.setSetting('thresholds', { soon: +$('#tSoon').value, next: +$('#tNext').value, grace: +$('#tGrace').value }, 'Alert thresholds'); toast('Thresholds saved'); });
+    $('#reset').addEventListener('click', function () { if (confirm('Reset all demo data?')) { S.reset(); toast('Demo data restored'); render(); } });
+  };
+  VIEW.reports = function () {
+    var st = S.state(), om = (st.ownerMail || []).slice().reverse();
+    return '<section class="card"><div class="card-h"><h2>Daily digest</h2><button class="btn pri sm" type="button" id="sendDigest">Send to my inbox (demo)</button></div><p class="muted" style="margin:0 0 8px;font-size:13px">Every morning in the live version: yesterday\'s revenue, bookings, missed demand and the top three things to improve.</p><iframe class="preview" id="dPrev" title="Daily digest preview"></iframe></section>' +
+      '<section class="card"><div class="card-h"><h2>Owner inbox (demo)</h2></div>' + (om.length ? om.map(function (e, i) { return '<div class="toggle"><span>' + esc(e.subject) + '<br><span class="muted" style="font-size:12px">' + new Date(e.at).toLocaleString('en-GB', { timeZone: S.TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</span></span><button class="btn sm" type="button" data-om="' + i + '">Open</button></div>'; }).join('') : '<p class="muted">Nothing yet.</p>') + '</section>' +
+      '<section class="card"><div class="card-h"><h2>Weekly report</h2><button class="btn sm" type="button" id="weekly">Open the last 7 days and print</button></div><p class="muted" style="margin:0;font-size:13px">Sets the range to the last 7 days, opens Overview and prints it with the insights.</p></section>';
+  };
+  AFTER.reports = function () {
+    $('#dPrev').srcdoc = O.digest().html;
+    $('#sendDigest').addEventListener('click', function () { O.sendDigest(); toast('Digest in your demo inbox'); render(); });
+    $$('[data-om]').forEach(function (b) { b.addEventListener('click', function () { var om = (S.state().ownerMail || []).slice().reverse()[+b.dataset.om]; $('#dPrev').srcdoc = om.html; $('#dPrev').scrollIntoView({ behavior: 'smooth' }); }); });
+    $('#weekly').addEventListener('click', function () { $('#range').value = '7'; F.days = 7; go('overview'); var ins = O.insights(period().from, period().to, F.branch); $('#main').insertAdjacentHTML('beforeend', '<section class="card"><h2>What to improve</h2>' + ins.map(function (i) { return '<p><b>' + esc(i.title) + '.</b> ' + esc(i.suggestion) + '</p>'; }).join('') + '</section>'); setTimeout(function () { print(); }, 400); });
+  };
+  S.on(function (st, info) { if (unlocked && info && info.remote && view !== 'marketing' && view !== 'settings') render(); });
+  show();
+  window.__owner = { S: S, go: go, F: F, render: render, period: period };
+})();
+</script>
+</body>
+</html>

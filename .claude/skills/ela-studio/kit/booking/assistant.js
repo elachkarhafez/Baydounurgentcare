@@ -175,6 +175,7 @@
       if (w === 'past') { s.min = null; ctx.await = 'when'; out.say.push('That time has already passed here in Beirut. When else works?'); out.chips = suggestTimes(); return out; }
       if (w === 'far') { s.date = null; ctx.await = 'when'; out.say.push('Bookings open ' + (PJ.HORIZON || 7) + ' days ahead. Which day?'); out.chips = suggestTimes(); return out; }
       if (w) {
+        try { PJ.missed && PJ.missed.log({ kind: 'assistant', court: s.court === 'any' ? null : s.court, date: s.date, min: s.min, dur: s.dur, players: s.players, source: 'assistant' }); } catch (e) { }
         var alts = PJ.nearest(s.court === 'any' ? 'any' : s.court, s.date, s.min, s.dur, 3);
         ctx.alts = alts; ctx.await = 'alt';
         out.say.push((s.court === 'any' ? (PJ.COURTS.length === 2 ? 'Both courts are' : 'Every court is') : 'The ' + PJ.court(s.court).short.toLowerCase() + ' court is') + ' ' + (w === 'blocked' ? 'blocked by the club' : 'taken') + ' ' + PJ.rel(s.date).toLowerCase() + ' at ' + PJ.fmtTime(s.min) + '.' +

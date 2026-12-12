@@ -84,9 +84,10 @@
       var date = o.year + '-' + o.month + '-' + o.day, min = (+o.hour % 24) * 60 + +o.minute;
       return { date: date, min: min, abs: abs(date, min), ms: t, sec: +o.second || 0 };
     }
+    var FMT = null;
     function parts(d) {
       var o = {};
-      try { new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(d).forEach(function (p) { o[p.type] = p.value; }); }
+      try { FMT = FMT || new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }); FMT.formatToParts(d).forEach(function (p) { o[p.type] = p.value; }); }
       catch (e) { o = { year: d.getFullYear(), month: pad(d.getMonth() + 1), day: pad(d.getDate()), hour: pad(d.getHours()), minute: pad(d.getMinutes()), second: pad(d.getSeconds()) }; }
       return o;
     }
@@ -98,8 +99,9 @@
     function rel(date) { var d = dayIndex(date) - dayIndex(now().date); return d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : d === -1 ? 'Yesterday' : fmtDate(date); }
     function dateOfMs(ms) { var o = parts(new Date(ms)); return o.year + '-' + o.month + '-' + o.day; }
     // opening hours: '24/7' or { mon: ['08:00','24:00'] | null, ... } (close after midnight allowed: ['08:00','01:00'])
+    function HRS() { return (mem && mem.settings && mem.settings.hours) || cfg.hours; }
     function isOpen(date, min, d) {
-      var H = cfg.hours; if (!H || H === '24/7') return true;
+      var H = HRS(); if (!H || H === '24/7') return true;
       // a game must start and end inside one opening window (windows can run past midnight)
       for (var back = 0; back <= 1; back++) {
         var day = addDays(date, -back), w = H[KEYS[dow(day)]]; if (!w) continue;
@@ -109,12 +111,12 @@
       return false;
     }
     function hoursText() {
-      var H = cfg.hours; if (!H || H === '24/7') return 'Open 24/7';
+      var H = HRS(); if (!H || H === '24/7') return 'Open 24/7';
       return KEYS.map(function (k, i) { var w = H[k]; return DOW[i] + ' ' + (w ? fmtTime(hm(w[0])) + ' to ' + fmtTime(hm(w[1])) : 'closed'); }).join(', ');
     }
 
     // ---------- storage ----------
-    function read() { try { var s = localStorage.getItem(KEY); if (s) { var j = JSON.parse(s); if (j && j.v === 2) { mem = j; return j; } } } catch (e) { } return mem; }
+    function read() { if (mem) return mem; try { var s = localStorage.getItem(KEY); if (s) { var j = JSON.parse(s); if (j && j.v === 2) { mem = j; return j; } } } catch (e) { } return mem; }
     function write(st, info) { st.updated = Date.now(); mem = st; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } emit(info || { local: true }); }
     function emit(info) { subs.slice().forEach(function (f) { try { f(state(), info || {}); } catch (e) { if (window.console) console.error(e); } }); }
     function on(f) { subs.push(f); return function () { subs = subs.filter(function (g) { return g !== f; }); }; }
@@ -147,6 +149,8 @@
             status: k === 1 && i === 4 ? 'no-show' : 'paid', via: k % 3 ? 'picker' : 'assistant', createdAt: Date.now() - (ago + 1) * 864e5, demo: true, pointed: k === 1 && i === 4 ? false : true });
         }
       });
+      // ~90 days of history (DEMO DATA): demand by weekday and hour, the club's real or example prices, generic names
+      seedHistory(st, t, n);
       // around now, relative to the current time so the board looks alive when opened (see README: demo seed)
       var base = Math.floor(n.min / 30) * 30, T0 = n.ms;
       var R = function (off, court, dur, players, name, extra) {
@@ -172,6 +176,78 @@
       // mark the 'missyou' as not yet sent for Hadi so the first tick sends it; Lea's history gives her 9 points
       return st;
     }
+
+    function seedHistory(st, t, n) {
+      var DAYS = (cfg.demo && cfg.demo.historyDays) || 90, rnd = (function (x) { return function () { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; })(20261212);
+      var staff = (cfg.staff && cfg.staff.names) || ['Staff'], methods = cfg.paymentMethods || ['Cash', 'Card'];
+      var NAMES = ['Ali', 'Rami', 'Nour', 'Jad', 'Tala', 'Ziad', 'Karim', 'Lina', 'Joe', 'Maya', 'Hassan', 'Rita', 'Fadi', 'Dana', 'Elie', 'Yara', 'Omar', 'Sara', 'Tony', 'Mira', 'Hadi', 'Layla', 'Marc', 'Nadia', 'Sami', 'Celine', 'Bilal', 'Reem', 'Georges', 'Hiba'];
+      var people = []; for (var i = 0; i < 70; i++) people.push({ name: NAMES[i % NAMES.length], phone: '71 ' + (100 + i) + ' ' + (300 + ((i * 37) % 600)) });
+      var pick = function () { var r = rnd(); return people[Math.min(people.length - 1, Math.floor(Math.pow(r, 2.2) * people.length))]; }; // a few regulars, a long tail
+      var flaky = [people[11], people[23], people[40]]; // the repeat no-shows the insights should find
+      // demand curve: share of a court's hour that gets booked, by weekday (0 Sun) and hour
+      var demand = function (w, h) {
+        var base = h < 6 ? .12 : h < 10 ? .22 : h < 14 ? .2 : h < 17 ? .14 : h < 20 ? .55 : h < 23 ? .78 : .42;
+        if ((w === 5 || w === 6) && (h >= 20 || h < 3)) base = Math.min(.97, base + .2);
+        if (w >= 2 && w <= 4 && h >= 14 && h < 17) base *= .55;
+        if (w === 0 && h >= 10 && h < 14) base += .15;
+        return base;
+      };
+      var courtsAll = COURTS.map(function (c, i) { return { id: c.id, f: i === 0 ? 1 : .74 }; });
+      var occ = {}; st.bookings.forEach(function (b) { (occ[b.court] = occ[b.court] || []).push([abs(b.date, b.min), abs(b.date, b.min) + b.dur]); });
+      var clashes = function (c, a, e) { return (occ[c] || []).some(function (x) { return a < x[1] && x[0] < e; }); };
+      var stop = n.abs - 300, start = abs(addDays(t, -DAYS), 0), pays = st.payments = st.payments || [], audit = st.audit = st.audit || [], missed = st.missed = st.missed || [];
+      courtsAll.forEach(function (c) {
+        var a = start;
+        while (a < stop) {
+          var p = fromAbs(a), w = dow(p.date), h = Math.floor(p.min / 60);
+          if (!isOpen(p.date, p.min, 60) || rnd() > demand(w, h) * c.f * .62) { a += 30; continue; }
+          var r = rnd(), dur = r < .3 ? 60 : r < .82 ? 90 : 120;
+          if (a + dur > stop || clashes(c.id, a, a + dur)) { a += 30; continue; }
+          var who = rnd() < .05 ? flaky[Math.floor(rnd() * 3)] : pick(), via = rnd() < .42 ? 'walk-in' : rnd() < .72 ? 'picker' : 'assistant';
+          var t0 = toUTC(p.date, p.min), shift = staff[(h >= 6 && h < 18 ? 0 : 1) + (w === 0 || w === 6 ? 1 : 0) * (staff.length > 2 ? 1 : 0)] || staff[0];
+          var b = { id: 'hx' + st.bookings.length, code: bcode(st), court: c.id, date: p.date, min: p.min, dur: dur, players: rnd() < .78 ? 4 : 2, name: who.name, phone: who.phone, memberId: null,
+            status: 'checked-in', via: via, createdAt: t0 - (via === 'walk-in' ? 0 : Math.floor(rnd() * 3 * 864e5)), demo: true, history: true };
+          var price = priceOf(c.id, p.date, p.min, dur, b.players), x = rnd();
+          if (who === flaky[0] || who === flaky[1] || who === flaky[2] ? x < .45 : x < .025) { if (via !== 'walk-in') { b.status = 'no-show'; } }
+          else if (x < .07 && via !== 'walk-in') { b.status = 'cancelled'; b.changedAt = t0 - (rnd() < .4 ? Math.floor(rnd() * 20) * 36e5 : (1 + Math.floor(rnd() * 3)) * 864e5); }
+          if (b.status === 'checked-in') {
+            var late = rnd() < .12 ? 6 + Math.floor(rnd() * 12) : Math.floor(rnd() * 4), over = rnd() < .08 ? 5 + Math.floor(rnd() * 20) : 0;
+            b.session = { startMs: t0 + late * 6e4, pausedMs: 0, endedMs: t0 + (late + dur + over) * 6e4 };
+            if (rnd() > .035) { var m0 = methods[rnd() < .55 ? 0 : rnd() < .7 ? 1 : Math.min(2, methods.length - 1)]; b.paid = { method: m0, amount: price, at: b.session.endedMs - 2 * 6e4 };
+              pays.push({ id: 'py' + st.bookings.length, bookingId: b.id, code: b.code, court: b.court, amount: price, method: m0, kind: via === 'walk-in' ? 'walk-in' : 'payment', at: via === 'walk-in' ? t0 : b.paid.at, staff: shift }); }
+            if (late > 5) audit.push({ id: 'ah' + audit.length, at: b.session.startMs, staff: shift, action: 'Timer started late', detail: b.code + ' ' + court(c.id).short + ' ' + b.name + ' (+' + late + ' min)', bookingId: b.id, lateMin: late });
+            if (!b.paid) audit.push({ id: 'ah' + audit.length, at: b.session.endedMs, staff: shift, action: 'Ended unpaid', detail: b.code + ' ' + court(c.id).short + ' ' + b.name, bookingId: b.id });
+          }
+          b.pointed = b.status === 'checked-in';
+          st.bookings.push(b); (occ[c.id] = occ[c.id] || []).push([a, a + dur]); a += dur;
+        }
+      });
+      // missed demand: full-slot searches and chat requests cluster on busy nights; some walk-ins turned away
+      for (var d = DAYS; d >= 1; d--) {
+        var day = addDays(t, -d), w = dow(day), k = (w === 5 || w === 6) ? 2 + Math.floor(rnd() * 3) : rnd() < .5 ? 1 : 0;
+        for (var j = 0; j < k; j++) { var hh = 19 + Math.floor(rnd() * 4), c0 = COURTS[Math.floor(rnd() * COURTS.length)].id, kind = rnd() < .55 ? 'full' : rnd() < .6 ? 'assistant' : 'turnedaway';
+          missed.push({ id: 'mh' + missed.length, at: toUTC(day, hh * 60) - Math.floor(rnd() * 3) * 36e5, kind: kind, court: c0, date: day, min: hh * 60 + (rnd() < .5 ? 0 : 30), dur: rnd() < .6 ? 90 : 60, players: rnd() < .8 ? 4 : 2, source: kind === 'full' ? 'picker' : kind, staff: kind === 'turnedaway' ? staff[1 % staff.length] : null }); }
+      }
+      // members from the last months (generic names), some gone quiet
+      var MN = ['Rita', 'Fadi', 'Dana', 'Elie', 'Yara', 'Tony', 'Mira', 'Layla', 'Marc', 'Nadia', 'Celine', 'Bilal', 'Reem', 'Georges', 'Hiba', 'Ali', 'Rami', 'Nour', 'Jad', 'Tala', 'Ziad', 'Karim', 'Hassan', 'Sara', 'Joe', 'Lina', 'Hadi', 'Maya', 'Sami', 'Omar', 'Rana', 'Lara', 'Chris', 'Mona', 'Walid'];
+      MN.forEach(function (nm, i) {
+        var pp = people[(i * 3 + 5) % people.length], made = Date.now() - (5 + Math.floor(rnd() * (DAYS - 5))) * 864e5;
+        var m = { id: 'mh' + i, name: nm, email: nm.toLowerCase() + (i + 1) + '@members.demo', phone: pp.phone, optIn: rnd() < .8, tags: rnd() < .12 ? ['academy'] : [], birthday: '', salt: '', hash: '', createdAt: made, demo: true, rewardsGiven: 0, lastMissYou: Date.now() };
+        st.members.push(m);
+        st.bookings.forEach(function (b) { if (b.history && b.phone === pp.phone && toUTC(b.date, b.min) >= made && rnd() < .7) b.memberId = m.id; });
+        var L = cfg.loyalty; if (L && L.every) m.rewardsGiven = Math.floor(st.bookings.filter(function (b) { return b.memberId === m.id && b.pointed; }).length / L.every);
+      });
+      // two past campaigns with a coupon each, some opened and redeemed
+      [[40, 'Late-night courts this week', 'LATENITE', 25], [14, 'Weekday mornings, 20% off', 'MORNING20', 20]].forEach(function (cg, i) {
+        var at = Date.now() - cg[0] * 864e5, cp = { id: 'cph' + i, code: cg[2], kind: 'percent', value: cg[3], expires: addDays(t, -cg[0] + 21), multi: true, note: '', source: 'admin', createdAt: at, uses: 0, label: cg[3] + '% off' };
+        st.coupons.push(cp); var to = st.members.filter(function (m) { return m.optIn; }), id = 'cgh' + i;
+        to.forEach(function (m, k) { st.mail.push({ id: 'mlh' + i + '-' + k, to: m.id, email: m.email, kind: 'offer', subject: cg[1], html: '', at: at, read: rnd() < .46, campaign: id }); });
+        st.sent.push({ id: id, subject: cg[1], segment: 'all', count: to.length, coupon: cp.code, at: at });
+        st.bookings.filter(function (b) { return b.history && b.paid && b.memberId && toUTC(b.date, b.min) > at && toUTC(b.date, b.min) < at + 14 * 864e5; }).slice(0, 6 + i * 3).forEach(function (b) {
+          b.coupon = cp.code; cp.uses++; st.redemptions.push({ code: cp.code, couponId: cp.id, memberId: b.memberId, bookingId: b.id, at: toUTC(b.date, b.min) }); });
+      });
+      audit.sort(function (a, b) { return a.at - b.at; });
+    }
     function state() { var s = read(); if (!s) { s = seed(); mem = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } } return s; }
     function reset() { try { localStorage.removeItem(SESSION); } catch (e) { } memSession = null; var s = seed(); write(s); ensureDemoPasswords(); return s; }
     // demo member passwords are hashed on first load (never stored in plain text in the club data)
@@ -183,14 +259,14 @@
     }
 
     // ---------- courts / slots ----------
-    function court(id) { for (var i = 0; i < COURTS.length; i++) if (COURTS[i].id === id) return COURTS[i]; return { id: id, name: 'All courts', short: 'All' }; }
+    function court(id) { var nm = mem && mem.settings && mem.settings.courtNames; for (var i = 0; i < COURTS.length; i++) if (COURTS[i].id === id) { if (nm && nm[id]) { COURTS[i].name = nm[id]; } return COURTS[i]; } return { id: id, name: 'All courts', short: 'All' }; }
     var LIVE = function (b) { return b.status !== 'cancelled'; };
     function span(b) { return b.dur + (b.extra || 0); }
     // where a booking really stops holding its court: a session ended early frees the rest; a no-show frees it all
-    function effEnd(b) { var s0 = abs(b.date, b.min), e = s0 + span(b); if (b.status === 'no-show') return s0; if (b.session && b.session.endedMs) { var endAbs = Math.floor(now().abs - (ms() - b.session.endedMs) / 6e4); e = Math.max(s0, Math.min(e, endAbs)); } return e; }
+    function effEnd(b, n0) { var s0 = abs(b.date, b.min), e = s0 + span(b); if (b.status === 'no-show') return s0; if (b.session && b.session.endedMs) { n0 = n0 || now(); var endAbs = Math.floor(n0.abs + n0.sec / 60 - (n0.ms - b.session.endedMs) / 6e4); e = Math.max(s0, Math.min(e, endAbs)); } return e; }
     function clash(courtId, a, d, ignore) {
-      var st = state(), e = a + d, hit = null;
-      st.bookings.forEach(function (b) { if (hit || !LIVE(b) || b.id === ignore || b.court !== courtId) return; var s = abs(b.date, b.min); if (a < effEnd(b) && s < e) hit = { kind: 'booking', item: b }; });
+      var st = state(), e = a + d, hit = null, n0 = now();
+      st.bookings.forEach(function (b) { if (hit || !LIVE(b) || b.id === ignore || b.court !== courtId) return; var s = abs(b.date, b.min); if (s >= e || s + span(b) + 1 <= a) return; if (a < effEnd(b, n0) && s < e) hit = { kind: 'booking', item: b }; });
       st.blocks.forEach(function (k) { if (hit || (k.court !== courtId && k.court !== 'all' && k.court !== 'both' && k.court !== 'branch:' + court(courtId).branch)) return; var s = abs(k.date, k.min); if (a < s + k.dur && s < e) hit = { kind: 'block', item: k }; });
       return hit;
     }
@@ -306,16 +382,16 @@
     }
 
     // ---------- loyalty (points = attended bookings; a reward every N points) ----------
-    var L = cfg.loyalty || null;
+    function Lc() { return (mem && mem.settings && mem.settings.loyalty) || cfg.loyalty || null; }
     function points(memberId) { return state().bookings.filter(function (b) { return b.memberId === memberId && b.pointed; }).length; }
     function progress(memberId) {
-      var p = points(memberId); if (!L || !L.every) return { points: p, every: 0, toNext: 0, rule: null };
+      var L = Lc(), p = points(memberId); if (!L || !L.every) return { points: p, every: 0, toNext: 0, rule: null };
       var inCard = p % L.every, tiers = (L.tiers || []).map(function (t) { return Object.assign({ got: inCard >= t.at }, t); }), nextT = tiers.filter(function (t) { return t.at > inCard; })[0];
       return { points: p, every: L.every, inCard: inCard, toNext: nextT ? nextT.at - inCard : L.every - inCard, next: nextT || null, tiers: tiers, earned: Math.floor(p / L.every), reward: L.reward, example: !!L.example, rule: L };
     }
     // loyalty.tiers: several rewards on one card, e.g. [{ at: 5, kind: 'percent', value: 50, label: '50% off a court' }, { at: 10, kind: 'freehour', value: 60, label: 'A free court' }]
     function awardTiers(m, p) {
-      var st = state(), given = m.tiersGiven || {}, out = [];
+      var L = Lc(), st = state(), given = m.tiersGiven || {}, out = [];
       for (var k = 0; k * L.every < p; k++) L.tiers.forEach(function (t) {
         var key = k + ':' + t.at; if (p < k * L.every + t.at || given[key]) return;
         given[key] = true;
@@ -328,7 +404,7 @@
     function award(bookingId) {
       var st = state(), b = st.bookings.filter(function (x) { return x.id === bookingId; })[0]; if (!b || b.pointed || !b.memberId) return;
       b.pointed = true; write(st);
-      if (!L || !L.every) return;
+      var L = Lc(); if (!L || !L.every) return;
       var p = points(b.memberId), m = state().members.filter(function (x) { return x.id === b.memberId; })[0], due = Math.floor(p / L.every);
       if (L.tiers && L.tiers.length) return awardTiers(m, p);
       if (due > (m.rewardsGiven || 0)) {
@@ -375,7 +451,7 @@
     function autoOn(k) { var s = state().settings; return !s.auto || s.auto[k] !== false; }
     function brandFor() { var b = Object.assign({}, cfg.brand || {}); if (!b.logoUrl && b.logoPath) { try { b.logoUrl = new URL(b.logoPath, window.CLUB_ROOT || cfg.siteUrl || location.href).href; } catch (e) { } } b.name = cfg.name; b.siteUrl = cfg.siteUrl || ''; b.contact = cfg.contact || {}; b.address = (BR[0] && BR[0].address) || ''; b.hours = hoursText(); return b; }
     function render(kind, data) {
-      var d = Object.assign({ club: cfg, fmtDate: fmtDate, fmtTime: fmtTime, court: court, dur: durText, status: STATUS, loyalty: L }, data || {});
+      var d = Object.assign({ club: cfg, fmtDate: fmtDate, fmtTime: fmtTime, court: court, dur: durText, status: STATUS, loyalty: Lc(), money: money }, data || {});
       if (window.ClubMail) return window.ClubMail.render(kind, brandFor(), d);
       return { subject: cfg.name + ': ' + kind, html: '<p>' + kind + '</p>' };
     }
@@ -406,7 +482,7 @@
       var campaign = 'cg' + uid();
       list.forEach(function (m) { sendMail(m.id, 'offer', { headline: o.headline, body: o.body, coupon: cp, cta: o.cta }, { subject: o.subject, campaign: campaign }); });
       if (cp) give(cp.id, list.map(function (m) { return m.id; }));
-      var st = state(); st.sent.push({ id: campaign, subject: o.subject, segment: o.segment || 'all', count: list.length, coupon: cp ? cp.code : null, at: Date.now() }); write(st);
+      audit('Sent an offer', (o.subject || '') + ' to ' + list.length + ' members'); var st = state(); st.sent.push({ id: campaign, subject: o.subject, segment: o.segment || 'all', count: list.length, coupon: cp ? cp.code : null, at: Date.now() }); write(st);
       return { count: list.length, campaign: campaign };
     }
     function setAuto(k, v) { var st = state(); st.settings.auto[k] = !!v; write(st); }
@@ -455,7 +531,7 @@
 
     // ---------- prices (real ones in cfg.prices; if the club's aren't public, admin edits example numbers in settings) ----------
     function prices() { var st = state(); return (st.settings && st.settings.prices) || cfg.prices || cfg.examplePrices || null; }
-    function setPrices(p) { var st = state(); st.settings.prices = p; write(st); }
+    function setPrices(p) { var st = state(); st.settings.prices = p; write(st); audit('Prices changed', 'Price table saved'); }
     function money(v) { var c = (prices() || {}).currency || cfg.currencySymbol || '$'; return c + (Math.round(v * 100) / 100).toFixed(v % 1 ? 2 : 0); }
     function inWindow(w, date, min) { if (w.days && w.days.indexOf(dow(date)) < 0) return false; return min >= hm(w.from) && min < hm(w.to); }
     // quote({ court, date, min, dur, players, extras: { id: qty }, coupon, memberId }) -> { lines, total, example }
@@ -485,7 +561,7 @@
     function extraQuote(b, mins) { var q = quote({ court: b.court, date: b.date, min: b.min + span(b), dur: mins, players: b.players }); if (q.total == null) return q; return { lines: [{ label: '+' + mins + ' min', amount: q.total }], total: q.total, example: q.example }; }
 
     // ---------- live sessions (the front desk) ----------
-    var GRACE = (cfg.noShowMinutes || 15), SOON = (cfg.endingSoonMinutes || 10), NEXT = (cfg.upNextMinutes || 30);
+    function TH() { var t = (mem && mem.settings && mem.settings.thresholds) || {}; return { grace: t.grace || cfg.noShowMinutes || 15, soon: t.soon || cfg.endingSoonMinutes || 10, next: t.next || cfg.upNextMinutes || 30 }; }
     function bStartMs(b) { return toUTC(b.date, b.min); }
     function sessEndMs(b) { var s = b.session; if (!s || s.startMs == null) return null; var paused = (s.pausedMs || 0) + (s.pausedAt ? ms() - s.pausedAt : 0); return s.startMs + span(b) * 6e4 + paused; }
     function upd(id, fn, info) { var st = state(), hit = null; st.bookings.forEach(function (b) { if (b.id === id) { fn(b); hit = b; } }); write(st, info); return hit; }
@@ -495,15 +571,15 @@
       var t = ms(), n = now(), st = state(), mine = st.bookings.filter(function (b) { return b.court === courtId && LIVE(b) && b.status !== 'no-show'; });
       var blk = st.blocks.filter(function (k) { var s0 = abs(k.date, k.min); return (k.court === courtId || k.court === 'all' || k.court === 'both') && s0 <= n.abs && n.abs < s0 + k.dur; })[0];
       var running = mine.filter(function (b) { return b.session && b.session.startMs != null && !b.session.endedMs; }).sort(function (a, b) { return a.session.startMs - b.session.startMs; })[0];
-      var future = mine.filter(function (b) { return !(b.session && b.session.endedMs) && b !== running && bStartMs(b) + span(b) * 6e4 > t - GRACE * 6e4 * 8; }).sort(function (a, b) { return bStartMs(a) - bStartMs(b); });
-      var lateNoShow = mine.filter(function (b) { return b.status === 'reserved' && !(b.session && b.session.startMs) && t > bStartMs(b) + GRACE * 6e4 && t < bStartMs(b) + span(b) * 6e4; })[0];
-      var waiting = future.filter(function (b) { return !(b.session && b.session.startMs) && bStartMs(b) - t <= NEXT * 6e4 && t <= bStartMs(b) + GRACE * 6e4; })[0];
+      var future = mine.filter(function (b) { return !(b.session && b.session.endedMs) && b !== running && bStartMs(b) + span(b) * 6e4 > t - TH().grace * 6e4 * 8; }).sort(function (a, b) { return bStartMs(a) - bStartMs(b); });
+      var lateNoShow = mine.filter(function (b) { return b.status === 'reserved' && !(b.session && b.session.startMs) && t > bStartMs(b) + TH().grace * 6e4 && t < bStartMs(b) + span(b) * 6e4; })[0];
+      var waiting = future.filter(function (b) { return !(b.session && b.session.startMs) && bStartMs(b) - t <= TH().next * 6e4 && t <= bStartMs(b) + TH().grace * 6e4; })[0];
       var nextB = future.filter(function (b) { return bStartMs(b) > t && b !== running; })[0] || null;
       var o = { court: court(courtId), next: nextB, waiting: waiting || null, block: blk || null, t: t };
       if (running) {
         var end = sessEndMs(running), left = end - t;
         o.booking = running; o.endMs = end; o.leftMs = left; o.paused = !!running.session.pausedAt;
-        o.state = running.session.startMs > t ? 'ready' : left <= 0 ? 'over' : left <= SOON * 6e4 ? 'soon' : 'playing';
+        o.state = running.session.startMs > t ? 'ready' : left <= 0 ? 'over' : left <= TH().soon * 6e4 ? 'soon' : 'playing';
         if (running.session.startMs > t) o.startsInMs = running.session.startMs - t;
         return o;
       }
@@ -514,13 +590,13 @@
     }
     function maxFit(courtId, fromAbsMin, ignore) {
       // minutes the court is free from a time (null = rest of the horizon)
-      var st = state(), lim = null;
-      st.bookings.forEach(function (b) { if (!LIVE(b) || b.court !== courtId || b.id === ignore || b.status === 'no-show') return; var s0 = abs(b.date, b.min); if (effEnd(b) <= fromAbsMin) return; if (s0 <= fromAbsMin) { lim = 0; return; } lim = lim == null ? s0 - fromAbsMin : Math.min(lim, s0 - fromAbsMin); });
+      var st = state(), lim = null, n0 = now();
+      st.bookings.forEach(function (b) { if (!LIVE(b) || b.court !== courtId || b.id === ignore || b.status === 'no-show') return; var s0 = abs(b.date, b.min); if (s0 + span(b) <= fromAbsMin || effEnd(b, n0) <= fromAbsMin) return; if (s0 <= fromAbsMin) { lim = 0; return; } lim = lim == null ? s0 - fromAbsMin : Math.min(lim, s0 - fromAbsMin); });
       st.blocks.forEach(function (k) { if (k.court !== courtId && k.court !== 'all' && k.court !== 'both') return; var s0 = abs(k.date, k.min); if (s0 + k.dur <= fromAbsMin) return; lim = s0 <= fromAbsMin ? 0 : lim == null ? s0 - fromAbsMin : Math.min(lim, s0 - fromAbsMin); });
       return lim;
     }
     function nextAfter(courtId, fromAbsMin, ignore) { return state().bookings.filter(function (b) { return LIVE(b) && b.court === courtId && b.id !== ignore && b.status !== 'no-show' && abs(b.date, b.min) >= fromAbsMin; }).sort(function (a, b) { return abs(a.date, a.min) - abs(b.date, b.min); })[0] || null; }
-    function payment(b, amount, method, kind, note) { var st = state(); (st.payments = st.payments || []).push({ id: 'py' + uid(), bookingId: b.id, code: b.code, court: b.court, amount: amount, method: method, kind: kind, note: note || '', at: ms() }); write(st); }
+    function payment(b, amount, method, kind, note) { var st = state(); (st.payments = st.payments || []).push({ id: 'py' + uid(), bookingId: b.id, code: b.code, court: b.court, amount: amount, method: method, kind: kind, note: note || '', at: ms(), staff: staffNow() }); write(st); }
     var sessions = {
       board: board, maxFit: maxFit, endMs: sessEndMs, startMs: bStartMs, quote: quote, extraQuote: extraQuote,
       checkIn: function (id) { var b = upd(id, function (b) { b.status = 'checked-in'; b.checkedInAt = ms(); logTo(b, 'Checked in'); }); if (b && b.memberId) award(b.id); return b; },
@@ -592,7 +668,7 @@
     }
 
     // ---------- blocks ----------
-    function block(o) { var st = state(), k = { id: 'bk' + uid(), court: o.court, date: o.date, min: +o.min, dur: +o.dur, reason: o.reason || 'Maintenance', note: o.note || '', createdAt: Date.now() }; st.blocks.push(k); write(st); return k; }
+    function block(o) { setTimeout(function () { audit('Blocked a slot', court(o.court).short + ' ' + fmtDate(o.date) + ' ' + fmtTime(+o.min) + ', ' + (o.reason || '')); }, 0); var st = state(), k = { id: 'bk' + uid(), court: o.court, date: o.date, min: +o.min, dur: +o.dur, reason: o.reason || 'Maintenance', note: o.note || '', createdAt: Date.now() }; st.blocks.push(k); write(st); return k; }
     function unblock(id) { var st = state(); st.blocks = st.blocks.filter(function (k) { return k.id !== id; }); write(st); }
 
     // ---------- hand-offs ----------
@@ -619,6 +695,174 @@
         a.href = url; a.download = cfg.key + '-' + b.code + '.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000); return true; } catch (e) { return false; }
     }
 
+
+    // ---------- staff on shift + audit log (every staff action is logged with who and when) ----------
+    var STAFFKEY = cfg.key + ':club:staff';
+    function staffList() { var st = mem && mem.settings; return (st && st.staff) || (cfg.staff && cfg.staff.names) || ['Staff']; }
+    function staffNow() { try { var v = sessionStorage.getItem(STAFFKEY); if (v) return v; } catch (e) { } return window.__clubStaff || null; }
+    function setStaff(name) { window.__clubStaff = name; try { sessionStorage.setItem(STAFFKEY, name); } catch (e) { } audit('Shift sign-in', name + ' signed in'); }
+    function audit(action, detail, extra) {
+      var st = state(); (st.audit = st.audit || []).push(Object.assign({ id: 'au' + uid(), at: ms(), staff: (extra && extra.staff) || staffNow() || 'Owner', action: action, detail: detail || '' }, extra || {}));
+      if (st.audit.length > 4000) st.audit = st.audit.slice(-4000); write(st, { local: true, audit: true });
+    }
+    (function wrapSessions() {
+      var label = { checkIn: 'Checked in', start: 'Timer started', pause: 'Paused timer', resume: 'Resumed timer', end: 'Ended session', noShow: 'Marked no-show', markPaid: 'Marked paid', extend: 'Extended', move: 'Moved court', walkin: 'Walk-in' };
+      Object.keys(label).forEach(function (k) {
+        var f = sessions[k];
+        sessions[k] = function (a, b2, c2, d2) {
+          var r = f.apply(null, arguments); if (!r || r.error) return r;
+          var bk = r.booking || r, line = bk && bk.code ? bk.code + ' ' + court(bk.court).short + ' ' + bk.name : '', x = { bookingId: bk && bk.id };
+          var act = label[k];
+          if (k === 'start') { var late = Math.round(((b2 || ms()) - bStartMs(bk)) / 6e4); if (late > 5) { act = 'Timer started late'; x.lateMin = late; line += ' (+' + late + ' min)'; } }
+          if (k === 'end' && !bk.paid) { act = 'Ended unpaid'; }
+          if (k === 'markPaid') { line += ': ' + (bk.paid.amount != null ? money(bk.paid.amount) : '') + ' ' + b2; x.amount = bk.paid.amount; x.method = b2; }
+          if (k === 'extend') { line += ': +' + b2 + ' min' + (c2 ? ', ' + money(d2 || 0) + ' ' + c2 : ', not charged'); x.amount = c2 ? d2 : 0; if (!c2) act = 'Extended, not charged'; }
+          if (k === 'walkin') { line += ': ' + money(a.amount || 0) + ' ' + a.method + (a.coupon ? ', coupon ' + a.coupon : ''); x.amount = a.amount; if (a.coupon) act = 'Walk-in with discount'; }
+          if (k === 'move') line += ' to ' + court(b2).short;
+          audit(act, line, x); return r;
+        };
+      });
+    })();
+
+    // ---------- missed demand: full-slot searches, assistant requests, walk-ins turned away ----------
+    function logMissed(o) {
+      var st = state(); (st.missed = st.missed || []).push({ id: 'ms' + uid(), at: ms(), kind: o.kind, court: o.court || null, date: o.date || now().date, min: o.min != null ? o.min : now().min, dur: o.dur || 90, players: o.players || null, source: o.source || '', staff: o.kind === 'turnedaway' ? staffNow() : null });
+      if (st.missed.length > 3000) st.missed = st.missed.slice(-3000); write(st);
+      if (o.kind === 'turnedaway') audit('Turned away', (o.players || '?') + ' players, ' + durText(o.dur || 90) + (o.court ? ', wanted ' + court(o.court).short : ''));
+    }
+    // price for a slot without touching state (used by analytics and the history seed)
+    function priceOf(courtId, date, min, d, players) {
+      var P = (mem && mem.settings && mem.settings.prices) || cfg.prices || cfg.examplePrices; if (!P || !P.perHour) return 0;
+      var rate = P.perHour[courtId] != null ? P.perHour[courtId] : (P.perHour['*'] || 0), base = P.mode === 'player' ? rate * (players || 4) * d / 60 : rate * d / 60;
+      (P.discounts || []).forEach(function (w) { if ((!w.days || w.days.indexOf(dow(date)) >= 0) && min >= hm(w.from) && min < hm(w.to)) base -= base * w.pct / 100; });
+      return Math.round(base * 100) / 100;
+    }
+
+    // ---------- the owner's numbers ----------
+    function inBranch(courtId, br) { return !br || br === 'all' || court(courtId).branch === br; }
+    function dayList(from, to) { var out = []; for (var d = from; dayIndex(d) <= dayIndex(to); d = addDays(d, 1)) out.push(d); return out; }
+    function openMinutes(date) { var m = 0; for (var x = 0; x < DAY; x += 60) if (isOpen(date, x, 60)) m += 60; return m; }
+    function played(b) { return b.session && b.session.startMs != null && b.status !== 'cancelled'; }
+    function playedMin(b) { var e = b.session.endedMs || Math.min(ms(), sessEndMs(b) || b.session.startMs); return Math.max(0, (e - b.session.startMs) / 6e4); }
+    function analytics(from, to, br) {
+      var st = state(), days = dayList(from, to), t0 = toUTC(from, 0), t1 = toUTC(addDays(to, 1), 0), courts = COURTS.filter(function (c) { return inBranch(c.id, br); });
+      var bs = st.bookings.filter(function (b) { return b.date >= from && b.date <= to && inBranch(b.court, br); });
+      var live = bs.filter(LIVE), pays = (st.payments || []).filter(function (p) { return p.at >= t0 && p.at < t1 && inBranch(p.court, br); });
+      var byMethod = {}, perDay = {}, perCourt = {}, heat = [], heatN = [];
+      for (var w = 0; w < 7; w++) { heat.push(new Array(24).fill(0)); heatN.push(0); }
+      days.forEach(function (d) { perDay[d] = { date: d, revenue: 0, bookings: 0, hours: 0 }; heatN[dow(d)]++; });
+      courts.forEach(function (c) { perCourt[c.id] = { court: c, revenue: 0, bookings: 0, hours: 0 }; });
+      pays.forEach(function (p) { byMethod[p.method] = (byMethod[p.method] || 0) + (p.amount || 0); var d = dateOfMs(p.at); if (perDay[d]) perDay[d].revenue += p.amount || 0; if (perCourt[p.court]) perCourt[p.court].revenue += p.amount || 0; });
+      var hours = 0, ns = 0;
+      live.forEach(function (b) {
+        if (perDay[b.date]) perDay[b.date].bookings++; if (perCourt[b.court]) perCourt[b.court].bookings++;
+        if (b.status === 'no-show') ns++;
+        if (played(b)) {
+          var m = playedMin(b); hours += m / 60; if (perDay[b.date]) perDay[b.date].hours += m / 60; if (perCourt[b.court]) perCourt[b.court].hours += m / 60;
+          // spread the minutes over weekday x hour cells
+          var a = abs(b.date, b.min), left = Math.round(m);
+          while (left > 0) { var p = fromAbs(a), into = 60 - (p.min % 60), take = Math.min(into, left); heat[dow(p.date)][Math.floor(p.min / 60)] += take; a += take; left -= take; }
+        }
+      });
+      for (w = 0; w < 7; w++) for (var h = 0; h < 24; h++) heat[w][h] = heatN[w] ? heat[w][h] / (heatN[w] * 60 * courts.length) : 0;
+      var cap = days.reduce(function (a, d) { return a + openMinutes(d) * courts.length; }, 0) / 60;
+      var revenue = pays.reduce(function (a, p) { return a + (p.amount || 0); }, 0), paidB = live.filter(function (b) { return b.paid; }).length;
+      return { from: from, to: to, revenue: revenue, byMethod: byMethod, bookings: live.length, hours: hours, occupancy: cap ? hours / cap : 0, avgValue: paidB ? revenue / paidB : 0,
+        newMembers: st.members.filter(function (m) { return m.createdAt >= t0 && m.createdAt < t1; }).length, noShowRate: live.length ? ns / live.length : 0, noShows: ns,
+        perDay: days.map(function (d) { return perDay[d]; }), perCourt: courts.map(function (c) { return perCourt[c.id]; }), heat: heat, cancelled: bs.length - live.length,
+        sources: { picker: live.filter(function (b) { return b.via === 'picker'; }).length, assistant: live.filter(function (b) { return b.via === 'assistant'; }).length, walkin: live.filter(function (b) { return b.via === 'walk-in'; }).length } };
+    }
+    function missedSummary(from, to, br) {
+      var st = state(), t0 = toUTC(from, 0), t1 = toUTC(addDays(to, 1), 0);
+      var M = (st.missed || []).filter(function (m) { return m.at >= t0 && m.at < t1 && (!m.court || inBranch(m.court, br)); });
+      var bs = st.bookings.filter(function (b) { return b.date >= from && b.date <= to && inBranch(b.court, br); });
+      var est = function (m) { var c = m.court || (COURTS[0] && COURTS[0].id); return priceOf(c, m.date, m.min, m.dur || 90, m.players); };
+      var cat = function (list, f) { return { count: list.length, lost: Math.round(list.reduce(function (a, x) { return a + f(x); }, 0)), items: list }; };
+      var full = M.filter(function (m) { return m.kind === 'full'; }), asst = M.filter(function (m) { return m.kind === 'assistant'; }), away = M.filter(function (m) { return m.kind === 'turnedaway'; });
+      var cancels = bs.filter(function (b) { return b.status === 'cancelled'; }), late = cancels.filter(function (b) { return b.changedAt && toUTC(b.date, b.min) - b.changedAt < 864e5 && toUTC(b.date, b.min) - b.changedAt > -36e5; });
+      var noshow = bs.filter(function (b) { return b.status === 'no-show'; }), unpaid = bs.filter(function (b) { return b.session && b.session.endedMs && !b.paid && b.status !== 'cancelled'; });
+      var over = bs.filter(function (b) { return played(b) && b.session.endedMs && playedMin(b) - span(b) >= 5; }).map(function (b) { return { b: b, min: Math.round(playedMin(b) - span(b)) }; });
+      var bp = function (b) { return priceOf(b.court, b.date, b.min, span(b), b.players); };
+      var heat = []; for (var w = 0; w < 7; w++) heat.push(new Array(24).fill(0));
+      full.concat(asst, away).forEach(function (m) { heat[dow(m.date)][Math.floor(m.min / 60)]++; });
+      return { full: cat(full, est), assistant: cat(asst, est), turnedaway: cat(away, est), cancellations: cat(cancels, function () { return 0; }), lateCancels: cat(late, bp), noshows: cat(noshow, bp), unpaid: cat(unpaid, bp),
+        overtime: { count: over.length, minutes: over.reduce(function (a, o) { return a + o.min; }, 0), lost: Math.round(over.reduce(function (a, o) { return a + priceOf(o.b.court, o.b.date, o.b.min, o.min); }, 0)), items: over }, heat: heat,
+        total: 0 };
+    }
+    var WDN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    function hourLabel(h) { return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); }
+    function insights(from, to, br) {
+      var A = analytics(from, to, br), Ms = missedSummary(from, to, br), out = [], st = state(), days = dayIndex(to) - dayIndex(from) + 1;
+      // 1. quiet weekday afternoons
+      var best = null;
+      for (var h = 8; h <= 19; h++) { var v = 0; [2, 3, 4].forEach(function (w) { v += (A.heat[w][h] + A.heat[w][h + 1] + A.heat[w][h + 2]) / 3; }); v /= 3; if (isOpen(addDays(from, 0), h * 60, 60) && (!best || v < best.v)) best = { h: h, v: v }; }
+      if (best && best.v < .35 && days >= 7) out.push({ id: 'quiet', tone: 'opportunity', title: 'Tue–Thu ' + hourLabel(best.h).replace(' ', '') + '–' + hourLabel(best.h + 3).replace(' ', '') + ' averages ' + Math.round(best.v * 100) + '% full',
+        evidence: 'Court-hours played on Tuesdays, Wednesdays and Thursdays between ' + hourLabel(best.h) + ' and ' + hourLabel(best.h + 3) + ', ' + fmtDate(from) + ' to ' + fmtDate(to) + '.', suggestion: 'Send a 30% off offer for those hours to regulars.',
+        action: { label: 'Prefill the offer', type: 'offer', segment: 'regulars', pct: 30, subject: 'Quiet courts, 30% off', headline: 'Tue–Thu afternoons, 30% off', body: 'Tuesday to Thursday, ' + hourLabel(best.h) + ' to ' + hourLabel(best.h + 3) + ', the courts are calm. Book one of those hours this month and take 30% off.\n\nUse the code at checkout.' } });
+      // 2. the fullest evening window that also turns people away
+      var peak = null;
+      for (var w = 0; w < 7; w++) for (h = 0; h <= 21; h++) { var o = (A.heat[w][h] + A.heat[w][h + 1] + A.heat[w][h + 2]) / 3, miss = Ms.heat[w][h] + Ms.heat[w][h + 1] + Ms.heat[w][h + 2]; if (o >= .7 && (!peak || miss > peak.miss || (miss === peak.miss && o > peak.o))) peak = { w: w, h: h, o: o, miss: miss }; }
+      if (peak && peak.miss >= 3) out.push({ id: 'peak', tone: 'opportunity', title: WDN[peak.w] + ' ' + hourLabel(peak.h).replace(' ', '') + '–' + hourLabel(peak.h + 3).replace(' ', '') + ' is ' + Math.round(peak.o * 100) + '% full and ' + peak.miss + ' requests were turned away',
+        evidence: 'Full-slot searches, chat requests and walk-ins turned away in that window, plus court-hours played, ' + fmtDate(from) + ' to ' + fmtDate(to) + '.', suggestion: 'Consider a peak price for that window, or opening more slots around it.', action: { label: 'Open prices', type: 'tab', tab: 'settings' } });
+      // 3. repeat no-shows
+      var byPhone = {}; Ms.noshows.items.forEach(function (b) { var k = String(b.phone).replace(/\D/g, ''); (byPhone[k] = byPhone[k] || []).push(b); });
+      var rep = Object.keys(byPhone).filter(function (k) { return byPhone[k].length >= 2; }), repN = rep.reduce(function (a, k) { return a + byPhone[k].length; }, 0);
+      if (rep.length) out.push({ id: 'noshow', tone: 'risk', title: rep.length + (rep.length > 1 ? ' numbers' : ' number') + ' caused ' + repN + ' no-shows', evidence: rep.map(function (k) { return byPhone[k][0].name + ' (' + byPhone[k][0].phone + '): ' + byPhone[k].length; }).join(', ') + '.',
+        suggestion: 'Ask these numbers for a deposit, or block them from booking online.', action: { label: 'See their bookings', type: 'bookings', status: 'no-show' } });
+      // 4. overtime nobody charged
+      if (Ms.overtime.minutes >= 30) out.push({ id: 'overtime', tone: 'risk', title: Ms.overtime.minutes + ' overtime minutes weren\'t charged (≈ ' + money(Ms.overtime.lost) + ')', evidence: Ms.overtime.count + ' sessions ran 5+ minutes past their booked time with no extension, ' + fmtDate(from) + ' to ' + fmtDate(to) + '.',
+        suggestion: 'Use +30 on the board when a group runs over; it prices the extra time and logs the payment.', action: { label: 'See the sessions', type: 'tab', tab: 'missed' } });
+      // 5. court imbalance
+      if (A.perCourt.length >= 2) { var pc = A.perCourt.slice().sort(function (a, b) { return b.hours - a.hours; }), top = pc[0], low = pc[pc.length - 1];
+        if (top.hours > 0 && (top.hours - low.hours) / top.hours >= .15) out.push({ id: 'court', tone: 'check', title: low.court.name + ' is used ' + Math.round((top.hours - low.hours) / top.hours * 100) + '% less than ' + top.court.name, evidence: Math.round(low.hours) + ' vs ' + Math.round(top.hours) + ' court-hours played, ' + fmtDate(from) + ' to ' + fmtDate(to) + '.', suggestion: 'Check the court, the lights or how it shows online.', action: { label: 'Compare courts', type: 'tab', tab: 'overview' } }); }
+      // 6. members slipping away
+      var risk = st.members.filter(function (m) { var s0 = memberStats(m.id); return m.optIn && (!s0.lastVisit || dayIndex(now().date) - dayIndex(s0.lastVisit) >= 30) && Date.now() - m.createdAt > 30 * 864e5; });
+      if (risk.length >= 3) out.push({ id: 'risk', tone: 'opportunity', title: risk.length + ' members haven\'t booked in 30 days', evidence: 'Opted-in members whose last visit was 30+ days ago: ' + risk.slice(0, 5).map(function (m) { return m.name; }).join(', ') + (risk.length > 5 ? ' and ' + (risk.length - 5) + ' more' : '') + '.',
+        suggestion: 'Send them a We miss you offer.', action: { label: 'Prefill the offer', type: 'offer', segment: 'inactive', pct: 20, subject: 'The court misses you', headline: 'Come back for a game', body: 'It\'s been a while. Book any hour this month and take 20% off your next game.\n\nUse the code at checkout.' } });
+      // 7. unpaid
+      if (Ms.unpaid.count >= 2) out.push({ id: 'unpaid', tone: 'risk', title: Ms.unpaid.count + ' sessions ended unpaid (≈ ' + money(Ms.unpaid.lost) + ')', evidence: 'Sessions ended on the board without a payment, ' + fmtDate(from) + ' to ' + fmtDate(to) + '.', suggestion: 'Ask the desk to take payment before pressing End.', action: { label: 'See the staff log', type: 'tab', tab: 'money' } });
+      return out;
+    }
+    function customers(from, to, br) {
+      var st = state(), seenBefore = {}, inR = {}, t0 = from;
+      st.bookings.forEach(function (b) { if (!LIVE(b) || !inBranch(b.court, br)) return; var k = String(b.phone).replace(/\D/g, '') || b.name; if (b.date < t0) seenBefore[k] = 1; else if (b.date <= to) { var c = inR[k] = inR[k] || { name: b.name, phone: b.phone, bookings: 0, spend: 0, memberId: b.memberId }; c.bookings++; c.spend += (b.paid && b.paid.amount) || 0; } });
+      var keys = Object.keys(inR), fresh = keys.filter(function (k) { return !seenBefore[k]; }).length;
+      var t0ms = toUTC(from, 0), t1ms = toUTC(addDays(to, 1), 0), rw = st.coupons.filter(function (c) { return c.source === 'reward' && c.createdAt >= t0ms && c.createdAt < t1ms; });
+      var red = st.redemptions.filter(function (r) { var c = st.coupons.filter(function (x) { return x.id === r.couponId; })[0]; return c && c.source === 'reward' && r.at >= t0ms && r.at < t1ms; });
+      var hourCost = priceOf(COURTS[0] ? COURTS[0].id : '', to, 12 * 60, 60);
+      return { total: keys.length, fresh: fresh, returning: keys.length - fresh, top: keys.map(function (k) { return inR[k]; }).sort(function (a, b) { return b.bookings - a.bookings || b.spend - a.spend; }).slice(0, 10),
+        atRisk: st.members.filter(function (m) { var s0 = memberStats(m.id); return s0.lastVisit && dayIndex(now().date) - dayIndex(s0.lastVisit) >= 30; }).map(function (m) { return Object.assign(pub(m), memberStats(m.id)); }),
+        rewardsEarned: rw.length, rewardsRedeemed: red.length, rewardCost: red.length * hourCost, academy: st.members.filter(function (m) { return (m.tags || []).indexOf('academy') >= 0; }).length,
+        signups: st.members.filter(function (m) { return m.createdAt >= t0ms && m.createdAt < t1ms; }).length };
+    }
+    function marketing(from, to) {
+      var st = state(), t0 = toUTC(from, 0), t1 = toUTC(addDays(to, 1), 0);
+      var sent = (st.sent || []).filter(function (s0) { return s0.at >= t0 && s0.at < t1; });
+      var rows = sent.map(function (s0) {
+        var mails = st.mail.filter(function (e) { return e.campaign === s0.id; }), cp = s0.coupon ? st.coupons.filter(function (c) { return c.code === s0.coupon; })[0] : null;
+        var reds = cp ? st.redemptions.filter(function (r) { return r.couponId === cp.id; }) : [];
+        var rev = reds.reduce(function (a, r) { var b = st.bookings.filter(function (x) { return x.id === r.bookingId; })[0]; return a + ((b && b.paid && b.paid.amount) || 0); }, 0);
+        return Object.assign({}, s0, { opens: mails.filter(function (e) { return e.read; }).length, redemptions: reds.length, revenue: rev });
+      });
+      return { campaigns: rows, sent: rows.reduce(function (a, r) { return a + r.count; }, 0), opens: rows.reduce(function (a, r) { return a + r.opens; }, 0), redemptions: rows.reduce(function (a, r) { return a + r.redemptions; }, 0), revenue: rows.reduce(function (a, r) { return a + r.revenue; }, 0) };
+    }
+    // cash close per staff member: expected = cash they took since their last close today
+    function cashExpected(staff) {
+      var st = state(), t0 = toUTC(now().date, 0), last = (st.closes || []).filter(function (c) { return c.staff === staff && c.at >= t0; }).sort(function (a, b) { return b.at - a.at; })[0];
+      var since = last ? last.at : t0;
+      return (st.payments || []).filter(function (p) { return p.staff === staff && /cash/i.test(p.method) && p.at > since; }).reduce(function (a, p) { return a + (p.amount || 0); }, 0);
+    }
+    function cashClose(staff, counted) {
+      var exp = Math.round(cashExpected(staff) * 100) / 100, st = state(), c = { id: 'cl' + uid(), at: ms(), staff: staff, expected: exp, counted: +counted, diff: Math.round((+counted - exp) * 100) / 100 };
+      (st.closes = st.closes || []).push(c); write(st); audit('Cash close', staff + ': expected ' + money(exp) + ', counted ' + money(+counted) + (c.diff ? ', difference ' + money(c.diff) : ''), { staff: staff, amount: c.diff }); return c;
+    }
+    function setSetting(k, v, label) { var st = state(); st.settings[k] = v; write(st); audit('Settings changed', label || k, { staff: 'Owner' }); }
+    function digest() {
+      var y = addDays(now().date, -1), A = analytics(y, y), Ms = missedSummary(y, y), ins = insights(addDays(now().date, -30), y).slice(0, 3);
+      return render('digest', { date: y, a: A, m: Ms, insights: ins });
+    }
+    function sendDigest() { var r = digest(), st = state(); (st.ownerMail = st.ownerMail || []).push({ id: 'om' + uid(), at: ms(), subject: r.subject, html: r.html }); write(st); return r; }
+
     var api = {
       cfg: cfg, KEY: KEY, TZ: TZ, COURTS: COURTS, BRANCHES: BR, STATUS: STATUS, AUTO: AUTO, SEGMENTS: SEGMENTS, DURATIONS: DURS, STEP: STEP, HORIZON: HORIZON, WA: WA,
       now: now, abs: abs, fromAbs: fromAbs, addDays: addDays, dayIndex: dayIndex, dow: dow, fmtTime: fmtTime, fmtDate: fmtDate, rel: rel, court: court, dur: durText, dateOfMs: dateOfMs, hoursText: hoursText, isOpen: isOpen,
@@ -632,6 +876,8 @@
       members: { list: listMembers, get: function (id) { return pub(state().members.filter(function (m) { return m.id === id; })[0]); }, stats: memberStats, setMembership: setMembership },
       requests: { create: requestCreate, list: requestList, set: requestSet },
       loyalty: { progress: progress, points: points },
+      staff: { list: staffList, current: staffNow, set: setStaff, clear: function () { window.__clubStaff = null; try { sessionStorage.setItem(STAFFKEY, ''); } catch (e) { } } }, audit: audit, missed: { log: logMissed, summary: missedSummary },
+      owner: { analytics: analytics, insights: insights, customers: customers, marketing: marketing, cashExpected: cashExpected, cashClose: cashClose, setSetting: setSetting, digest: digest, sendDigest: sendDigest, priceOf: priceOf },
       sessions: sessions, prices: { get: prices, set: setPrices, quote: quote, money: money }, clock: { ms: ms, setSpeed: setSpeed, real: realTime, get speed() { return CLK.speed; }, get shifted() { return !!CLK.shifted && CLK.speed === 1; } }, span: span,
       // short names the site code uses
       why: why, free: free, nearest: nearest, nextFree: nextFree, reserve: createBooking, setStatus: updateStatus, block: block, unblock: unblock, find: find,

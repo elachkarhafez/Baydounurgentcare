@@ -76,6 +76,15 @@
       return { subject: d.headline || 'News from ' + B.name, pre: String(d.body || '').slice(0, 90),
         html: h1(B, e(d.headline || '')) + String(d.body || '').split(/\n{2,}/).map(function (para) { return p(B, e(para).replace(/\n/g, '<br>')); }).join('') + coupon(B, d.coupon, B.font) + btn(B, d.cta || 'Book a court', (B.siteUrl || '') + '/#book') };
     },
+    digest: function (B, d) {
+      var a = d.a, m = d.m, M = d.money || function (v) { return '$' + Math.round(v); };
+      var lost = m.full.lost + m.assistant.lost + m.turnedaway.lost + m.noshows.lost + m.unpaid.lost + m.overtime.lost;
+      var rows = [['Revenue', M(a.revenue)], ['Bookings', a.bookings], ['Court-hours', Math.round(a.hours * 10) / 10], ['Occupancy', Math.round(a.occupancy * 100) + '%'], ['No-shows', a.noShows], ['Missed demand', (m.full.count + m.assistant.count + m.turnedaway.count) + ' requests, about ' + M(lost) + ' lost']];
+      return { subject: B.name + ' yesterday: ' + M(a.revenue) + ', ' + a.bookings + ' bookings', pre: 'Your daily digest.',
+        html: h1(B, 'Yesterday at ' + e(B.name)) + p(B, e(d.fmtDate(d.date, true)) + '. Demo data.') + card(B, rows) +
+          (d.insights && d.insights.length ? '<h2 style="margin:6px 0 8px;font:800 18px ' + (B.font || 'Arial,sans-serif') + ';color:' + (B.deep || '#02174E') + ';">What to improve</h2>' + d.insights.map(function (i) { return p(B, '<strong>' + e(i.title) + '.</strong> ' + e(i.suggestion)); }).join('') : '') +
+          btn(B, 'Open the owner dashboard', (B.siteUrl || '') + '/owner/') };
+    },
     cancelled: function (B, d) { var b = d.booking; return { subject: 'Cancelled: ' + b.code, pre: 'Your booking was cancelled.', html: h1(B, 'Booking cancelled') + card(B, bookingRows(d, b).slice(0, 3)) + btn(B, 'Book another time', (B.siteUrl || '') + '/#book') }; }
   };
   function render(kind, B, d) {

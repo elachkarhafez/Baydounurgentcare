@@ -2,7 +2,7 @@
 
     import sys; sys.path.insert(0, '<repo>/.claude/skills/ela-studio/kit/booking'); from build import build_pages, scripts
     build_pages(site_dir, club, brand_css, logo='../media/wordmark.svg', favicon='../favicon.svg')
-        -> writes <site>/admin/index.html (staff front desk, PIN) and <site>/account/index.html (member area)
+        -> writes <site>/admin/ (staff front desk, PIN), <site>/owner/ (owner dashboard, PIN) and <site>/account/ (member area)
     scripts(['store', 'emails', 'assistant']) -> the JS to inline into the public page (one string)
 
 club: the CLUB dict (see README.md). brand_css: @font-face rules + a :root block with
@@ -29,7 +29,7 @@ def fill(tpl, club, brand_css, logo, favicon, site='../'):
 
 
 def build_pages(site, club, brand_css, logo='../media/wordmark.svg', favicon='../favicon.svg'):
-    for folder, tpl in (('admin', 'admin.html'), ('account', 'account.html')):
+    for folder, tpl in (('admin', 'admin.html'), ('account', 'account.html'), ('owner', 'owner.html')):
         os.makedirs(os.path.join(site, folder), exist_ok=True)
         html = fill(read(tpl), club, brand_css, logo, favicon)
         open(os.path.join(site, folder, 'index.html'), 'w').write(html)

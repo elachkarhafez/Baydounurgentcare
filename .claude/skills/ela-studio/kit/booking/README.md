@@ -10,12 +10,18 @@ store.js      ClubKit.create(CLUB): the data layer and its small API (auth, book
 emails.js     ClubMail.render(kind, brand, data): real HTML emails (tables + inline styles), welcome / confirmation / reminder /
               reward / missyou / birthday / offer / cancelled
 assistant.js  ClubAssistant.create(S, CLUB): the plain-language booking chat. respond(text, ctx) is THE seam for a real model
-admin.html    the staff front desk at /admin: PIN 0000, live colour-coded court board, alerts, walk-ins with a price calculator,
-              session timers, timeline, upcoming, search, members, offers and emails, end of day, prices
+admin.html    the staff front desk at /admin: PIN 0000, then staff tap their name (every action is logged under it), live
+              colour-coded court board, alerts, walk-ins with a price calculator, session timers, Turned away, timeline, upcoming,
+              search, members, offers and emails, end of day, prices
+owner.html    the owner dashboard at /owner (PIN 0000 in the demo, cfg.owner.pin): KPIs with change vs the previous period,
+              revenue per day, weekday x hour occupancy heatmap, courts compared, all bookings + CSV, missed demand with $ lost,
+              rule-based "What to improve" cards with evidence and an action, money and staff accountability (cash log, staff
+              log, shift cash close expected vs counted), customers, marketing, settings (prices, hours, courts, staff, loyalty,
+              auto-emails, alert thresholds), daily digest email and a printable weekly report
 account.html  the member area at /account: sign up / sign in, upcoming + past (Book again), rewards card, coupon wallet, inbox,
               profile and email preferences
-build.py      build_pages(site, CLUB, brand_css, logo, favicon) writes <site>/admin/ and <site>/account/; scripts() returns the
-              JS to inline into the public page
+build.py      build_pages(site, CLUB, brand_css, logo, favicon) writes <site>/admin/, <site>/owner/ and <site>/account/;
+              scripts() returns the JS to inline into the public page
 ```
 
 ## Drop it into a site (about 15 minutes)
@@ -31,7 +37,9 @@ build.py      build_pages(site, CLUB, brand_css, logo, favicon) writes <site>/ad
      "examplePrices": null,                                     // when prices aren't public: { "example": true, ... } and prices: null
      "loyalty": { "every": 10, "reward": "1 free court hour", "example": true },   // their real card if they have one (example: false)
      "contact": { "phone": "+961...", "phoneLabel": "...", "whatsapp": "961...", "ig": "..." },
-     "staff": { "pin": "0000" },
+     "staff": { "pin": "0000", "names": ["Nadine", "Karim", "Joe"] },    // generic names until the club sends theirs
+     "owner": { "pin": "0000" },
+     // demo.historyDays (default 90): seeded history relative to today, so /owner has charts and insights on first open
      "demo": { "member": { "email": "lea@club.demo", "password": "demo1234" }, "members": [ ...generic first names, visits, lastAgo, optIn... ] },
      "brand": { "primary": "#...", "deep": "#...", "accent": "#...", "onAccent": "#...", "paper": "#...", "font": "Their Font, Arial, sans-serif", "logoPath": "media/email-logo.png" },
      "facts": { "hours": "...", "courts": "...", "price": "...", "kids": "...", "coach": "...", "tour": "...", "where": "...", "phone": "...", "cancel": "..." } }
@@ -51,7 +59,15 @@ build.py      build_pages(site, CLUB, brand_css, logo, favicon) writes <site>/ad
 `S.auth.signup/login/logout/me/update` · `S.bookings.create/list/cancel/updateStatus/find/again` · `S.slots.available/why/free/nearest/nextFree`
 · `S.blocks.create/remove/list` · `S.coupons.create/list/wallet/check/redeem/give` · `S.mail.send/listFor/markRead/offer/segment/setAuto/preview`
 · `S.members.list/get/stats` · `S.loyalty.progress/points` · `S.sessions.board/checkIn/start/pause/resume/end/extend/move/markPaid/noShow/walkin/quote/summary/maxFit`
-· `S.prices.get/set/quote/money` · `S.clock.ms/setSpeed/real` · `S.stats()` · `S.tick()` (scheduled emails) · `S.on(fn)` · `S.reset()`.
+· `S.prices.get/set/quote/money` · `S.clock.ms/setSpeed/real` · `S.stats()` · `S.tick()` (scheduled emails) · `S.on(fn)` · `S.reset()`
+· `S.staff.list/current/set/clear` · `S.audit(action, detail)` · `S.missed.log/summary`
+· `S.owner.analytics/insights/customers/marketing/cashExpected/cashClose/setSetting/digest/sendDigest/priceOf`.
+
+Missed demand is logged automatically: a tap on a full slot in the public picker (`missed.log({ kind: 'full' })`), an assistant
+request for a full slot (`kind: 'assistant'`) and the desk's Turned away button (`kind: 'turnedaway'`). Cancellations, no-shows,
+unpaid sessions and uncharged overtime come from the bookings. Insights are fixed rules over those numbers (see `insights()`):
+quiet weekday afternoons, a full window that turns people away, repeat no-show numbers, uncharged overtime, a court used much
+less than the others, members inactive 30+ days, sessions ended unpaid. Each card carries its evidence and an action.
 
 Rules it enforces: no double booking (bookings + blocks + extensions), opening hours, the horizon, coupons (expiry, one-time vs
 multi-use, belongs to a member), marketing only to opted-in members, extensions and moves re-checked against the next booking,
@@ -73,4 +89,5 @@ and `slots.why / slots.nearest / bookings.create` as tools. Roughly $30–60 a m
 ## QA
 `padeljoy/render/qa-booking.mjs` runs the full loop from SPEC.md (signup + welcome email, picker, assistant with a taken slot,
 Book again, PIN, board states, walk-in with payment gate and blocked extension, paid / no-show, block a slot, coupon + offer,
-wallet + checkout, reward email, opted-out member). Copy and point it at the new site.
+wallet + checkout, reward email, opted-out member) and `padeljoy/render/qa-owner.mjs` covers /owner (every tab, filters,
+insight action, missed demand, staff log, cash close, phone and tablet). Copy both and point them at the new site.
