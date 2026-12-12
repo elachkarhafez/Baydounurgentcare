@@ -35,7 +35,7 @@ ok('password never stored as text', !stored.includes('secret12'));
 
 // 2a. book through the picker: tomorrow, 1.5 hours, first free time
 await site.click('#days .chip:nth-child(2)'); await site.click('#durs [data-dur="90"]');
-const firstFree = site.locator('#times .t:not([disabled])').first(); const tTxt = (await firstFree.textContent()).trim();
+const firstFree = site.locator('#times .t:not([aria-disabled])').first(); const tTxt = (await firstFree.textContent()).trim();
 await firstFree.click(); await site.waitForTimeout(300);
 const sumTotal = (await site.textContent('#sum-total')).trim();
 ok('1.5 hours shows the real $40', sumTotal === '$40', sumTotal);
@@ -98,7 +98,7 @@ await acct.close();
 // 4. admin: PIN, board, paid + no-show, block a slot (public grid updates), coupon + offer
 const adm = await page('admin/');
 for (const k of '0000') await adm.click(`#keys [data-k="${k}"]`);
-await adm.waitForTimeout(900);
+await adm.waitForTimeout(500); if (await adm.locator('[data-staff]').count()) { await adm.locator('[data-staff]').first().click(); await adm.waitForTimeout(600); }
 ok('PIN 0000 opens the desk', await adm.isVisible('#app'));
 const states = await adm.$$eval('#board .tile', ts => ts.map(t => t.querySelector('.state') && t.querySelector('.state').textContent));
 ok('board shows a tile per court with a state', states.length === 2, states.join(' | '));
@@ -127,7 +127,9 @@ site = await page('?nointro');
 await site.locator('#book').scrollIntoViewIfNeeded();
 await site.click(`#days [data-day="${blkDate}"]`); await site.click('#courts [data-court=c1]'); await site.click('#durs [data-dur="60"]'); await site.waitForTimeout(300);
 const nine = await site.locator(`#times [data-min="${21 * 60}"]`);
-ok('blocked slot shows as taken on the public grid', await nine.isDisabled(), (await nine.textContent()).trim());
+ok('blocked slot shows as taken on the public grid', (await nine.getAttribute('aria-disabled')) === 'true', (await nine.textContent()).trim());
+const missBefore = await site.evaluate(() => (window.__pt.S.state().missed || []).length); await nine.dispatchEvent('click'); await site.waitForTimeout(300);
+ok('a tap on a full slot is logged as missed demand', await site.evaluate(n => (window.__pt.S.state().missed || []).length === n + 1, missBefore));
 await site.close();
 // create a coupon and send an offer to opted-in members
 await adm.evaluate(() => window.__staff.go('offers')); await adm.waitForTimeout(400);
@@ -149,7 +151,7 @@ const inbox = await site2.evaluate(() => { const S = window.__pt.S, m = S.auth.m
 ok('member sees the offer in the inbox', inbox.offer);
 ok('coupon is in the member wallet', inbox.wallet.includes('TOWN20'), inbox.who + ': ' + inbox.wallet.join(','));
 await site2.locator('#book').scrollIntoViewIfNeeded();
-await site2.click('#days .chip:nth-child(3)'); await site2.click('#durs [data-dur="90"]'); await site2.locator('#times .t:not([disabled])').first().click(); await site2.waitForTimeout(300);
+await site2.click('#days .chip:nth-child(3)'); await site2.click('#durs [data-dur="90"]'); await site2.locator('#times .t:not([aria-disabled])').first().click(); await site2.waitForTimeout(300);
 await site2.click('#wallet [data-use="TOWN20"]'); await site2.waitForTimeout(300);
 const tot2 = (await site2.textContent('#sum-total')).trim();
 ok('coupon applied to a real price: $40 less 20% = $32', /\$40.*\$32/.test(tot2), tot2);
@@ -210,11 +212,11 @@ ok('extension past the next booking is refused', ext && !!ext.error, ext ? ext.e
 const dctx = await b.newContext({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 1, storageState: await ctx.storageState() });
 for (const [path, name] of [['account/', '13-account-desktop'], ['admin/', '14-admin-desktop']]) {
   const p = await dctx.newPage(); await p.goto(BASE + path, { waitUntil: 'load' }); await p.waitForTimeout(900);
-  if (path === 'admin/' && await p.isVisible('#pinView')) { for (const k of '0000') await p.click(`#keys [data-k="${k}"]`); await p.waitForTimeout(900); }
+  if (path === 'admin/' && await p.isVisible('#pinView')) { for (const k of '0000') await p.click(`#keys [data-k="${k}"]`); await p.waitForTimeout(500); if (await p.locator('[data-staff]').count()) await p.locator('[data-staff]').first().click(); await p.waitForTimeout(700); }
   await p.screenshot({ path: `${OUT}/${name}.png`, fullPage: path === 'account/' });
 }
 const tctx = await b.newContext({ viewport: { width: 768, height: 1024 }, deviceScaleFactor: 1 });
-const tp = await tctx.newPage(); await tp.goto(BASE + 'admin/', { waitUntil: 'load' }); for (const k of '0000') await tp.click(`#keys [data-k="${k}"]`); await tp.waitForTimeout(900); await tp.screenshot({ path: `${OUT}/15-admin-tablet.png` });
+const tp = await tctx.newPage(); await tp.goto(BASE + 'admin/', { waitUntil: 'load' }); for (const k of '0000') await tp.click(`#keys [data-k="${k}"]`); await tp.waitForTimeout(500); if (await tp.locator('[data-staff]').count()) await tp.locator('[data-staff]').first().click(); await tp.waitForTimeout(700); await tp.screenshot({ path: `${OUT}/15-admin-tablet.png` });
 
 } catch (e) { ok('script ran to the end', false, e.message.split('\n')[0]); }
 ok('no page errors', errs.length === 0, errs.slice(0, 3).join(' / '));

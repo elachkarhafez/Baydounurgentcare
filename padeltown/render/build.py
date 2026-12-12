@@ -37,3 +37,15 @@ bk.build_pages(SITE, CLUB, BRAND_CSS, logo='../media/logo-white.svg', favicon='.
 # a reversed logo for dark bars (desk + account headers): white letters and player, their lime ball and swoosh
 svg = open(os.path.join(SITE, 'media/logo.svg')).read()
 open(os.path.join(SITE, 'media/logo-white.svg'), 'w').write(svg.replace('#0A0F18', '#FFFFFF').replace('#0B1B3A', '#FFFFFF').replace('#8FB21A', '#CDEB2E').replace('#F3FAD2', '#0B1B3A'))
+
+# the owner page has a light header (and a dark mode), so it gets the logo on a small white plate
+import re as _re
+svg = open(os.path.join(SITE, 'media/logo.svg')).read()
+m = _re.search(r'viewBox="([-\d. ]+)"', svg); x, y, w, h = [float(v) for v in m.group(1).split()]
+pad = w * .06
+plate = svg.replace(m.group(0), 'viewBox="%g %g %g %g"' % (x - pad, y - pad, w + 2 * pad, h + 2 * pad), 1)
+plate = _re.sub(r'(<svg[^>]*>)', r'\1<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="#fff"/>' % (x - pad, y - pad, w + 2 * pad, h + 2 * pad, w * .08), plate, count=1)
+open(os.path.join(SITE, 'media/logo-plate.svg'), 'w').write(plate)
+op = os.path.join(SITE, 'owner/index.html')
+oh = open(op).read().replace('../media/logo-white.svg', '../media/logo-plate.svg')
+open(op, 'w').write(oh)

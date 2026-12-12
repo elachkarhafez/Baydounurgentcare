@@ -84,7 +84,7 @@ function renderTimes() {
     if (why.every(w => w === 'past' || w === 'closed' || w === 'far')) continue;
     const free = ids.filter((c, i) => !why[i]);
     const sub = free.length ? (st.court === 'any' ? (free.length > 1 ? 'both courts' : cname(free[0])) : 'free') : why.includes('blocked') && !why.includes('booked') ? 'blocked' : 'taken';
-    rows.push(`<button class="t" type="button" data-min="${m}" ${free.length ? '' : 'disabled'} aria-pressed="${m === st.min}" aria-label="${S.fmtTime(m)}, ${sub}">${hm24(m)}<small>${sub}</small></button>`);
+    rows.push(`<button class="t" type="button" data-min="${m}" ${free.length ? '' : 'aria-disabled="true" data-full="1"'} aria-pressed="${m === st.min}" aria-label="${S.fmtTime(m)}, ${sub}">${hm24(m)}<small>${sub}</small></button>`);
   }
   $('#times').innerHTML = rows.join('') || `<p class="times-empty">We're closed for the rest of today. Pick tomorrow, we open at 9 AM.</p>`;
   if (st.min != null && !freeAt(st.min).length) st.min = null;
@@ -134,6 +134,13 @@ document.addEventListener('click', e => {
   if (t.dataset.day) { st.date = t.dataset.day; st.min = null; renderDays(); renderTimes(); renderSum(); }
   else if (t.dataset.dur) { st.dur = +t.dataset.dur; renderDurs(); renderTimes(); renderSum(); }
   else if (t.dataset.court) { st.court = t.dataset.court; renderCourts(); renderTimes(); renderSum(); }
+  else if (t.dataset.full) {
+    // a tap on a full slot is demand the club lost: the owner dashboard counts it (kit missed.log)
+    const m = +t.dataset.min, alt = S.slots.nearest(st.court, st.date, m, st.dur, 2);
+    S.missed.log({ kind: 'full', court: st.court === 'any' ? null : st.court, date: st.date, min: m, dur: st.dur, players: st.players, source: 'picker' });
+    $('#reserve-err').textContent = '';
+    UI.toast(S.fmtTime(m) + ' is taken.' + (alt.length ? ' Free nearby: ' + alt.map(a => (a.date === st.date ? '' : S.rel(a.date) + ' ') + S.fmtTime(a.min) + ' (' + cname(a.court) + ')').join(', ') + '.' : ''), 3600);
+  }
   else if (t.dataset.min) { st.min = +t.dataset.min; $$('#times .t').forEach(b => b.setAttribute('aria-pressed', b === t)); renderSum(); if (innerWidth < 900) setTimeout(() => $('#sum').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }), 120); }
   else if (t.dataset.players) { st.players = +t.dataset.players; renderPlayers(); renderSum(); }
   else if (t.dataset.use) { if (st.couponOk && st.coupon === t.dataset.use) { st.coupon = ''; st.couponOk = false; $('#coupon-in').value = ''; renderSum(); } else applyCoupon(t.dataset.use); }

@@ -738,6 +738,9 @@
     function priceOf(courtId, date, min, d, players) {
       var P = (mem && mem.settings && mem.settings.prices) || cfg.prices || cfg.examplePrices; if (!P || !P.perHour) return 0;
       var rate = P.perHour[courtId] != null ? P.perHour[courtId] : (P.perHour['*'] || 0), base = P.mode === 'player' ? rate * (players || 4) * d / 60 : rate * d / 60;
+      // the club's own table for set lengths (Padel Town: 1 h $28, 1.5 h $40, 2 h $50); longer = longest table price + the rest hourly
+      var T = P.mode !== 'player' && P.byDuration && P.byDuration[courtId];
+      if (T) { var ks = Object.keys(T).map(Number).filter(function (k) { return k <= d; }).sort(function (x, y) { return y - x; }); if (ks.length) base = T[ks[0]] + rate * (d - ks[0]) / 60; }
       (P.discounts || []).forEach(function (w) { if ((!w.days || w.days.indexOf(dow(date)) >= 0) && min >= hm(w.from) && min < hm(w.to)) base -= base * w.pct / 100; });
       return Math.round(base * 100) / 100;
     }
@@ -837,7 +840,8 @@
       return { total: keys.length, fresh: fresh, returning: keys.length - fresh, top: keys.map(function (k) { return inR[k]; }).sort(function (a, b) { return b.bookings - a.bookings || b.spend - a.spend; }).slice(0, 10),
         atRisk: st.members.filter(function (m) { var s0 = memberStats(m.id); return s0.lastVisit && dayIndex(now().date) - dayIndex(s0.lastVisit) >= 30; }).map(function (m) { return Object.assign(pub(m), memberStats(m.id)); }),
         rewardsEarned: rw.length, rewardsRedeemed: red.length, rewardCost: red.length * hourCost, academy: st.members.filter(function (m) { return (m.tags || []).indexOf('academy') >= 0; }).length,
-        signups: st.members.filter(function (m) { return m.createdAt >= t0ms && m.createdAt < t1ms; }).length };
+        signups: st.members.filter(function (m) { return m.createdAt >= t0ms && m.createdAt < t1ms; }).length,
+        requests: (st.requests || []).filter(function (r) { return r.at >= t0ms && r.at < t1ms; }) };
     }
     function marketing(from, to) {
       var st = state(), t0 = toUTC(from, 0), t1 = toUTC(addDays(to, 1), 0);
