@@ -302,13 +302,27 @@
     function points(memberId) { return state().bookings.filter(function (b) { return b.memberId === memberId && b.pointed; }).length; }
     function progress(memberId) {
       var p = points(memberId); if (!L || !L.every) return { points: p, every: 0, toNext: 0, rule: null };
-      return { points: p, every: L.every, inCard: p % L.every, toNext: L.every - (p % L.every), earned: Math.floor(p / L.every), reward: L.reward, example: !!L.example, rule: L };
+      var inCard = p % L.every, tiers = (L.tiers || []).map(function (t) { return Object.assign({ got: inCard >= t.at }, t); }), nextT = tiers.filter(function (t) { return t.at > inCard; })[0];
+      return { points: p, every: L.every, inCard: inCard, toNext: nextT ? nextT.at - inCard : L.every - inCard, next: nextT || null, tiers: tiers, earned: Math.floor(p / L.every), reward: L.reward, example: !!L.example, rule: L };
+    }
+    // loyalty.tiers: several rewards on one card, e.g. [{ at: 5, kind: 'percent', value: 50, label: '50% off a court' }, { at: 10, kind: 'freehour', value: 60, label: 'A free court' }]
+    function awardTiers(m, p) {
+      var st = state(), given = m.tiersGiven || {}, out = [];
+      for (var k = 0; k * L.every < p; k++) L.tiers.forEach(function (t) {
+        var key = k + ':' + t.at; if (p < k * L.every + t.at || given[key]) return;
+        given[key] = true;
+        var cp = createCoupon({ kind: t.kind || 'freehour', value: t.kind === 'percent' || t.kind === 'fixed' ? t.value : 60, multi: false, days: 60, note: t.label, source: 'reward', prefix: 'REWARD' });
+        give(cp.id, [m.id]); out.push({ cp: cp, t: t });
+      });
+      st = state(); st.members.forEach(function (x) { if (x.id === m.id) x.tiersGiven = given; }); write(st);
+      out.forEach(function (o) { if (autoOn('reward')) sendMail(m.id, 'reward', { member: pub(m), coupon: o.cp, points: p, tier: o.t }); });
     }
     function award(bookingId) {
       var st = state(), b = st.bookings.filter(function (x) { return x.id === bookingId; })[0]; if (!b || b.pointed || !b.memberId) return;
       b.pointed = true; write(st);
       if (!L || !L.every) return;
       var p = points(b.memberId), m = state().members.filter(function (x) { return x.id === b.memberId; })[0], due = Math.floor(p / L.every);
+      if (L.tiers && L.tiers.length) return awardTiers(m, p);
       if (due > (m.rewardsGiven || 0)) {
         var st2 = state(); st2.members.forEach(function (x) { if (x.id === m.id) x.rewardsGiven = due; }); write(st2);
         var cp = createCoupon({ kind: 'freehour', value: 60, multi: false, days: 60, note: L.reward, source: 'reward', prefix: 'REWARD' });
@@ -547,6 +561,22 @@
       }
     };
 
+    // ---------- requests: membership, academy and tournament sign-ups from the site (the desk sees them in Requests) ----------
+    function requestCreate(type, data) {
+      var st = state(), m = me(), r = { id: 'rq' + uid(), type: type, data: data || {}, memberId: m ? m.id : null, status: 'new', at: Date.now() };
+      (st.requests = st.requests || []).unshift(r);
+      if (m) st.members.forEach(function (x) { if (x.id !== m.id) return; if (type === 'membership') x.membership = { status: 'requested', at: Date.now() }; if (type === 'academy' && (x.tags || []).indexOf('academy') < 0) (x.tags = x.tags || []).push('academy'); });
+      write(st, { local: true, request: r }); return r;
+    }
+    function requestList(type) { return (state().requests || []).filter(function (r) { return !type || r.type === type; }); }
+    function setMembership(memberId, status) { var st = state(); st.members.forEach(function (x) { if (x.id === memberId) x.membership = { status: status, since: status === 'active' ? now().date : '', at: Date.now() }; }); write(st); }
+    function requestSet(id, status) {
+      var st = state(), r = (st.requests || []).filter(function (x) { return x.id === id; })[0]; if (!r) return null;
+      r.status = status; r.changedAt = Date.now(); write(st);
+      if (r.type === 'membership' && r.memberId) setMembership(r.memberId, status === 'approved' ? 'active' : status === 'declined' ? 'none' : 'requested');
+      return r;
+    }
+
     // ---------- blocks ----------
     function block(o) { var st = state(), k = { id: 'bk' + uid(), court: o.court, date: o.date, min: +o.min, dur: +o.dur, reason: o.reason || 'Maintenance', note: o.note || '', createdAt: Date.now() }; st.blocks.push(k); write(st); return k; }
     function unblock(id) { var st = state(); st.blocks = st.blocks.filter(function (k) { return k.id !== id; }); write(st); }
@@ -585,7 +615,8 @@
       blocks: { create: block, remove: unblock, list: function () { return state().blocks.slice(); } },
       coupons: { create: createCoupon, list: function () { return state().coupons.slice(); }, wallet: wallet, check: checkCoupon, redeem: redeem, give: give, label: couponLabel },
       mail: { send: sendMail, listFor: listFor, markRead: markRead, offer: offer, segment: segment, setAuto: setAuto, autoOn: autoOn, setWelcomeCoupon: setWelcomeCoupon, preview: render, brand: brandFor },
-      members: { list: listMembers, get: function (id) { return pub(state().members.filter(function (m) { return m.id === id; })[0]); }, stats: memberStats },
+      members: { list: listMembers, get: function (id) { return pub(state().members.filter(function (m) { return m.id === id; })[0]); }, stats: memberStats, setMembership: setMembership },
+      requests: { create: requestCreate, list: requestList, set: requestSet },
       loyalty: { progress: progress, points: points },
       sessions: sessions, prices: { get: prices, set: setPrices, quote: quote, money: money }, clock: { ms: ms, setSpeed: setSpeed, real: realTime, get speed() { return CLK.speed; } }, span: span,
       // short names the site code uses

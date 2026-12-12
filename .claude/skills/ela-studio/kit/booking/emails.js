@@ -61,7 +61,7 @@
         html: h1(B, 'See you soon') + p(B, 'Quick reminder about your game. Can\'t make it? Cancel from your account so someone else can play.') + card(B, bookingRows(d, b)) + btn(B, 'Manage booking', (B.siteUrl || '') + '/account/') };
     },
     reward: function (B, d) {
-      var L = d.loyalty || {};
+      var L = d.loyalty || {}; if (d.tier) L = Object.assign({}, L, { reward: d.tier.label });
       return { subject: 'Reward unlocked: ' + (L.reward || 'a free game'), pre: 'You hit ' + d.points + ' games. Here\'s your reward.',
         html: h1(B, 'Reward unlocked') + p(B, 'That\'s ' + e(d.points) + ' games at ' + e(B.name) + '. Here\'s ' + e(L.reward || 'your reward') + ', on us.' + (L.example ? ' <em>(Example reward for this demo.)</em>' : '')) + coupon(B, d.coupon, B.font) + btn(B, 'Use it on my next booking', (B.siteUrl || '') + '/#book') };
     },

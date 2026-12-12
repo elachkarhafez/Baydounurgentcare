@@ -65,6 +65,12 @@ a{color:inherit}
 .stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
 .stamps i{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--mute)}
 .stamps i.on{border:0;background:var(--accent);color:var(--on-accent);box-shadow:0 6px 14px -8px var(--accent)}
+.stamps i.tier{border:2px solid var(--brand);color:var(--brand);font-size:10px;line-height:1.05;text-align:center;text-transform:uppercase}
+.stamps i.tier.on{background:var(--brand);color:#fff}
+.badge{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:5px 12px 5px 6px;border-radius:99px;background:var(--deep);color:#fff;font-weight:700;font-size:13px}
+.badge i{width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-style:normal;font-size:12px}
+.badge.pending{background:var(--soft);color:var(--fg)}
+.req{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--soft);margin-top:6px;font-size:14px}
 .coupon{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;border:2px dashed var(--brand);margin-top:8px}
 .coupon b{font:800 18px var(--font-body,inherit);letter-spacing:.04em}
 .coupon.used{opacity:.5;border-color:var(--line)}
@@ -114,12 +120,13 @@ iframe.email{width:100%;height:640px;border:1px solid var(--line);border-radius:
 </section>
 
 <main class="wrap" id="meView" hidden>
-  <div class="hello"><div><p class="muted" style="margin:0">Welcome back</p><h1 class="disp" id="hi">Hi</h1></div><a class="btn pri" href="{{SITE}}#book">Book a court</a></div>
+  <div class="hello"><div><p class="muted" style="margin:0">Welcome back</p><h1 class="disp" id="hi">Hi</h1><div id="badge"></div></div><a class="btn pri" href="{{SITE}}#book">Book a court</a></div>
   <div class="grid">
     <section class="card" aria-labelledby="up-h"><div class="sec-h"><h2 id="up-h" class="disp">Upcoming</h2></div><div id="upcoming"></div></section>
     <section class="card" aria-labelledby="rw-h"><div class="sec-h"><h2 id="rw-h" class="disp">Rewards</h2><span class="pill" id="pts"></span></div><div id="rewards"></div></section>
     <section class="card" aria-labelledby="pa-h"><div class="sec-h"><h2 id="pa-h" class="disp">Past games</h2></div><div id="past"></div></section>
     <section class="card" aria-labelledby="cp-h"><div class="sec-h"><h2 id="cp-h" class="disp">Coupons</h2></div><div id="wallet"></div></section>
+    <section class="card" aria-labelledby="rq-h" id="reqCard" hidden><div class="sec-h"><h2 id="rq-h" class="disp">Your requests</h2></div><div id="reqs"></div></section>
     <section class="card span2" aria-labelledby="ib-h" id="inbox"><div class="sec-h"><h2 id="ib-h" class="disp">Inbox</h2><span class="pill" id="unread"></span></div><p class="inbox-note">Demo inbox: in the live version this goes to your email.</p><div id="mails"></div><div id="mailView"></div></section>
     <section class="card span2" aria-labelledby="pf-h"><div class="sec-h"><h2 id="pf-h" class="disp">Profile and emails</h2></div>
       <form id="pfForm"><div style="display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><label class="f">Name<input name="name" maxlength="40"></label><label class="f">Phone<input name="phone" type="tel" maxlength="20"></label><label class="f">Birthday<input name="birthday" type="date"></label></div>
@@ -175,7 +182,13 @@ iframe.email{width:100%;height:640px;border:1px solid var(--line);border-radius:
     $('#past').innerHTML = past.length ? past.slice(0, 8).map(function (b) { return card(b, true); }).join('') : '<p class="muted">Your games show up here after you play.</p>';
     var pr = S.loyalty.progress(m.id);
     $('#pts').textContent = pr.points + ' points';
-    $('#rewards').innerHTML = pr.every ? '<p style="margin:0">Every game you play earns a point. <b>' + pr.every + ' points = ' + esc(pr.reward) + '</b>.</p><div class="stamps">' + Array.apply(null, Array(Math.min(pr.every, 10))).map(function (_, i) { return '<i class="' + (i < pr.inCard ? 'on' : '') + '">' + (i < pr.inCard ? '✓' : i + 1) + '</i>'; }).join('') + '</div><p class="muted" style="margin:0">' + pr.toNext + ' more to your next reward.' + (pr.earned ? ' Rewards earned so far: ' + pr.earned + '.' : '') + '</p>' + (pr.example ? '<p class="pill" style="margin-top:8px">Example rule for this demo: the club sets the real one</p>' : '') : '<p class="muted">The club hasn\'t set up rewards yet.</p>';
+    var tierAt = {}; (pr.tiers || []).forEach(function (t) { tierAt[t.at] = t; });
+    $('#rewards').innerHTML = pr.every ? '<p style="margin:0">Every game you play earns a stamp. <b>' + (pr.tiers && pr.tiers.length ? pr.tiers.map(function (t) { return 'Stamp ' + t.at + ': ' + esc(t.label); }).join('. ') : pr.every + ' points = ' + esc(pr.reward)) + '</b>.</p><div class="stamps">' + Array.apply(null, Array(Math.min(pr.every, 10))).map(function (_, i) { var t = tierAt[i + 1]; return '<i class="' + (i < pr.inCard ? 'on' : '') + (t ? ' tier' : '') + '">' + (t ? esc(t.short || t.label) : i < pr.inCard ? '✓' : i + 1) + '</i>'; }).join('') + '</div><p class="muted" style="margin:0">' + pr.toNext + ' more to ' + (pr.next ? esc(pr.next.label.toLowerCase()) : 'your next reward') + '.' + (pr.earned ? ' Rewards earned so far: ' + pr.earned + '.' : '') + '</p>' + (pr.example ? '<p class="pill" style="margin-top:8px">Example rule for this demo: the club sets the real one</p>' : '') : '<p class="muted">The club hasn\'t set up rewards yet.</p>';
+    var ms = m.membership && m.membership.status;
+    $('#badge').innerHTML = ms === 'active' ? '<span class="badge"><i>✓</i>Member' + (K.membership ? ' · ' + esc(K.membership.label) : '') + '</span>' : ms === 'requested' ? '<span class="badge pending"><i>…</i>Membership requested</span>' : '';
+    var rq = S.requests ? S.requests.list().filter(function (r) { return r.memberId === m.id; }) : [], RN = (K.requestNames || { membership: 'Membership', academy: 'Academy', tournament: 'Tournament' }), RS = { new: 'Sent to the club', contacted: 'The club called you', approved: 'Approved', declined: 'Declined' };
+    $('#reqCard').hidden = !rq.length;
+    $('#reqs').innerHTML = rq.map(function (r) { return '<div class="req"><span>' + esc(RN[r.type] || r.type) + (r.data && r.data.child ? ': ' + esc(r.data.child) : '') + '</span><b>' + esc(RS[r.status] || r.status) + '</b></div>'; }).join('');
     var w = S.coupons.wallet(m.id);
     $('#wallet').innerHTML = w.length ? w.map(function (c) { return '<div class="coupon' + (c.usedAt || c.expired ? ' used' : '') + '"><div><b>' + esc(c.code) + '</b><br><span class="muted" style="font-size:13px">' + esc(c.label) + ' · ' + (c.usedAt ? 'used' : c.expired ? 'expired' : 'until ' + S.fmtDate(c.expires)) + '</span></div>' + (c.usedAt || c.expired ? '' : '<a class="btn sm pri" href="' + SITE + '?coupon=' + encodeURIComponent(c.code) + '#book">Use it</a>') + '</div>'; }).join('') : '<p class="muted">No coupons yet. Offers and rewards land here.</p>';
     var mails = S.mail.listFor(m.id), un = mails.filter(function (e) { return !e.read; }).length;

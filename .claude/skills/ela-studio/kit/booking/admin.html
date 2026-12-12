@@ -272,6 +272,7 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
       <section data-view="offers" class="view" hidden></section>
       <section data-view="summary" class="view card" hidden></section>
       <section data-view="prices" class="view card" hidden></section>
+      <section data-view="requests" class="view card" hidden></section>
     </div>
     <aside class="aside aside-view card" data-view-aside="alerts">
       <div class="card-h"><h2 class="disp">Alerts</h2><button class="btn sm" type="button" id="clearAlerts">Clear</button></div>
@@ -332,6 +333,7 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
 
   /* ---------------- views + nav ---------------- */
   var VIEWS = [['board', 'Board', 'board'], ['timeline', 'Timeline', 'tl'], ['upcoming', 'Upcoming', 'list'], ['alerts', 'Alerts', 'bell'], ['search', 'Search', 'search'], ['members', 'Members', 'users'], ['offers', 'Offers & emails', 'mail'], ['summary', 'End of day', 'sum'], ['prices', 'Prices', 'tag']];
+  if (S.requests) VIEWS.splice(7, 0, ['requests', 'Requests', 'list']);
   var view = prefs.view && prefs.view !== 'alerts' ? prefs.view : 'board', unread = 0;
   function nav() {
     var tabs = VIEWS.filter(function (v) { return v[0] !== 'alerts'; });
@@ -388,6 +390,7 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
   }
   $('#clearAlerts').addEventListener('click', function () { feed = []; unread = 0; paintAlerts(); nav(); });
   var known = null;
+  var knownReq = null;
   function scanAlerts() {
     var st = S.state(), t = S.clock.ms();
     if (!known) { known = {}; st.bookings.forEach(function (b) { known[b.id] = 1; }); }
@@ -396,6 +399,8 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
       if (b.status === 'reserved' && !(b.session && b.session.startMs) && b.date === S.now().date && t > S.sessions.startMs(b) + 15 * 6e4 && t < S.sessions.startMs(b) + 6 * 36e5) alertOnce('noshow:' + b.id, 'No-show? ' + S.court(b.court).short + ', ' + S.fmtTime(b.min) + ' booking (' + b.name + ') not checked in', 'noshow');
       if (b.session && b.session.endedMs && !b.paid && b.status !== 'cancelled' && b.date === S.now().date) alertOnce('unpaid:' + b.id, 'Unpaid: ' + S.court(b.court).short + ' session ended (' + b.name + '), not marked paid', 'unpaid');
     });
+    if (!knownReq) { knownReq = {}; (st.requests || []).forEach(function (r) { knownReq[r.id] = 1; }); }
+    (st.requests || []).forEach(function (r) { if (knownReq[r.id]) return; knownReq[r.id] = 1; var RN = K.requestNames || {}; alertOnce('req:' + r.id, 'New ' + (RN[r.type] || r.type) + ' request from ' + ((r.data || {}).name || (r.data || {}).parent || (r.data || {}).p1 || 'a visitor'), 'new'); });
     S.COURTS.forEach(function (c) {
       var o = S.sessions.board(c.id); if (!o.booking) return;
       if (o.state === 'soon') alertOnce('soon:' + o.booking.id + ':' + (o.booking.extra || 0), c.short + ' has ' + Math.max(1, Math.ceil(o.leftMs / 6e4)) + ' minutes left (' + o.booking.name + ')', 'soon');
@@ -678,7 +683,7 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
       var mq = (prefs.mq || '').toLowerCase(), ms = S.members.list({ q: mq });
       if (!$('#mq', sec)) { sec.innerHTML = '<div class="card-h"><h2 class="disp">Members</h2><span class="muted" id="mcount"></span></div><label class="f">Search members<input id="mq" type="search" value="' + esc(prefs.mq || '') + '"></label><div class="scrollx" style="margin-top:12px"><table class="t"><thead><tr><th>Member</th><th>Bookings</th><th>Last visit</th><th>Points</th><th>Offers</th><th>No-shows</th></tr></thead><tbody id="mrows"></tbody></table></div>'; $('#mq', sec).addEventListener('input', function (e) { prefs.mq = e.target.value; renderView(); }); }
       $('#mcount').textContent = ms.length + ' members';
-      $('#mrows').innerHTML = ms.map(function (m) { return '<tr><td><b>' + esc(m.name) + '</b>' + (m.demo ? ' <span class="pill">Demo</span>' : '') + (m.tags && m.tags.length ? ' <span class="pill">' + esc(m.tags.join(', ')) + '</span>' : '') + '<br><span class="muted">' + esc(m.email) + ' · ' + esc(m.phone) + '</span></td><td>' + m.bookings + '</td><td>' + (m.lastVisit ? S.rel(m.lastVisit) : 'never') + '</td><td>' + m.points + '</td><td>' + (m.optIn ? '<span class="pill paid">Yes</span>' : '<span class="pill">No</span>') + '</td><td>' + m.noShows + '</td></tr>'; }).join(''); return;
+      $('#mrows').innerHTML = ms.map(function (m) { return '<tr><td><b>' + esc(m.name) + '</b>' + (m.demo ? ' <span class="pill">Demo</span>' : '') + (m.tags && m.tags.length ? ' <span class="pill">' + esc(m.tags.join(', ')) + '</span>' : '') + '<br><span class="muted">' + esc(m.email) + ' · ' + esc(m.phone) + '</span></td><td>' + m.bookings + '</td><td>' + (m.lastVisit ? S.rel(m.lastVisit) : 'never') + '</td><td>' + m.points + '</td><td>' + (m.optIn ? '<span class="pill paid">Yes</span>' : '<span class="pill">No</span>') + '</td><td>' + m.noShows + (m.membership && m.membership.status === 'active' ? ' <span class="pill paid">Member</span>' : m.membership && m.membership.status === 'requested' ? ' <button class="btn sm" type="button" data-memok="' + m.id + '">Approve membership</button>' : '') + '</td></tr>'; }).join(''); return;
     }
     if (v === 'offers') return offersView(sec);
     if (v === 'summary') {
@@ -693,7 +698,22 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
       return;
     }
     if (v === 'prices') return pricesView(sec);
+    if (v === 'requests') {
+      var RN = K.requestNames || { membership: 'Membership', academy: 'Academy', tournament: 'Tournament' }, rq = S.requests.list();
+      sec.innerHTML = '<div class="card-h"><h2 class="disp">Requests</h2><span class="muted">' + rq.filter(function (r) { return r.status === 'new'; }).length + ' new</span></div>' +
+        (rq.length ? '<div class="list">' + rq.map(function (r) {
+          var d = r.data || {}, ph = String(d.phone || '').replace(/\D/g, ''), wa = ph ? 'https://wa.me/' + (ph.length <= 8 ? (K.dialCode || '') + ph : ph) : '';
+          var det = Object.keys(d).filter(function (k) { return d[k] && k !== 'phone'; }).map(function (k) { return '<b>' + esc(k) + '</b> ' + esc(d[k]); }).join(' · ');
+          return '<div class="item" style="--c:' + (r.status === 'new' ? 'var(--next)' : 'var(--ok)') + ';cursor:default"><i class="dot"></i><span><b>' + esc(RN[r.type] || r.type) + '</b> · ' + (r.memberId ? 'member' : 'visitor') + ' · ' + hhmm(r.at) + ' ' + S.fmtDate(S.dateOfMs(r.at)) + '<small>' + det + (d.phone ? ' · <a href="tel:' + esc(d.phone) + '">' + esc(d.phone) + '</a>' : '') + (wa ? ' · <a href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</small></span><span style="text-align:right"><small>' + esc(r.status) + '</small>' +
+            (r.status === 'new' ? (r.type === 'membership' && r.memberId ? '<button class="btn sm" type="button" data-rq="' + r.id + '" data-st="approved">Approve</button>' : '') + '<button class="btn sm" type="button" data-rq="' + r.id + '" data-st="contacted">Called</button>' : '') + '</span></div>';
+        }).join('') + '</div>' : '<p class="muted">Nothing yet. Sign-ups from the website land here.</p>');
+      return;
+    }
   }
+  document.addEventListener('click', function (e) {
+    var rb = e.target.closest('[data-rq]'); if (rb) { S.requests.set(rb.dataset.rq, rb.dataset.st); toast(rb.dataset.st === 'approved' ? 'Approved. The member sees it in their account.' : 'Marked as called', 'ok'); renderView(); }
+    var mo = e.target.closest('[data-memok]'); if (mo) { S.members.setMembership(mo.dataset.memok, 'active'); (S.requests.list('membership') || []).forEach(function (r) { if (r.memberId === mo.dataset.memok && r.status === 'new') S.requests.set(r.id, 'approved'); }); toast('Membership active', 'ok'); renderView(); }
+  });
   /* offers & emails */
   function offersView(sec) {
     var st = S.state();
