@@ -156,3 +156,6 @@ QA: Playwright through /owner:
 - the cash-close difference is flagged
 
 Screenshots on phone, tablet and laptop.
+
+## Update 12 Dec (user): one PIN
+/owner uses the same demo PIN as /admin: **0000**. Ignore any mention of 1234.
