@@ -39,7 +39,7 @@
       '<p style="margin:0;font:400 14px ' + F + ';color:#33405f;">' + e(c.label || '') + (c.expires ? ' &middot; until ' + e(c.expires) : '') + '. It\'s in your account wallet.</p></td></tr></table>';
   }
   function bookingRows(d, b) {
-    return [['Code', b.code], ['Court', d.court(b.court).name], ['When', d.fmtDate(b.date, true) + ', ' + d.fmtTime(b.min) + ' to ' + d.fmtTime(b.min + b.dur + (b.extra || 0))], ['Length', d.dur(b.dur)], ['Players', b.players], ['Status', d.status.reserved]];
+    return [['Code', b.code], ['Court', d.court(b.court).name], ['When', d.fmtDate(b.date, true) + ', ' + d.fmtTime(b.min) + ' to ' + d.fmtTime(b.min + b.dur + (b.extra || 0))], ['Length', d.dur(b.dur)], ['Players', b.players], ['Status', d.status.reserved]].concat(d.price ? [['Price', d.price + (d.included && d.included.length ? ', including ' + d.included.join(', ').toLowerCase() : '')]] : []);
   }
   var T = {
     welcome: function (B, d) {

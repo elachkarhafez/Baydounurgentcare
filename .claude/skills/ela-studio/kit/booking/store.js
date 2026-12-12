@@ -112,7 +112,10 @@
     }
     function hoursText() {
       var H = HRS(); if (!H || H === '24/7') return 'Open 24/7';
-      return KEYS.map(function (k, i) { var w = H[k]; return DOW[i] + ' ' + (w ? fmtTime(hm(w[0])) + ' to ' + fmtTime(hm(w[1])) : 'closed'); }).join(', ');
+      var t = function (x) { var m = hm(x); return m % DAY === 0 && m > 0 ? 'midnight' : fmtTime(m); };
+      var same = KEYS.every(function (k) { return JSON.stringify(H[k]) === JSON.stringify(H.mon); });
+      if (same && H.mon) return 'Open every day, ' + t(H.mon[0]) + ' till ' + t(H.mon[1]);
+      return KEYS.map(function (k, i) { var w = H[k]; return DOW[i] + ' ' + (w ? t(w[0]) + ' to ' + t(w[1]) : 'closed'); }).join(', ');
     }
 
     // ---------- storage ----------
@@ -452,6 +455,7 @@
     function brandFor() { var b = Object.assign({}, cfg.brand || {}); if (!b.logoUrl && b.logoPath) { try { b.logoUrl = new URL(b.logoPath, window.CLUB_ROOT || cfg.siteUrl || location.href).href; } catch (e) { } } b.name = cfg.name; b.siteUrl = cfg.siteUrl || ''; b.contact = cfg.contact || {}; b.address = (BR[0] && BR[0].address) || ''; b.hours = hoursText(); return b; }
     function render(kind, data) {
       var d = Object.assign({ club: cfg, fmtDate: fmtDate, fmtTime: fmtTime, court: court, dur: durText, status: STATUS, loyalty: Lc(), money: money }, data || {});
+      if (d.booking && d.price == null && prices()) { try { var bq = quote({ court: d.booking.court, date: d.booking.date, min: d.booking.min, dur: d.booking.dur + (d.booking.extra || 0), players: d.booking.players, coupon: d.booking.coupon, memberId: d.booking.memberId }); if (bq.total != null) { d.price = money(bq.total) + ' at the club'; d.included = (prices().included || []); } } catch (e) { } }
       if (window.ClubMail) return window.ClubMail.render(kind, brandFor(), d);
       return { subject: cfg.name + ': ' + kind, html: '<p>' + kind + '</p>' };
     }
