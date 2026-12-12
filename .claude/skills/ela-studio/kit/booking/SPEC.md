@@ -91,3 +91,16 @@ Take phone and desktop screenshots of /account and /admin.
   - Big tap targets.
 - **The demo must look alive when opened.** Seed bookings relative to the current time, so the first view shows one court green, one amber or red, something up next and one no-show. Add a "Demo clock" control with real time, 10x and 60x speeds, so a pitch can show green turning amber then red in seconds. Label it as demo only.
 - **Precision:** times come from one clock. Countdowns tick every second and use the real end time, so they never drift. Overtime counts up. Extensions and the move tool re-check for conflicts.
+
+## Update 12 Dec (user): walk-in flow with price calculator
+In /admin there's a big "+ Walk-in" button: one on the board header and one on every free court tile. It opens a step flow (a bottom sheet on phone, a centred panel on tablet and laptop):
+1. **Court.** Preselected if opened from a tile. Shows how long it's free until.
+2. **Players.** Add each player's name with "+ Add player" and remove with ×. Allow 1–4 or more (whatever the club allows). Phone number is optional for the first player, so they can be invited to sign up later.
+3. **Time.** Pick a base duration (60 / 90 / 120 min, using the club's real options), plus "+ Extra time" in 30-minute steps. It must never run past the next booking: warn, and offer the maximum that fits.
+4. **Extras.** Only the club's real ones (racket rental, balls) if they charge for them.
+5. **Price.** Calculated live from the club's real price table: per court per hour, per duration and per player where the club charges that way. It applies the time-of-day discount if one exists (Padel House 50% Mon–Fri 9–2), any coupon or member code typed in, and extras. Show a clear breakdown and a big **Total**. Never invent prices. If a club's prices aren't public (PadelJoy), admin has a Prices settings page pre-filled with clearly labelled example numbers the club edits once. The calculator uses those.
+6. **Confirm.** Press Confirm, then the screen shows "Total: $X. Collect payment", with the payment method (Cash / Card / Whish) and a checkbox "I received $X". The Book button stays disabled until it's ticked.
+7. **Book.** Saves the session (marked paid, method, staff note) and goes straight to that court's live session screen. The timer does NOT start on its own. Show a big **Start timer** button ("Start now") plus "Start at…" for a set time, for example when they're still changing. Once started, the countdown runs and the tile follows the colour rules (green, then amber at 10 min, then red TIME'S UP).
+8. **Running session controls.** Add time to a live session ("+30 min" recalculates the extra price, asks to confirm money received, then extends), pause in an emergency (logged), and End.
+
+Online bookings use the same session screen. When they arrive, staff press Check in and then Start timer. Every money action goes into the end-of-day summary by method. Test the whole walk-in loop in Playwright, including extending past the next booking (it must be blocked) and the Book button staying disabled until payment is ticked.
