@@ -55,3 +55,39 @@ In Playwright, run the whole loop:
 7. An opted-out member receives no offer.
 
 Take phone and desktop screenshots of /account and /admin.
+
+## Update 12 Dec (user): staff dashboard, no admin login
+- **No logins for staff in the demo.** Going to /admin shows a single PIN screen, and the PIN is **0000**. Show it as a hint on the screen ("Demo PIN: 0000"). There are no usernames or emails for staff. Customer accounts on the public site stay as specified above.
+- **Research real staff and front-desk dashboards first** and take what works. Look at Playtomic Manager, CourtReserve, MATCHi, ClubSpark, Skedda, the Mindbody front desk, restaurant table and kitchen timers (OpenTable, Toast KDS) and PC-café session timers. List them in the report with what was taken from each.
+- **Live court board (the default view): one tile per court, colour-coded by session state.**
+  - **Green, playing:** more than 10 minutes left. A countdown ring or bar and the minutes left in large text.
+  - **Amber, ending soon:** 10 minutes or less left, with a gentle pulse.
+  - **Red, time's up:** past the end time. "TIME'S UP" is written across the top of the tile, with a timer counting up how far over they are (+3 min). It stays red until staff press End or Extend.
+  - **Blue, up next:** the next booking starts within 30 minutes and hasn't checked in.
+  - **Grey, free:** no booking now. Show when it's free until, and a "+ Walk-in" button.
+  - **Purple, blocked:** maintenance or a private event.
+  - **Dashed red, no-show:** the start time has passed by more than 15 minutes and nobody has checked in.
+  - Each tile shows the name, players, booking code, paid/unpaid status and a note. Actions: Check in, Mark paid (cash/card/Whish), Extend +30 or +60 (only if the next slot is free, otherwise say who's next), End session, No-show, Move court.
+  - Give every colour a label and an icon too, not colour alone, and put a legend on the screen.
+- **Alerts so staff are told, not left to check:**
+  - "Court 2 has 10 minutes left"
+  - "Court 1 time's up, next group (Ali, 4 players) is waiting"
+  - "New booking: tonight 1:00 AM, Outdoor"
+  - "No-show? Court 1, 9:00 booking not checked in"
+  - "Unpaid: session ended, not marked paid"
+  These go into an alert feed with timestamps, plus a toast. A soft chime plays when sound is turned on. Browser notifications fire if staff allow them. Phones get vibration where it's supported.
+- **Other views:**
+  - Today timeline per court with a live "now" line.
+  - Upcoming list.
+  - Bookings search.
+  - Members, Offers and Emails (as above).
+  - End-of-day summary: hours played, sessions, cash collected by method, unpaid, no-shows.
+  - Front-desk tablet mode: big tiles, nothing else.
+  - Dark mode for the night shift. It switches automatically at night and has a manual toggle.
+- **Must work well on phone, tablet and laptop.**
+  - Phone: board tiles stacked, a bottom tab bar, and actions in a bottom sheet.
+  - Tablet: a 2-column board that suits a front desk.
+  - Laptop: the board, the alerts side panel and the timeline together.
+  - Big tap targets.
+- **The demo must look alive when opened.** Seed bookings relative to the current time, so the first view shows one court green, one amber or red, something up next and one no-show. Add a "Demo clock" control with real time, 10x and 60x speeds, so a pitch can show green turning amber then red in seconds. Label it as demo only.
+- **Precision:** times come from one clock. Countdowns tick every second and use the real end time, so they never drift. Overtime counts up. Extensions and the move tool re-check for conflicts.
