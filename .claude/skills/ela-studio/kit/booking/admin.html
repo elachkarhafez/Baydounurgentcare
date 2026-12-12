@@ -498,7 +498,7 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
   function priceBox(q) {
     if (!q || q.total == null) return '<div class="example">No prices set yet. Add them in Prices, or type the amount.</div>';
     return '<div class="price">' + q.lines.map(function (l) { return '<div class="ln' + (l.error ? ' bad' : '') + '"><span>' + esc(l.label) + '</span><span>' + (l.error ? '' : money(l.amount)) + '</span></div>'; }).join('') +
-      '<div class="tot"><small>Total</small><span data-total>' + money(q.total) + '</span></div>' + (q.example ? '<p class="muted" style="font-size:12px;margin:6px 0 0">Example prices: edit them in Prices.</p>' : '') + '</div>';
+      ((S.prices.get() || {}).included && (S.prices.get() || {}).included.length ? '<div class="ln"><span>Included: ' + esc((S.prices.get() || {}).included.join(', ').toLowerCase()) + '</span><span>' + money(0) + '</span></div>' : '') + '<div class="tot"><small>Total</small><span data-total>' + money(q.total) + '</span></div>' + (q.example ? '<p class="muted" style="font-size:12px;margin:6px 0 0">Example prices: edit them in Prices.</p>' : '') + '</div>';
   }
   function collectBox(amount, label) {
     return '<div class="collect"><span class="muted">' + (label || 'Total') + ': ' + money(amount) + '. Collect payment</span><b>Collect ' + money(amount) + '</b></div>' +
@@ -668,7 +668,21 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
   function renderView() {
     var v = view, st = S.state(), n = S.now(), sec = $('[data-view="' + v + '"]');
     if (v === 'board') { kpis(); legend(); renderBoard(); $('#boardTl').innerHTML = timelineHTML(n.date, false); scrollTl($('#boardTl')); return; }
-    if (v === 'timeline') { sec.innerHTML = timelineHTML(tlDay || n.date, true); scrollTl(sec); return; }
+    if (v === 'timeline') {
+      var bd = tlDay || n.date, opts = ''; for (var bm = 0; bm < 1440; bm += S.STEP) opts += '<option value="' + bm + '"' + (bm === Math.ceil((n.min + 30) / 60) * 60 % 1440 ? ' selected' : '') + '>' + S.fmtTime(bm) + '</option>';
+      sec.innerHTML = timelineHTML(bd, true) + '<form id="blkForm" style="margin-top:16px"><h3 style="margin:0 0 4px">Block a slot</h3><p class="muted" style="margin:0;font-size:13px">Maintenance or a private event. The public booking grid shows it as taken. Tap a purple block above to remove it.</p>' +
+        '<div class="row2" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><label class="f">Court<select id="blkCourt">' + S.COURTS.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '<option value="all">All courts</option></select></label>' +
+        '<label class="f">Day<input id="blkDate" type="date" value="' + bd + '"></label><label class="f">From<select id="blkMin">' + opts + '</select></label><label class="f">For<select id="blkDur"><option value="60">1 hour</option><option value="90">90 min</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option></select></label>' +
+        '<label class="f">Why<input id="blkWhy" value="Maintenance" maxlength="40"></label></div><p class="err" id="blkErr"></p><button class="btn pri" type="submit">Block it</button></form>';
+      scrollTl(sec);
+      $('#blkForm').addEventListener('submit', function (e) {
+        e.preventDefault(); var c = $('#blkCourt').value, d = $('#blkDate').value, m = +$('#blkMin').value, du = +$('#blkDur').value, ids = c === 'all' ? S.COURTS.map(function (x) { return x.id; }) : [c];
+        var hit = ids.map(function (id) { return S.bookings.list({ court: id }).filter(function (b) { return b.status !== 'cancelled' && b.status !== 'no-show' && S.abs(b.date, b.min) < S.abs(d, m) + du && S.abs(d, m) < S.abs(b.date, b.min) + S.span(b); })[0]; }).filter(Boolean)[0];
+        if (hit) { $('#blkErr').textContent = hit.name + ' has ' + S.court(hit.court).short + ' at ' + S.fmtTime(hit.min) + '. Move or cancel it first.'; return; }
+        S.blocks.create({ court: c, date: d, min: m, dur: du, reason: $('#blkWhy').value || 'Blocked' }); toast('Blocked. The public grid shows it as taken.', 'ok');
+      });
+      return;
+    }
     if (v === 'upcoming') {
       var up = st.bookings.filter(function (b) { return b.status !== 'cancelled' && b.status !== 'no-show' && !(b.session && b.session.endedMs) && S.abs(b.date, b.min) + S.span(b) > n.abs - 30 && S.abs(b.date, b.min) < n.abs + 2 * 1440; }).sort(function (a, b) { return S.abs(a.date, a.min) - S.abs(b.date, b.min); });
       sec.innerHTML = '<div class="card-h"><h2 class="disp">Upcoming</h2><span class="muted">Next 48 hours</span></div><div class="list">' + (up.map(bookingRow).join('') || '<p class="muted">Nothing coming up.</p>') + '</div>'; return;
@@ -789,7 +803,7 @@ section[data-view=board]{display:grid;grid-template-columns:minmax(0,1fr);gap:14
     if (Date.now() - lastTheme > 30000) { lastTheme = Date.now(); applyTheme(); S.tick(); }
   }
   function renderAll() { applyTheme(); applyTablet(); applySound(); nav(); go(view); paintAlerts(); scanAlerts(); }
-  S.on(function (s, info) { if (!unlocked) return; if (info && info.clock) { tileKeys = {}; } if (view !== 'offers' && view !== 'prices' && view !== 'search' && view !== 'members') renderView(); else if (view === 'offers' && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) renderView(); if (sessId) paintSession(true); scanAlerts(); });
+  S.on(function (s, info) { if (!unlocked) return; if (info && info.clock) { tileKeys = {}; } var ae = document.activeElement; if (ae && ae.closest && ae.closest('#blkForm')) { } else if (view !== 'offers' && view !== 'prices' && view !== 'search' && view !== 'members') renderView(); else if (view === 'offers' && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) renderView(); if (sessId) paintSession(true); scanAlerts(); });
   $$('[data-reset]').forEach(function () { });
   // reset demo lives at the bottom of the Prices view and in the summary for the pitch
   document.addEventListener('keydown', function (e) { if (e.altKey && e.key === 'r') { if (confirm('Reset the demo?')) { S.reset(); known = null; seenAlert = {}; feed = []; renderAll(); } } });

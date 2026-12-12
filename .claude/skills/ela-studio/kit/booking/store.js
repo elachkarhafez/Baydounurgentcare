@@ -68,9 +68,17 @@
     // ---------- time: ONE clock (demo speed 1x/10x/60x; ?now=YYYY-MM-DDTHH:MM pins the start for QA) ----------
     var pin = window.__clubNow || (/[?&]now=([\dT:-]+)/.exec(location.search) || [])[1];
     var CLK = { speed: 1, baseReal: Date.now(), baseMs: null };
-    function ms() { if (CLK.baseMs == null) { var m = pin && /^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d)/.exec(pin); CLK.baseMs = m ? toUTC(m[1], +m[2] * 60 + +m[3]) : Date.now(); CLK.baseReal = Date.now(); } return CLK.baseMs + (Date.now() - CLK.baseReal) * CLK.speed; }
+    function ms() { if (CLK.baseMs == null) { var m = pin && /^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d)/.exec(pin); CLK.baseMs = m ? toUTC(m[1], +m[2] * 60 + +m[3]) : quiet(Date.now()); CLK.baseReal = Date.now(); } return CLK.baseMs + (Date.now() - CLK.baseReal) * CLK.speed; }
+    // cfg.demoTime ('19:10'): when the club is closed (or has only just opened) the demo runs at that club time today, so the
+    // seeded board is alive and inside opening hours. Every page applies the same rule, so they agree. CLK.shifted says so.
+    function quiet(t) {
+      if (!cfg.demoTime || !cfg.hours || cfg.hours === '24/7') return t;
+      var o = parts(new Date(t)), d = o.year + '-' + o.month + '-' + o.day, mn = (+o.hour % 24) * 60 + +o.minute, w = cfg.hours[KEYS[dow(d)]];
+      if (w && isOpen(d, mn, 1) && mn - hm(w[0]) >= 300) return t;
+      CLK.shifted = true; return toUTC(d, hm(cfg.demoTime));
+    }
     function setSpeed(x) { var t = ms(); CLK.baseMs = t; CLK.baseReal = Date.now(); CLK.speed = x; emit({ local: true, clock: true }); }
-    function realTime() { CLK.baseMs = Date.now(); CLK.baseReal = Date.now(); CLK.speed = 1; emit({ local: true, clock: true }); }
+    function realTime() { CLK.baseMs = Date.now(); CLK.baseReal = Date.now(); CLK.speed = 1; CLK.shifted = false; emit({ local: true, clock: true }); }
     function now() {
       var t = ms(), o = parts(new Date(t));
       var date = o.year + '-' + o.month + '-' + o.day, min = (+o.hour % 24) * 60 + +o.minute;
@@ -143,7 +151,7 @@
       var base = Math.floor(n.min / 30) * 30, T0 = n.ms;
       var R = function (off, court, dur, players, name, extra) {
         var p = fromAbs(abs(t, base + off)), m = extra && extra.member ? st.members.filter(function (x) { return x.id === extra.member; })[0] : null;
-        var bk = Object.assign({ id: 'now' + st.bookings.length, code: bcode(st), court: court, date: p.date, min: p.min, dur: dur, players: players, name: name, phone: m ? m.phone : '70 000 ' + (300 + st.bookings.length),
+        var bk = Object.assign({ id: 'now' + st.bookings.length, code: bcode(st), court: court, date: p.date, min: p.min, dur: dur, players: players, name: m ? m.name : name, phone: m ? m.phone : '70 000 ' + (300 + st.bookings.length),
           memberId: m ? m.id : null, status: 'reserved', via: st.bookings.length % 2 ? 'assistant' : 'picker', createdAt: Date.now() - 36e5 * 5, demo: true }, extra || {});
         delete bk.member; st.bookings.push(bk); return bk;
       };
@@ -457,6 +465,12 @@
       var rate = (P.perHour && (P.perHour[o.court] != null ? P.perHour[o.court] : P.perHour['*'])) || 0;
       if (P.mode === 'player') { base = rate * (o.players || 4) * d / 60; lines.push({ label: (o.players || 4) + ' players x ' + durText(d) + ' at ' + money(rate) + '/player/hour', amount: base }); }
       else if (P.byDuration && P.byDuration[o.court] && P.byDuration[o.court][d] != null) { base = P.byDuration[o.court][d]; lines.push({ label: c.short + ', ' + durText(d), amount: base }); }
+      // longer than the club's table (a walk-in with extra time): the longest table price that fits, plus the rest at the hourly rate
+      else if (P.byDuration && P.byDuration[o.court] && Object.keys(P.byDuration[o.court]).some(function (k) { return +k < d; })) {
+        var tk = Object.keys(P.byDuration[o.court]).map(Number).filter(function (k) { return k < d; }).sort(function (x, y) { return y - x; })[0], restM = d - tk;
+        base = P.byDuration[o.court][tk] + rate * restM / 60;
+        lines.push({ label: c.short + ', ' + durText(tk), amount: P.byDuration[o.court][tk] }); lines.push({ label: '+' + restM + ' min at ' + money(rate) + '/hour', amount: rate * restM / 60 });
+      }
       else { base = rate * d / 60; lines.push({ label: c.short + ', ' + durText(d) + ' at ' + money(rate) + '/hour', amount: base }); }
       (P.discounts || []).forEach(function (w) { if (inWindow(w, o.date, o.min)) { var x = -base * w.pct / 100; lines.push({ label: (w.label || w.pct + '% off'), amount: x }); base += x; } });
       var sub = base;
@@ -618,7 +632,7 @@
       members: { list: listMembers, get: function (id) { return pub(state().members.filter(function (m) { return m.id === id; })[0]); }, stats: memberStats, setMembership: setMembership },
       requests: { create: requestCreate, list: requestList, set: requestSet },
       loyalty: { progress: progress, points: points },
-      sessions: sessions, prices: { get: prices, set: setPrices, quote: quote, money: money }, clock: { ms: ms, setSpeed: setSpeed, real: realTime, get speed() { return CLK.speed; } }, span: span,
+      sessions: sessions, prices: { get: prices, set: setPrices, quote: quote, money: money }, clock: { ms: ms, setSpeed: setSpeed, real: realTime, get speed() { return CLK.speed; }, get shifted() { return !!CLK.shifted && CLK.speed === 1; } }, span: span,
       // short names the site code uses
       why: why, free: free, nearest: nearest, nextFree: nextFree, reserve: createBooking, setStatus: updateStatus, block: block, unblock: unblock, find: find,
       waText: waText, wa: wa, ics: ics, downloadIcs: downloadIcs

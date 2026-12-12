@@ -146,7 +146,7 @@ iframe.email{width:100%;height:640px;border:1px solid var(--line);border-radius:
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var tt; function toast(t) { var e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, 2600); }
   var D = (K.demo || {}).member;
-  if (D) $('#demoLogin').innerHTML = 'Demo member, already filled in: <b>' + esc(D.email) + '</b> / <b>' + esc(D.password) + '</b> (has played ' + ((K.loyalty && K.loyalty.every) ? (K.loyalty.every - 1) + ' games, one short of a reward' : 'a few games') + ').';
+  if (D) $('#demoLogin').innerHTML = 'Demo member, already filled in: <b>' + esc(D.email) + '</b> / <b>' + esc(D.password) + '</b> (has played ' + ((K.loyalty && K.loyalty.tiers && K.loyalty.tiers.length) ? (K.loyalty.tiers[0].at - 1) + ' games, one short of a reward' : (K.loyalty && K.loyalty.every) ? (K.loyalty.every - 1) + ' games, one short of a reward' : 'a few games') + ').';
   function tab(which) { $$('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === which); }); $('#upForm').hidden = which !== 'up'; $('#inForm').hidden = which !== 'in'; if (which === 'in' && D) { $('#inForm').email.value = $('#inForm').email.value || D.email; $('#inForm').password.value = $('#inForm').password.value || D.password; } }
   $$('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.tab); }); });
   if (/[?&]tab=in/.test(location.search)) tab('in');
