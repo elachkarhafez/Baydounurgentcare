@@ -11,21 +11,13 @@
   function rawSet(k, v) { mem[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function rawDel(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
 
-  /* a drawn placeholder for the demo listings (no stock photos): a plain cleat outline on grey, labelled DEMO */
-  function demoArt(fill, accent) {
-    var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900"><rect width="900" height="900" fill="#F2F2F2"/>' +
-      '<g transform="translate(110 300)"><path d="M18 250c-14-40 4-92 50-118 70-40 150-52 214-96 30-20 62-30 96-26l72 8c26 4 40 22 56 40l60 64c40 44 92 62 150 70 50 8 86 40 88 80 2 18-10 30-28 32L60 320c-26 2-38-30-42-70z" fill="' + fill + '"/>' +
-      '<path d="M120 220c120-6 300-14 470 30" stroke="' + accent + '" stroke-width="22" fill="none" stroke-linecap="round"/>' +
-      '<g fill="#1a1a1a"><rect x="80" y="318" width="38" height="44" rx="8"/><rect x="200" y="320" width="38" height="44" rx="8"/><rect x="330" y="322" width="38" height="44" rx="8"/><rect x="520" y="324" width="38" height="44" rx="8"/><rect x="660" y="322" width="38" height="44" rx="8"/></g></g>' +
-      '<text x="450" y="160" text-anchor="middle" font-family="Michroma, Arial, sans-serif" font-size="44" letter-spacing="14" fill="#9A9A9A">DEMO</text></svg>';
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
-  }
+  /* demo listings use media/demo.svg: a plain grey tile with their red U mark, no drawn shoe */
 
   /* real pairs: from their own posts, captions quoted. Prices and sizes aren't public, so no price and one "size not set" row of qty 1. */
   function seed() {
     var now = Date.now();
     return {
-      v: 1,
+      v: 2,
       settings: {
         shopName: 'Unique Cleats',
         zelleRecipient: '', zelleName: '',
@@ -46,13 +38,13 @@
           price: null, sizes: [{ us: '', eu: '', qty: 1 }], photos: ['media/pairs/sf3-a.webp', 'media/pairs/sf3-b.webp'],
           desc: '"Holy grail for sure. Absolutely no flaws, they come in original box and with bag."', post: 'https://www.instagram.com/p/DgGVjBuFiLo/', featured: true, hidden: false, added: now - 1000 },
         { id: 'demo1', demo: true, name: 'Demo listing, FG cleat', brand: 'Demo brand', silo: 'Speed', colorway: 'White / Red', condition: 'new', condNotes: 'Sample item for the demo.',
-          price: 180, sizes: [{ us: '9', eu: '42.5', qty: 2 }, { us: '10.5', eu: '44.5', qty: 1 }, { us: '11', eu: '45', qty: 0 }], photos: [demoArt('#FFFFFF', '#CE1E28')],
+          price: 180, sizes: [{ us: '9', eu: '42.5', qty: 2 }, { us: '10.5', eu: '44.5', qty: 1 }, { us: '11', eu: '45', qty: 0 }], photos: ['media/demo.svg'],
           desc: 'A demo item with a demo price, so the bag, Zelle checkout and admin can be shown end to end.', featured: false, hidden: false, added: now - 500 },
         { id: 'demo2', demo: true, name: 'Demo listing, SG-Pro cleat', brand: 'Demo brand', silo: 'Control', colorway: 'Black / Red', condition: 'used', condNotes: 'Worn twice (demo).',
-          price: 95, sizes: [{ us: '8.5', eu: '42', qty: 1 }, { us: '9.5', eu: '43', qty: 1 }], photos: [demoArt('#1A1A1A', '#CE1E28')],
+          price: 95, sizes: [{ us: '8.5', eu: '42', qty: 1 }, { us: '9.5', eu: '43', qty: 1 }], photos: ['media/demo.svg'],
           desc: 'A demo item with a demo price.', featured: false, hidden: false, added: now - 400 },
         { id: 'demo3', demo: true, name: 'Demo listing, AG cleat', brand: 'Demo brand', silo: 'Touch', colorway: 'Red / Black', condition: 'new', condNotes: '',
-          price: 140, sizes: [{ us: '9', eu: '42.5', qty: 1 }, { us: '10.5', eu: '44.5', qty: 3 }], photos: [demoArt('#CE1E28', '#1A1A1A')],
+          price: 140, sizes: [{ us: '9', eu: '42.5', qty: 1 }, { us: '10.5', eu: '44.5', qty: 3 }], photos: ['media/demo.svg'],
           desc: 'A demo item with a demo price.', featured: false, hidden: false, added: now - 300 }
       ],
       orders: [],
@@ -64,7 +56,7 @@
   function load() {
     var raw = rawGet(KEY), s = null;
     if (raw) { try { s = JSON.parse(raw); } catch (e) { s = null; } }
-    if (!s || s.v !== 1) { s = seed(); rawSet(KEY, JSON.stringify(s)); }
+    if (!s || s.v !== 2) { s = seed(); rawSet(KEY, JSON.stringify(s)); }
     state = s; return s;
   }
   function save() {

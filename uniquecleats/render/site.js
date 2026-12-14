@@ -93,7 +93,7 @@ function cardHTML(p) {
 let gridTimer = 0;
 function renderGrid(animate) {
   const grid = $('[data-grid]');
-  const list = S.visible().filter(matches).sort((a, b) => (inStock(b) - inStock(a)) || ((b.featured ? 1 : 0) - (a.featured ? 1 : 0)) || ((a.demo ? 1 : 0) - (b.demo ? 1 : 0)) || (b.added - a.added));
+  const list = S.visible().filter(matches).sort((a, b) => ((a.demo ? 1 : 0) - (b.demo ? 1 : 0)) || (inStock(b) - inStock(a)) || ((b.featured ? 1 : 0) - (a.featured ? 1 : 0)) || (b.added - a.added));
   const paint = () => {
     grid.innerHTML = list.map(cardHTML).join('');
     $('[data-empty]').hidden = !!list.length;
