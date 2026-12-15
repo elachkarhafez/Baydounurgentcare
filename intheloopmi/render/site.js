@@ -196,6 +196,175 @@ $$('[data-send]').forEach(b => b.addEventListener('click', () => {
   window.open('https://ig.me/m/' + C.ig, '_blank', 'noopener');
 }));
 
-/* 6. page machinery */
-UI.bar($('.bar'), '#closer, footer, #advertise');
+/* 6. the split: In The Loop | Sareini Photography, with a camera shoot in between */
+const H = document.documentElement, P = C.photo;
+const PH = {"food": [["food-04", "Cheese sauce poured over a stuffed chicken breast", 1100, 733], ["food-01", "Eel and avocado sushi on black", 742, 1100], ["food-07", "Crème brûlée topped with berries and mint", 784, 1100], ["food-16", "Stacked burger with fries and a runny yolk", 1100, 733], ["food-22", "Strawberry and blueberry galettes", 718, 1100], ["food-05", "A chef laughing in a cloud of flour", 733, 1100], ["food-02", "A dumpling lifted with chopsticks over dipping sauce", 1021, 1100], ["food-25", "A gold tin of stuffed dates", 733, 1100], ["food-28", "Purple lemonade with mint", 733, 1100], ["food-30", "Raspberry tart served on a white plate", 733, 1100], ["food-13", "Buttercream cake on a silver stand", 808, 1100], ["food-27", "Salmon rice bowl with chopsticks", 733, 1100]], "product": [["product-01", "Tea tin and a glass of tea on a tray", 880, 1100], ["product-03", "Two lattes from above", 907, 1100], ["product-10", "Iced lavender drink with rose petals", 766, 1100], ["product-11", "A row of colourful Crema drinks", 1100, 804], ["product-18", "A box of painted chocolates", 825, 1100], ["product-06", "Brow Jam compacts with a brush", 1100, 733], ["product-22", "A holiday gift box", 1100, 733], ["product-23", "Bear Naked granola with a yogurt bowl", 733, 1100]], "couples": [["couples-09", "Bride with her bouquet at golden hour", 733, 1100], ["couples-13", "Couple under a glass atrium", 733, 1100], ["couples-14", "Couple in silhouette by a tall window", 733, 1100], ["couples-15", "Couple on old train tracks", 1100, 733], ["couples-30", "Couple dancing on a rooftop downtown", 859, 1100], ["couples-31", "Groom lifting the bride on a tree-lined path", 880, 1100], ["couples-33", "Couple in a black and white tiled room", 743, 1100], ["couples-05", "Couple in a white vintage convertible", 1100, 733]], "seniors": [["seniors-01", "Senior portrait on the rocks", 733, 1100], ["seniors-08", "Portrait by the water with a flower crown", 1100, 733], ["seniors-20", "Portrait by a fountain", 733, 1100], ["seniors-23", "Smiling portrait in a white hijab", 733, 1100], ["seniors-28", "Wading into the river at sunset", 1100, 733], ["seniors-29", "Portrait against a tree", 733, 1100], ["seniors-21", "Two friends under a lace umbrella", 733, 1100], ["seniors-11", "Football player senior portrait", 733, 1100]]};
+const CATN = { food: 'Food', product: 'Product', couples: 'Weddings & couples', seniors: 'Portraits & seniors' };
+const split = $('.split'), dot = $('.split-dot');
+const sideOf = h => /^#(photo|work|shoot)$/.test(h) ? 'ph' : 'loop';
+const TITLES = { loop: document.title, ph: 'Sareini Photography | Food & product photography around Metro Detroit' };
+function paintSplit() {
+  const on = $(`.split [data-side="${H.classList.contains('ph') ? 'ph' : 'loop'}"]`);
+  $$('.split a').forEach(a => a === on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  dot.style.left = on.offsetLeft + 'px'; dot.style.width = on.offsetWidth + 'px';
+}
+function setSide(side, hash) {
+  H.classList.toggle('ph', side === 'ph');
+  document.title = TITLES[side];
+  paintSplit();
+  const t = hash && hash !== '#photo' && hash !== '#top' && $(hash);
+  if (t) t.scrollIntoView({ block: 'start' }); else scrollTo(0, 0);
+}
+
+// sound: two focus beeps and a shutter (mirror slap + curtain), quiet, only after a tap
+let AC = null;
+function snd(kind) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, out = AC.createGain(); out.gain.value = .22; out.connect(AC.destination);
+    if (kind === 'beep') [0, .09].forEach(d => {
+      const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 2900; o.type = 'sine';
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.18, t + d + .005); g.gain.linearRampToValueAtTime(0, t + d + .045);
+      o.connect(g); g.connect(out); o.start(t + d); o.stop(t + d + .06);
+    });
+    else [0, .085].forEach((d, k) => {
+      const len = AC.sampleRate * .05, b = AC.createBuffer(1, len, AC.sampleRate), ch = b.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+      s.buffer = b; f.type = 'bandpass'; f.frequency.value = k ? 3200 : 1800; f.Q.value = .8; g.gain.value = k ? .7 : 1;
+      s.connect(f); f.connect(g); g.connect(out); s.start(t + d);
+    });
+  } catch (e) { }
+}
+
+// the iris: eight blades whose inner edges make an octagon that shrinks and twists shut
+const cam = $('#cam'), cv = $('#iris'), cx2 = cv.getContext('2d'), af = $('.af'), flash = $('.flash');
+function sizeIris() { const d = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; }
+function iris(open) {
+  const W = cv.width, Hh = cv.height, cx = W / 2, cy = Hh / 2, R = Math.hypot(W, Hh) / 2 * 1.08, N = 8, L = R * 3;
+  cx2.clearRect(0, 0, W, Hh); if (open >= 1) return;
+  const r = R * Math.max(0, open), tw = (1 - open) * 1.1;
+  for (let i = 0; i < N; i++) {
+    const a = i * 2 * Math.PI / N + tw, m = a + Math.PI / N;
+    const vx = cx + r * Math.cos(a), vy = cy + r * Math.sin(a), dx = -Math.sin(m), dy = Math.cos(m), nx = Math.cos(m), ny = Math.sin(m);
+    const g = cx2.createLinearGradient(vx, vy, vx + nx * R, vy + ny * R);
+    g.addColorStop(0, '#34302d'); g.addColorStop(.25, '#1f1c1a'); g.addColorStop(1, '#0b0a09');
+    cx2.beginPath(); cx2.moveTo(vx - dx * 2, vy - dy * 2); cx2.lineTo(vx + dx * L, vy + dy * L); cx2.lineTo(vx + dx * L + nx * L, vy + dy * L + ny * L);
+    cx2.quadraticCurveTo(vx + nx * L * .6 - dx * L * .25, vy + ny * L * .6 - dy * L * .25, vx - dx * 2, vy - dy * 2); cx2.closePath();
+    cx2.fillStyle = g; cx2.fill();
+    cx2.strokeStyle = 'rgba(255,240,230,.16)'; cx2.lineWidth = 1.5; cx2.beginPath(); cx2.moveTo(vx, vy); cx2.lineTo(vx + dx * L, vy + dy * L); cx2.stroke();
+  }
+  if (open <= 0) { cx2.fillStyle = '#0b0a09'; cx2.fillRect(0, 0, W, Hh); }
+}
+const tween = (ms, f, ease) => new Promise(res => { const t0 = performance.now(); (function s(t) { const p = Math.min(1, (t - t0) / ms); f(ease ? ease(p) : p); p < 1 ? requestAnimationFrame(s) : res(); })(t0); });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const easeIn = p => p * p * p, easeOut = p => 1 - Math.pow(1 - p, 3);
+let busy = false;
+async function shoot(side, hash, push) {
+  if (busy) return; busy = true;
+  if (push) history.pushState(null, '', hash === '#top' ? location.pathname : hash);
+  if (RM) { setSide(side, hash); busy = false; return; }
+  const deep = side === 'ph';
+  sizeIris(); iris(1); cam.className = 'cam on';
+  document.body.style.overflow = 'hidden';
+  await wait(20); cam.classList.add('vf-on');
+  if (deep) {
+    af.className = 'af'; void af.offsetWidth; af.className = 'af hunt'; H.classList.add('pull');
+    await wait(600); H.classList.remove('pull'); af.className = 'af lock'; snd('beep');
+    await wait(180);
+  } else await wait(160);
+  snd('shutter');
+  await tween(deep ? 230 : 190, p => iris(1 - p), easeIn);
+  flash.className = 'flash'; void flash.offsetWidth; flash.className = 'flash pop';
+  af.className = 'af';
+  H.classList.remove('ph-in');
+  setSide(side, hash);
+  if (deep) { void H.offsetWidth; H.classList.add('ph-in'); }
+  cam.classList.add('vf-out');
+  await wait(110);
+  await tween(deep ? 620 : 460, p => iris(p), easeOut);
+  cam.className = 'cam'; document.body.style.overflow = '';
+  busy = false;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return;
+  const hash = a.getAttribute('href'), cur = H.classList.contains('ph') ? 'ph' : 'loop';
+  if (a.classList.contains('brand')) { e.preventDefault(); scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); return; }
+  const side = a.dataset.side || (hash === '#top' ? cur : sideOf(hash));
+  if (side === cur) return;
+  e.preventDefault(); shoot(side, hash, true);
+});
+addEventListener('popstate', () => { const s = sideOf(location.hash); if (s !== (H.classList.contains('ph') ? 'ph' : 'loop')) shoot(s, location.hash || '#top', false); });
+addEventListener('resize', paintSplit);
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(paintSplit);
+setSide(H.classList.contains('ph') ? 'ph' : 'loop', location.hash);
+
+/* 7. her work: tabs, the first six of each, a photo viewer */
+let cat = 'food', all = false;
+const grid = $('#grid'), more = $('#more');
+function showGrid(anim) {
+  const L = PH[cat], n = all ? L.length : Math.min(6, L.length);
+  grid.innerHTML = L.slice(0, n).map(([f, alt, w, h], k) => `<button type="button" data-k="${k}" class="${anim ? 'dev' : ''}" style="animation-delay:${k * 60}ms" aria-label="View: ${UI.esc(alt)}"><img src="media/ph/${f}-s.webp" alt="${UI.esc(alt)}" width="${Math.round(w / 2.12)}" height="${Math.round(h / 2.12)}" loading="lazy"></button>`).join('');
+  more.hidden = all || L.length <= 6; more.textContent = `See all ${L.length}`;
+}
+$$('[data-cat]').forEach(b => b.addEventListener('click', () => {
+  $$('[data-cat]').forEach(x => x.setAttribute('aria-selected', x === b)); cat = b.dataset.cat; all = false; showGrid(true);
+}));
+more.addEventListener('click', () => { all = true; showGrid(false); grid.children[6] && grid.children[6].focus(); });
+showGrid(false);
+const lb = $('#lb'), lbi = $('#lb-img');
+let li = 0, lbFrom = null;
+function lbShow(k) {
+  const L = PH[cat]; li = (k + L.length) % L.length; const [f, alt] = L[li];
+  lbi.style.opacity = .3; lbi.onload = () => { lbi.style.opacity = 1; };
+  lbi.src = `media/ph/${f}.webp`; lbi.alt = alt;
+  $('#lb-c').textContent = `${li + 1} / ${L.length} · ${CATN[cat]}`;
+}
+function lbOpen(k, from) { lbFrom = from; lbShow(k); lb.hidden = false; void lb.offsetWidth; lb.classList.add('open'); H.classList.add('lb-open'); $('.lb-x').focus({ preventScroll: true }); }
+function lbClose() { lb.classList.remove('open'); H.classList.remove('lb-open'); setTimeout(() => { lb.hidden = true; }, RM ? 0 : 250); lbFrom && lbFrom.focus({ preventScroll: true }); }
+grid.addEventListener('click', e => { const b = e.target.closest('button'); if (b) lbOpen(+b.dataset.k, b); });
+$('.lb-x').addEventListener('click', lbClose);
+$('.lb-p').addEventListener('click', () => lbShow(li - 1));
+$('.lb-n').addEventListener('click', () => lbShow(li + 1));
+lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'FIGURE') lbClose(); });
+document.addEventListener('keydown', e => {
+  if (lb.hidden) return;
+  if (e.key === 'Escape') lbClose(); else if (e.key === 'ArrowLeft') lbShow(li - 1); else if (e.key === 'ArrowRight') lbShow(li + 1);
+  else if (e.key === 'Tab') { const f = $$('.lb button'); const i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+});
+let sx = null;
+lb.addEventListener('pointerdown', e => { sx = e.clientX; });
+lb.addEventListener('pointerup', e => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50) lbShow(li + (d < 0 ? 1 : -1)); });
+
+/* 8. request a shoot: build the message, hand off by email, DM or text */
+const sf = $('#shootform');
+if (P.phone) $('[data-psend="sms"]').hidden = false;
+function pmsg() {
+  const f = new FormData(sf), need = f.getAll('need');
+  return ['Hi Cat! I’d like to book a shoot with Sareini Photography.', '',
+    'Looking for: ' + (need.join(', ') || 'not sure yet'),
+    'Name: ' + (f.get('name') || '').trim() + (f.get('biz') ? ' (' + f.get('biz').trim() + ')' : ''),
+    f.get('when') ? 'When: ' + f.get('when').trim() : null, f.get('about') ? 'About it: ' + f.get('about').trim() : null,
+    'Contact: ' + (f.get('contact') || '').trim(),
+    f.get('loop') ? 'I’d also like it featured on In The Loop.' : null, '', 'Could you send me a quote?'].filter(l => l !== null).join('\n');
+}
+const pupd = () => { $('#ph-msg').textContent = pmsg(); };
+sf.addEventListener('input', pupd); sf.addEventListener('change', pupd); pupd();
+$$('[data-psend]').forEach(b => b.addEventListener('click', () => {
+  let bad = null;
+  ['name', 'contact'].forEach(n => { const i = sf.elements[n], e = !i.value.trim(); i.setAttribute('aria-invalid', e); if (e && !bad) bad = i; });
+  if (bad) { $('#ph-err').textContent = 'Add your name and a phone or email so Cat can get back to you.'; bad.focus(); return; }
+  $('#ph-err').textContent = '';
+  const m = pmsg(), how = b.dataset.psend;
+  if (how === 'email') { location.href = 'mailto:' + P.email + '?subject=' + encodeURIComponent('Shoot request for Sareini Photography') + '&body=' + encodeURIComponent(m.replace(/\n/g, '\r\n')); return; }
+  if (how === 'sms') { location.href = 'sms:' + P.phone + '?&body=' + encodeURIComponent(m); return; }
+  try { navigator.clipboard.writeText(m); } catch (e) { }
+  const ta = document.createElement('textarea'); ta.value = m; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) { } ta.remove();
+  UI.toast('Message copied. Paste it in the chat that opens.');
+  window.open('https://ig.me/m/' + P.ig, '_blank', 'noopener');
+}));
+
+/* 9. page machinery */
+UI.bar($('.bar-loop'), '#closer, footer.view-loop, #advertise');
+UI.bar($('.bar-ph'), '#shoot, .ph-foot');
 UI.reveal();
