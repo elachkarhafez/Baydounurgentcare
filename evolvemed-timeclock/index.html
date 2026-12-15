@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noai, noimageai">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evolve Time Clock</title>
-<meta name="description" content="Staff time clock for Evolve Medical Center: PIN kiosk, live who's-in board and manager timesheets.">
+<title>Evolve Time Clock | Demo</title>
+<meta name="description" content="Demo of a staff time clock for Evolve Medical Center: PIN kiosk, live who's-in board and manager timesheets. Sample staff and numbers only.">
 <meta name="theme-color" content="#0d2326">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -257,7 +257,7 @@ footer.page{max-width:1400px;margin:0 auto;padding:0 var(--pad) 30px;color:var(-
 </style>
 </head>
 <body>
-
+<div class="demo" role="note"><span class="l">Demo with made-up staff, PINs and pay rates. Nothing here is real or connected to payroll.</span><span class="s">Demo · made-up staff &amp; numbers.</span> <button type="button" id="resetDemo">Reset demo</button></div>
 
 <header class="bar">
   <div class="bar-in">
@@ -338,7 +338,7 @@ footer.page{max-width:1400px;margin:0 auto;padding:0 var(--pad) 30px;color:var(-
   </section>
 </main>
 
-<footer class="page"><span>Evolve Medical Center staff time clock.</span></footer>
+<footer class="page"><span>Demo prepared by ElaSystems for Evolve Medical Center.</span><span>Sample data resets each day, or tap “Reset demo”.</span></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
@@ -402,7 +402,7 @@ function pickOffset() {
 const OFFSET = pickOffset();
 const SIM = OFFSET !== 0;
 const now = () => Date.now() + OFFSET;
-if (SIM) { const c = $('#simchip'); c.hidden = false; c.title = 'Outside clinic hours'; }
+if (SIM) { const c = $('#simchip'); c.hidden = false; c.title = 'Outside clinic hours, so the demo plays a sample morning'; }
 
 const dayStart = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; };
 const weekStart = t => { const d = new Date(dayStart(t)); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return +d; };
@@ -550,7 +550,7 @@ function renderPad(err) {
       <button class="key" type="button" data-k="0">0</button>
       <button class="key fn" type="button" data-k="back" aria-label="Delete last digit">⌫</button>
     </div>
-    <div class="hint"><b>Staff</b>: tap a name to fill in their PIN.
+    <div class="hint"><b>Demo PINs</b>: tap a name to fill it in.
       <div class="pins">${STAFF.map(s => `<button type="button" data-pin="${s.pin}">${esc(s.name.split(' ')[0])} · ${s.pin}</button>`).join('')}</div>
     </div>`;
   $$('#padcard [data-k]').forEach(b => b.addEventListener('click', () => key(b.dataset.k)));
@@ -623,7 +623,7 @@ function renderClock() {
   const s = fmtT(n).split(' ');
   $('#bigtime').innerHTML = `${esc(s[0])}<span>${esc(s[1] || '')}</span>`;
   $('#bigdate').textContent = fmtD(n);
-  if (SIM) $('#simchip').textContent = `Clock · ${fmtT(n)}`;
+  if (SIM) $('#simchip').textContent = `Demo clock · ${fmtT(n)}`;
 }
 function renderRoster() {
   const n = now(), today = dayStart(n), dow = new Date(today).getDay();
@@ -747,11 +747,11 @@ function renderGate(err) {
   $('#mgrGate').innerHTML = `
     <div class="padcard" style="border-radius:24px">
       <h2>Manager access</h2>
-      <p class="sub">Timesheets, overtime and punch fixes. Manager PIN required.</p>
+      <p class="sub">Timesheets, overtime and punch fixes. Demo PIN: <b class="num">${MANAGER_PIN}</b></p>
       <div class="dots${err ? ' err' : ''}" aria-hidden="true">${[0,1,2,3].map(i => `<i class="${i < gatePin.length ? 'on' : ''}"></i>`).join('')}</div>
       <div class="msg">${err ? 'Wrong manager PIN.' : ''}</div>
       <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n => `<button class="key" type="button" data-g="${n}">${n}</button>`).join('')}<button class="key fn" type="button" data-g="clear">Clear</button><button class="key" type="button" data-g="0">0</button><button class="key fn" type="button" data-g="back" aria-label="Delete last digit">⌫</button></div>
-      <button class="linkbtn" type="button" data-g="fill">Fill manager PIN</button>
+      <button class="linkbtn" type="button" data-g="fill">Use the demo PIN</button>
     </div>`;
   $$('#mgrGate [data-g]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.g;
@@ -868,12 +868,12 @@ $('#exportCsv').addEventListener('click', () => {
   const csv = [head, ...rows].map(r => r.map(c => /[",\n]/.test(c) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  a.download = `evolve-timesheet-${new Date(ws).toISOString().slice(0, 10)}.csv`;
+  a.download = `evolve-timesheet-DEMO-${new Date(ws).toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
-  toast('Timesheet exported.');
+  toast('Timesheet exported (sample data).');
 });
 
-$('#resetDemo')?.addEventListener('click', () => { DB = seed(); save(); mgrOpen = false; pin = ''; renderPad(); renderGate(); renderAll(); toast('Reset.'); });
+$('#resetDemo').addEventListener('click', () => { DB = seed(); save(); mgrOpen = false; pin = ''; renderPad(); renderGate(); renderAll(); toast('Demo reset to today’s sample shift.'); });
 
 /* ---------- loop ---------- */
 function renderAll(force) {
