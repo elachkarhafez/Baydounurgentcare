@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolve Time Clock</title>
+<meta name="description" content="Staff time clock for Evolve Medical Center: PIN kiosk, live who's-in board and manager timesheets.">
+<meta name="theme-color" content="#0d2326">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f1ea; --bg-2:#ece5d9; --paper:#fbf8f3; --ink:#10282b; --muted:#566664; --line:rgba(16,40,43,.13);
+  --accent:#0c7a6f; --accent-ink:#095f56; --accent-soft:#d8ece8; --coral:#e0573c; --coral-soft:#fbe6e0; --amber:#b7791f; --amber-soft:#f8ecd6;
+  --deep:#0d2326; --deep-2:#14333a; --on-deep:#e9efe9; --on-deep-muted:#9fb3b0;
+  --display:"Fraunces", Georgia, serif; --sans:"Hanken Grotesk", system-ui, sans-serif; --mono:"JetBrains Mono", ui-monospace, monospace;
+  --pad:clamp(14px,3vw,32px); --r:18px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+
+/* demo banner + top bar */
+.demo{background:var(--coral);color:#1b0c07;font-weight:600;font-size:14px;text-align:center;padding:8px var(--pad)}
+.demo .s{display:none}
+@media (max-width:720px){.demo{font-size:13px;padding:6px var(--pad)}.demo .l{display:none}.demo .s{display:inline}}
+.demo button{background:none;border:0;padding:0 2px;text-decoration:underline;text-underline-offset:2px;font-weight:700}
+.bar{background:var(--deep);color:var(--on-deep);position:sticky;top:var(--barTop,0px);z-index:40}
+.bar-in{max-width:1400px;margin:0 auto;padding:0 var(--pad);display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:30px;height:30px}
+.brand b{font-family:var(--display);font-weight:500;font-size:21px;letter-spacing:-.01em;line-height:1}
+.brand small{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-deep-muted);margin-top:3px}
+.tabs{display:flex;gap:4px;background:var(--deep-2);padding:4px;border-radius:999px}
+.tab{border:0;background:transparent;color:var(--on-deep-muted);font-weight:600;font-size:15px;padding:9px 16px;border-radius:999px;min-height:40px}
+.tab[aria-selected="true"]{background:var(--on-deep);color:var(--deep)}
+.simchip{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#ffd2c6;border:1px solid rgba(255,210,198,.35);border-radius:999px;padding:5px 10px}
+@media (max-width:720px){.bar-in{padding-block:10px;gap:10px}.tabs{order:3;width:100%;justify-content:space-between}.tab{flex:1;padding:9px 4px;font-size:14px}}
+
+main{max-width:1400px;margin:0 auto;padding:clamp(18px,3vw,32px) var(--pad) 60px}
+.view[hidden]{display:none!important}
+
+/* kiosk */
+.kiosk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:clamp(16px,2.5vw,28px);min-height:calc(100svh - 190px)}
+.clockface{background:var(--deep);color:var(--on-deep);border-radius:28px;padding:clamp(24px,4vw,52px);display:flex;flex-direction:column;justify-content:space-between;gap:30px;position:relative;overflow:hidden}
+.kroster{display:grid;gap:2px;align-content:start;flex:1;min-height:0;overflow:auto}
+.kroster h3{margin:0 0 8px;font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-deep-muted)}
+.krow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 10px;border-radius:12px}
+.krow:nth-child(odd){background:rgba(233,239,233,.04)}
+.krow .avatar{width:30px;height:30px;border-radius:9px;font-size:11.5px;color:#fff}
+.krow b{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.krow span:last-child{font-family:var(--mono);font-size:12.5px;color:var(--on-deep-muted);white-space:nowrap}
+.krow .st-in{color:#7fe0b6}.krow .st-break{color:#f6c56f}
+.bigtime{font-family:var(--display);font-weight:500;font-size:clamp(72px,11vw,168px);line-height:.9;letter-spacing:-.04em}
+.bigtime span{font-size:.32em;letter-spacing:0;margin-left:.2em;color:var(--on-deep-muted)}
+.bigdate{font-size:clamp(18px,1.8vw,24px);color:var(--on-deep-muted);margin-top:14px}
+.hello{font-family:var(--display);font-style:italic;font-size:clamp(26px,2.8vw,40px);line-height:1.1;max-width:14em}
+.mini-board{display:flex;gap:10px;flex-wrap:wrap}
+.mini-board span{background:var(--deep-2);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14.5px}
+.mini-board i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+
+.padcard{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;gap:18px;justify-content:center}
+.padcard h2{font-family:var(--display);font-weight:500;font-size:clamp(26px,2.4vw,34px);margin:0;letter-spacing:-.02em;text-align:center}
+.padcard .sub{text-align:center;color:var(--muted);margin:-8px 0 0}
+.dots{display:flex;justify-content:center;gap:16px;margin:6px 0}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);transition:background .15s,transform .15s}
+.dots i.on{background:var(--ink);transform:scale(1.05)}
+.dots.err{animation:shake .4s}
+.dots.err i{border-color:var(--coral)}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.msg{min-height:24px;text-align:center;font-weight:600;color:var(--coral)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;width:100%;margin:0 auto}
+.key{min-height:68px;border-radius:18px;border:1px solid var(--line);background:#fff;font-size:28px;font-weight:600;font-family:var(--sans);transition:background .12s,transform .08s}
+.key:active{transform:scale(.97);background:var(--bg-2)}
+.key.fn{font-size:15px;font-weight:600;color:var(--muted);background:transparent}
+.linkbtn{background:none;border:0;padding:8px;color:var(--accent-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;align-self:center}
+.hint{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;font-size:13.5px;color:var(--muted)}
+.hint b{color:var(--ink)}
+.hint .pins{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hint .pins button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;font-family:var(--mono)}
+
+.who{display:flex;align-items:center;gap:16px}
+.avatar{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-weight:700;font-size:22px;color:#fff;flex:none}
+.who b{display:block;font-size:24px;font-family:var(--display);font-weight:500;letter-spacing:-.01em}
+.who span{color:var(--muted)}
+.who .avatar{color:#fff}
+.state{border-radius:16px;padding:14px 16px;background:var(--bg-2);font-weight:600}
+.actions{display:grid;gap:10px}
+.act{min-height:64px;border-radius:18px;border:0;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.act svg{width:22px;height:22px}
+.act.in{background:var(--accent);color:#fff}
+.act.out{background:var(--ink);color:var(--paper)}
+.act.brk{background:var(--amber-soft);color:#5c3b06;border:1px solid #ecd2a3}
+.act.cancel{background:transparent;color:var(--muted);min-height:48px;font-size:16px;font-weight:600}
+.done{text-align:center;display:grid;gap:12px;justify-items:center}
+.done .tick{width:88px;height:88px;border-radius:50%;background:var(--accent);display:grid;place-items:center}
+.done .tick svg{width:44px;height:44px}
+.done h2{margin:0}
+.done p{margin:0;color:var(--muted)}
+.bar-timer{height:4px;background:var(--bg-2);border-radius:4px;overflow:hidden;width:100%;max-width:240px}
+.bar-timer i{display:block;height:100%;background:var(--accent);width:100%;transform-origin:left}
+@media (max-width:900px){.kiosk{grid-template-columns:1fr;min-height:0;gap:12px}.clockface{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:14px 18px;border-radius:20px}.clockface .kroster{display:none}.bigtime{font-size:44px}.bigdate{font-size:14px;margin-top:4px}.mini-board span{padding:6px 11px;font-size:13px}.padcard{padding:18px 16px;gap:12px}.key{min-height:60px}}
+
+/* board */
+.section-h{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 18px}
+.section-h h2{font-family:var(--display);font-weight:500;font-size:clamp(28px,3vw,42px);margin:0;letter-spacing:-.02em}
+.section-h p{margin:0;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.col{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.col h3{margin:2px 4px 12px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.col h3 em{font-style:normal;font-family:var(--mono);font-size:12px;background:var(--bg-2);border-radius:99px;padding:2px 9px}
+.person{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:14px;background:#fff;border:1px solid var(--line);margin-bottom:8px}
+.person .avatar{width:42px;height:42px;border-radius:13px;font-size:15px}
+.person b{display:block;font-weight:600;line-height:1.25}
+.person small{color:var(--muted);font-size:13.5px}
+.person .dur{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--ink);text-align:right;white-space:nowrap}
+.person .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:99px;margin-left:4px;vertical-align:1px}
+.tag.late{background:var(--coral-soft);color:#8a2a16}
+.tag.ot{background:var(--amber-soft);color:#6b4507}
+.empty{color:var(--muted);font-size:14px;padding:8px 6px}
+@media (max-width:1100px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cols{grid-template-columns:1fr}}
+
+/* manager */
+.gate{max-width:420px;margin:6vh auto;text-align:center}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.kpi small{display:block;color:var(--muted);font-size:13px;font-weight:600}
+.kpi b{display:block;font-family:var(--display);font-weight:500;font-size:34px;letter-spacing:-.02em;line-height:1.15;margin-top:4px}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi.warn{background:var(--amber-soft);border-color:#ecd2a3}
+.kpi.bad{background:var(--coral-soft);border-color:#f0b9ab}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi b{font-size:28px}}
+.alerts{display:grid;gap:8px;margin-bottom:22px}
+.alert{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--coral-soft);border:1px solid #f0b9ab;border-radius:14px;padding:12px 14px}
+.alert.amber{background:var(--amber-soft);border-color:#ecd2a3}
+.alert p{margin:0;flex:1;min-width:220px}
+.btn{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.dark{background:var(--ink);color:var(--paper)}
+.btn svg{width:16px;height:16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tablewrap{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--bg-2);position:sticky;top:0}
+thead th.today{color:var(--accent-ink)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#fff}
+td.today{background:rgba(12,122,111,.06)}
+td.missing{background:#fbe3dc}
+.miss-t{font-family:var(--sans);font-size:11.5px;font-weight:700;color:#8a2a16;text-transform:uppercase;letter-spacing:.04em}
+td .flag{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--coral);margin-left:6px;vertical-align:1px}
+td.live{color:var(--accent-ink);font-weight:700}
+tfoot td{font-weight:700;background:var(--bg-2)}
+.empcell{display:flex;align-items:center;gap:10px}
+.empcell .avatar{width:34px;height:34px;border-radius:10px;font-size:13px}
+.empcell small{display:block;color:var(--muted);font-size:12.5px}
+.otc{color:#8a5a0a;font-weight:700}
+
+/* schedule */
+.daypick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.daypick button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-weight:600;font-size:14.5px}
+.daypick button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.daypick button .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--coral);margin-left:7px;vertical-align:1px}
+.cover{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:clamp(14px,2vw,22px)}
+.cover-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:14px}
+.cover-head b{font-family:var(--display);font-weight:500;font-size:24px}
+.cover-head span{color:var(--muted);font-size:14.5px}
+.lane{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:8px}
+.lane > span{font-weight:600;font-size:14.5px}
+.lane > span small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.track{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;height:34px;border-radius:8px;overflow:hidden;background:var(--bg-2)}
+.track i{display:block;background:transparent}
+.track i.o{background:#e3ddd1}
+.track i.c1{background:#9fd3cb}
+.track i.c2{background:var(--accent)}
+.track i.gap{background:repeating-linear-gradient(-45deg,var(--coral) 0 4px,#f19a86 4px 8px)}
+.track .now{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.ticks{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;margin-top:2px}
+.ticks div{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.gaps{display:grid;gap:8px;margin-top:14px}
+.gaps p{margin:0;padding:10px 14px;border-radius:12px;background:var(--coral-soft);border:1px solid #f0b9ab;color:#5a1d10;font-size:14.5px}
+.gaps p.ok{background:var(--accent-soft);border-color:#b5dbd4;color:#0b4a43}
+table.sched{min-width:980px}
+table.sched td{text-align:left;vertical-align:top}
+table.sched th{text-align:left}
+.shift{display:inline-flex;flex-direction:column;gap:2px;padding:7px 10px;border-radius:10px;background:var(--bg-2);font-family:var(--mono);font-size:12.5px;line-height:1.25;min-width:118px}
+.shift small{font-family:var(--sans);font-size:12px;color:var(--muted)}
+.shift.ok{background:var(--accent-soft)}
+.shift.ok small{color:#0b4a43}
+.shift.late{background:var(--amber-soft)}
+.shift.late small{color:#6b4507}
+.shift.miss{background:var(--coral-soft)}
+.shift.miss small{color:#8a2a16}
+.shift.live{background:#fff;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.shift.live small{color:var(--accent-ink);font-weight:700}
+@media (max-width:640px){.lane,.ticks{grid-template-columns:1fr;gap:4px}.ticks > span{display:none}
+  .daypick{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1 * var(--pad));padding:2px var(--pad) 6px;scrollbar-width:none}.daypick button{flex:none}}
+
+/* timesheet cards on phones */
+.mcards{display:none;gap:10px}
+.mcard{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.mcard .avatar{width:42px;height:42px;border-radius:12px;font-size:15px}
+.mcard b{display:block;font-weight:600}
+.mcard small{color:var(--muted);font-size:13px}
+.mcard .hrs{text-align:right}
+.mcard .hrs strong{display:block;font-family:var(--display);font-weight:500;font-size:22px;line-height:1.1}
+.mcard .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.mcard .chips span{font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px}
+.mcard .c-ot{background:var(--amber-soft);color:#6b4507}
+.mcard .c-miss{background:var(--coral-soft);color:#8a2a16}
+.mtotal{display:flex;justify-content:space-between;padding:12px 16px;border-radius:14px;background:var(--bg-2);font-weight:700}
+@media (max-width:700px){.mcards{display:grid}#v-mgr .tablewrap.ts{display:none}}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(13,35,38,.45);z-index:80;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);z-index:90;transform:translateX(100%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.7,.1,1),visibility 0s .35s;display:flex;flex-direction:column}
+.drawer.on{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.7,.1,1);box-shadow:-30px 0 60px -30px rgba(0,0,0,.4)}
+.drawer header{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);background:var(--paper)}
+.drawer header h3{margin:0;font-family:var(--display);font-weight:500;font-size:24px}
+.drawer header small{color:var(--muted)}
+.drawer .x{margin-left:auto;border:0;background:var(--bg-2);width:40px;height:40px;border-radius:50%;font-size:20px;line-height:1}
+.drawer .body{padding:18px 20px;overflow:auto;flex:1}
+.day{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.day h4{margin:0 0 10px;display:flex;justify-content:space-between;font-size:15.5px}
+.day h4 span{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--muted)}
+.punch{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.punch:first-of-type{border-top:0}
+.punch .type{font-weight:600;font-size:14.5px}
+.punch input[type=time]{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;font-family:var(--mono);font-size:14px;width:100%;max-width:150px}
+.punch .audit{font-size:12px;color:#8a5a0a;grid-column:2 / -1}
+.day .missing{background:var(--coral-soft);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600;color:#8a2a16;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.drawer footer{padding:14px 20px;border-top:1px solid var(--line);background:var(--paper);display:grid;gap:10px}
+.drawer footer label{font-weight:600;font-size:14px}
+.drawer select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;width:100%}
+.drawer .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .25s,transform .25s;z-index:120;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+footer.page{max-width:1400px;margin:0 auto;padding:0 var(--pad) 30px;color:var(--muted);font-size:13.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="2" width="10" height="28" rx="3.5" fill="#2bb3a3"/><rect x="2" y="11" width="28" height="10" rx="3.5" fill="#e3b17f"/><rect x="11" y="11" width="10" height="10" fill="#f6ede1"/></svg>
+      <span><b>Evolve Time Clock</b><small>Evolve Medical Center · Dix Ave</small></span>
+    </div>
+    <span class="simchip" id="simchip" hidden></span>
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button class="tab" role="tab" id="t-kiosk" aria-controls="v-kiosk" aria-selected="true">Clock in</button>
+      <button class="tab" role="tab" id="t-board" aria-controls="v-board" aria-selected="false">Who's in</button>
+      <button class="tab" role="tab" id="t-sched" aria-controls="v-sched" aria-selected="false">Schedule</button>
+      <button class="tab" role="tab" id="t-mgr" aria-controls="v-mgr" aria-selected="false">Manager</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- KIOSK -->
+  <section class="view" id="v-kiosk" role="tabpanel" aria-labelledby="t-kiosk">
+    <div class="kiosk">
+      <div class="clockface">
+        <div>
+          <div class="bigtime num" id="bigtime" aria-live="off">--:--</div>
+          <div class="bigdate" id="bigdate"></div>
+        </div>
+        <div class="kroster" id="kRoster" aria-label="Today's roster"></div>
+        <div class="mini-board" id="miniBoard" aria-label="Staff right now"></div>
+      </div>
+      <div class="padcard" id="padcard" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- BOARD -->
+  <section class="view" id="v-board" role="tabpanel" aria-labelledby="t-board" hidden>
+    <div class="section-h">
+      <h2>Who's in right now</h2>
+      <p id="boardSub"></p>
+    </div>
+    <div class="cols" id="cols"></div>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section class="view" id="v-sched" role="tabpanel" aria-labelledby="t-sched" hidden>
+    <div class="section-h">
+      <div>
+        <p class="mono" style="margin:0 0 6px;color:var(--accent-ink)" id="schedWeek"></p>
+        <h2>Schedule &amp; coverage</h2>
+      </div>
+      <p>Is someone from every role on the floor for every open hour?</p>
+    </div>
+    <div class="daypick" id="daypick" role="group" aria-label="Pick a day"></div>
+    <div class="cover" id="cover"></div>
+    <div class="section-h" style="margin-top:28px"><h2 style="font-size:clamp(22px,2.2vw,30px)">The week</h2><p>Scheduled shifts, with what actually happened on past days.</p></div>
+    <div class="tablewrap"><table class="sched" aria-label="Weekly schedule"><thead id="sthead"></thead><tbody id="stbody"></tbody></table></div>
+  </section>
+
+  <!-- MANAGER -->
+  <section class="view" id="v-mgr" role="tabpanel" aria-labelledby="t-mgr" hidden>
+    <div id="mgrGate" class="gate"></div>
+    <div id="mgr" hidden>
+      <div class="section-h">
+        <div>
+          <p class="mono" style="margin:0 0 6px;color:var(--accent-ink)">Manager · <span id="weekLabel"></span></p>
+          <h2>This week at a glance</h2>
+        </div>
+        <div class="toolbar">
+          <button class="btn" type="button" id="lockMgr">Lock</button>
+          <button class="btn primary" type="button" id="exportCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export timesheet (CSV)</button>
+        </div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="alerts" id="alerts"></div>
+      <div class="section-h" style="margin-top:6px"><h2 style="font-size:clamp(22px,2.2vw,30px)">Timesheet</h2><p>Hours as decimals (7.50 = 7h 30m). Tap a row to see punches or fix a missed one.</p></div>
+      <div class="mcards" id="mcards"></div>
+      <div class="tablewrap ts"><table aria-label="Weekly timesheet"><thead id="thead"></thead><tbody id="tbody"></tbody><tfoot id="tfoot"></tfoot></table></div>
+    </div>
+  </section>
+</main>
+
+<footer class="page"><span>Evolve Medical Center staff time clock.</span></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <header><div><h3 id="drawerTitle"></h3><small id="drawerSub"></small></div><button class="x" type="button" id="drawerClose" aria-label="Close">×</button></header>
+  <div class="body" id="drawerBody"></div>
+  <footer>
+    <label for="reason">Reason for any change (saved to the audit log)</label>
+    <select id="reason"><option value="">Choose a reason…</option><option>Forgot to punch</option><option>Punched at the wrong time</option><option>Kiosk was down</option><option>Approved schedule change</option></select>
+    <div class="row"><button class="btn" type="button" id="drawerCancel">Cancel</button><button class="btn dark" type="button" id="drawerSave">Save changes</button></div>
+  </footer>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Sample staff. Every name, PIN and rate is invented for the demo.
+const STAFF = [
+  { id:'dw', name:'Dana Whitfield', role:'Office Manager',       group:'desk', pin:'1001', rate:31.00, color:'#0c7a6f', sched:{1:['08:30','16:30'],2:['08:30','16:30'],3:['08:30','16:30'],4:['08:30','16:30'],5:['08:30','16:30']} },
+  { id:'mb', name:'Marcus Bell',    role:'Medical Assistant',    group:'ma', pin:'1002', rate:19.50, color:'#2f6f9f', sched:{1:['08:45','18:15'],2:['08:45','18:15'],3:['08:45','18:15'],4:['08:45','18:15'],5:['08:45','18:15']} },
+  { id:'pr', name:'Priya Raman',    role:'Nurse Practitioner',   group:'provider', pin:'1003', rate:58.00, color:'#7a4fa0', sched:{1:['08:45','18:15'],2:['08:45','18:15'],4:['08:45','18:15'],5:['08:45','18:15']} },
+  { id:'to', name:'Tomás Ortega',   role:'Front Desk',           group:'desk', pin:'1004', rate:17.75, color:'#b8572f', sched:{1:['08:45','16:45'],2:['08:45','16:45'],3:['08:45','16:45'],4:['08:45','16:45'],5:['08:45','16:45'],6:['09:45','17:15']} },
+  { id:'lh', name:'Leila Haddad',   role:'Medical Assistant',    group:'ma', pin:'1005', rate:19.00, color:'#a33b5c', sched:{2:['09:00','17:30'],3:['09:00','17:30'],4:['09:00','17:30'],5:['09:00','17:30'],6:['09:45','17:15']} },
+  { id:'jp', name:'Jordan Price',   role:'Lab Tech',             group:'lab', pin:'1006', rate:22.50, color:'#3f7d3a', sched:{1:['09:00','17:00'],2:['09:00','17:00'],3:['09:00','17:00'],4:['09:00','17:00'],5:['09:00','17:00']} },
+  { id:'ac', name:'Aisha Coleman',  role:'Front Desk (part-time)', group:'desk', pin:'1007', rate:16.50, color:'#8a6d1f', sched:{1:['14:00','18:15'],2:['14:00','18:15'],3:['14:00','18:15'],4:['14:00','18:15'],5:['14:00','18:15'],6:['13:00','17:15']} },
+  { id:'bk', name:'Ben Kowalski',   role:'Medical Assistant',    group:'ma', pin:'1008', rate:19.00, color:'#4b5d9a', sched:{1:['08:45','18:15'],2:['08:45','18:15'],4:['08:45','18:15']} },
+  { id:'eb', name:'Dr. Elena Brooks', role:'Physician',            group:'provider', pin:'1009', rate:95.00, color:'#2a5d68', sched:{3:['08:45','18:15'],6:['11:00','17:15']} }
+];
+const MANAGER_PIN = '9999';
+// Clinic open hours (from the clinic's public listings) and who must be on the floor while open.
+const OPEN = { 1:['09:00','18:00'], 2:['09:00','18:00'], 3:['09:00','18:00'], 4:['09:00','18:00'], 5:['09:00','18:00'], 6:['10:00','17:00'] };
+const GROUPS = [
+  { id:'provider', label:'Provider', need:1 },
+  { id:'ma',       label:'Medical assistant', need:1 },
+  { id:'desk',     label:'Front desk', need:1 },
+  { id:'lab',      label:'Lab', need:0 }
+];
+const OT_LIMIT = 40;
+const LATE_GRACE = 7; // minutes
+</script>
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const KEY = 'evolve-timeclock-demo-v2';
+const MIN = 60000, HOUR = 3600000, DAY = 86400000;
+const byId = Object.fromEntries(STAFF.map(s => [s.id, s]));
+const initials = n => n.split(/\s+/).map(w => w[0]).slice(0, 2).join('');
+
+/* ---------- demo clock ----------
+   During clinic hours the demo uses the real time. Outside them it plays a sample
+   late morning on today's date (Sunday plays Saturday), so there is always a shift to look at. */
+function pickOffset() {
+  const d = new Date(), day = d.getDay(), m = d.getHours() * 60 + d.getMinutes();
+  const open = day >= 1 && day <= 5 ? [9 * 60 + 30, 18 * 60] : day === 6 ? [10 * 60 + 30, 17 * 60] : null;
+  if (open && m >= open[0] && m < open[1]) return 0;
+  const s = new Date(d); if (day === 0) s.setDate(s.getDate() - 1);
+  s.setHours(11, 24, 0, 0);
+  return s - d;
+}
+const OFFSET = pickOffset();
+const SIM = OFFSET !== 0;
+const now = () => Date.now() + OFFSET;
+if (SIM) { const c = $('#simchip'); c.hidden = false; c.title = 'Outside clinic hours'; }
+
+const dayStart = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; };
+const weekStart = t => { const d = new Date(dayStart(t)); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return +d; };
+const at = (base, hhmm) => { const [h, m] = hhmm.split(':').map(Number); const d = new Date(base); d.setHours(h, m, 0, 0); return +d; };
+const fmtT = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(' AM', ' am').replace(' PM', ' pm');
+const fmtD = (t, o = { weekday: 'long', month: 'long', day: 'numeric' }) => new Date(t).toLocaleDateString([], o);
+const fmtH = ms => { const m = Math.max(0, Math.round(ms / MIN)); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
+const dec = ms => (ms / HOUR).toFixed(2);
+const money = n => n.toLocaleString([], { style: 'currency', currency: 'USD' });
+
+/* ---------- seeded sample data ---------- */
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// Today is scripted so the board always has something to show: [in, breakStart, breakEnd, out] offsets in minutes from the shift start.
+const TODAY_SCRIPT = {
+  dw: { in: -13, brk: [225, 255] },
+  mb: { in: -4,  brk: [240, 270] },
+  pr: { in: -2,  brk: [255, 285] },
+  to: { in: -9,  brk: [270, 300] },
+  lh: { in: 14,  brk: [300, 330] },   // late arrival
+  jp: { in: 0,   brk: [125, 155] },
+  ac: { in: -6,  brk: null },
+  bk: { in: -3,  brk: [240, 270] },
+  eb: { in: -5,  brk: [270, 300] }
+};
+function seed() {
+  const n = now(), today = dayStart(n), ws = weekStart(n), punches = [];
+  const r = rng(Math.floor(ws / DAY));
+  let id = 1;
+  const add = (emp, type, t, extra) => { if (t <= n) punches.push({ id: id++, emp, type, t, ...extra }); };
+  for (let d = ws; d <= today; d += DAY) {
+    const dow = new Date(d).getDay();
+    STAFF.forEach(s => {
+      const sh = s.sched[dow]; if (!sh) return;
+      const start = at(d, sh[0]), end = at(d, sh[1]);
+      if (d === today) {
+        const sc = TODAY_SCRIPT[s.id];
+        add(s.id, 'in', start + sc.in * MIN);
+        if (sc.brk) { add(s.id, 'break', start + sc.brk[0] * MIN); add(s.id, 'back', start + sc.brk[1] * MIN); }
+        add(s.id, 'out', end + 4 * MIN);
+        return;
+      }
+      const tin = start + Math.round((r() * 20 - 14)) * MIN;
+      const late = r() < 0.08 ? Math.round(9 + r() * 12) * MIN : 0;
+      add(s.id, 'in', tin + late);
+      if (end - start > 6 * HOUR) { const b = start + Math.round(200 + r() * 120) * MIN; add(s.id, 'break', b); add(s.id, 'back', b + Math.round(28 + r() * 6) * MIN); }
+      // Ben forgets to clock out on the first day of the week he works: shows the "missed punch" fix flow.
+      const missed = s.id === 'bk' && d === ws;
+      if (!missed) add(s.id, 'out', end + Math.round(r() * 22 - 4) * MIN);
+    });
+  }
+  return { v: 1, day: today, sim: SIM, punches, nextId: id, audit: [] };
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && s.v === 1 && s.day === dayStart(now()) && s.sim === SIM) return s;
+  } catch (_) {}
+  return seed();
+}
+let DB = load();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (_) {} };
+save();
+
+/* ---------- time math ---------- */
+const punchesFor = (emp, from, to) => DB.punches.filter(p => p.emp === emp && p.t >= from && p.t < to).sort((a, b) => a.t - b.t);
+// Worked time for one employee on one day. An open shift counts up to "now" only if it is today.
+function dayWork(emp, d) {
+  const ps = punchesFor(emp, d, d + DAY), isToday = d === dayStart(now());
+  let work = 0, brk = 0, inAt = null, brAt = null, missing = false;
+  for (const p of ps) {
+    if (p.type === 'in') { inAt = p.t; }
+    else if (p.type === 'break' && inAt != null) { work += p.t - inAt; inAt = null; brAt = p.t; }
+    else if (p.type === 'back') { if (brAt != null) brk += p.t - brAt; brAt = null; inAt = p.t; }
+    else if (p.type === 'out' && inAt != null) { work += p.t - inAt; inAt = null; }
+  }
+  if (inAt != null) { if (isToday) work += now() - inAt; else missing = true; }
+  if (brAt != null && !isToday) missing = true;
+  if (brAt != null && isToday) brk += now() - brAt;
+  return { work: missing ? 0 : work, live: isToday && (inAt != null || brAt != null), brk, missing, ps };
+}
+function status(emp) {
+  const t = dayStart(now()), ps = punchesFor(emp, t, t + DAY), last = ps[ps.length - 1];
+  const first = ps.find(p => p.type === 'in');
+  const s = byId[emp], sh = s.sched[new Date(t).getDay()];
+  const late = first && sh ? (first.t - at(t, sh[0])) / MIN > LATE_GRACE : false;
+  if (!last) return { state: sh && at(t, sh[0]) > now() ? 'later' : sh ? 'missing' : 'off', sh, late: false };
+  if (last.type === 'out') return { state: 'done', since: last.t, first: first && first.t, sh, late };
+  if (last.type === 'break') return { state: 'break', since: last.t, first: first && first.t, sh, late };
+  return { state: 'in', since: first ? first.t : last.t, last: last.t, sh, late };
+}
+function weekFor(emp) {
+  const ws = weekStart(now()), days = [];
+  for (let i = 0; i < 7; i++) days.push(dayWork(emp, ws + i * DAY));
+  const total = days.reduce((a, d) => a + d.work, 0);
+  // remaining scheduled time this week (after now) for the overtime forecast
+  let remaining = 0; const n = now();
+  for (let i = 0; i < 7; i++) {
+    const d = ws + i * DAY, sh = byId[emp].sched[new Date(d).getDay()]; if (!sh) continue;
+    const a = Math.max(at(d, sh[0]), n), b = at(d, sh[1]) - 30 * MIN;
+    if (b > a) remaining += b - a;
+  }
+  const reg = Math.min(total, OT_LIMIT * HOUR), ot = Math.max(0, total - OT_LIMIT * HOUR);
+  // gross is computed from the same 2-decimal hours the timesheet shows, so every screen agrees
+  const h2 = ms => Math.round(ms / HOUR * 100) / 100;
+  const pay = Math.round(byId[emp].rate * (h2(reg) + h2(ot) * 1.5) * 100) / 100;
+  return { days, total, reg, ot, projected: total + remaining, pay };
+}
+
+/* ---------- toast ---------- */
+let tt; function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ---------- tabs ---------- */
+const tabs = $$('.tab');
+function show(id) {
+  tabs.forEach(t => { const on = t.id === 't-' + id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+  $$('.view').forEach(v => v.hidden = v.id !== 'v-' + id);
+  if (id !== 'kiosk' && !kioskEmp) { pin = ''; renderPad(); }
+  if (id !== 'mgr' && !mgrOpen) { gatePin = ''; renderGate(); }
+  renderAll();
+  try { history.replaceState(null, '', '#' + id); } catch (_) {}
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => show(t.id.slice(2)));
+  t.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { const n = tabs[(i + k + tabs.length) % tabs.length]; n.focus(); show(n.id.slice(2)); } });
+});
+
+/* ---------- kiosk ---------- */
+let pin = '', kioskEmp = null, resetTimer = null;
+const avatar = s => `<span class="avatar" style="background:${s.color}" aria-hidden="true">${esc(initials(s.name))}</span>`;
+function greet() { const h = new Date(now()).getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
+let errTimer = null;
+function renderPad(err) {
+  kioskEmp = null;
+  clearTimeout(errTimer);
+  if (err) errTimer = setTimeout(() => { if (!kioskEmp && !pin) renderPad(); }, 4000);
+  $('#padcard').innerHTML = `
+    <h2>Enter your PIN</h2>
+    <p class="sub">Clock in, start a break or clock out.</p>
+    <div class="dots${err ? ' err' : ''}" aria-hidden="true">${[0,1,2,3].map(i => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('')}</div>
+    <p class="sr" aria-live="polite">${pin.length} of 4 digits entered</p>
+    <div class="msg">${err ? esc(err) : ''}</div>
+    <div class="keys">
+      ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="key" type="button" data-k="${n}">${n}</button>`).join('')}
+      <button class="key fn" type="button" data-k="clear">Clear</button>
+      <button class="key" type="button" data-k="0">0</button>
+      <button class="key fn" type="button" data-k="back" aria-label="Delete last digit">⌫</button>
+    </div>
+    <div class="hint"><b>Staff</b>: tap a name to fill in their PIN.
+      <div class="pins">${STAFF.map(s => `<button type="button" data-pin="${s.pin}">${esc(s.name.split(' ')[0])} · ${s.pin}</button>`).join('')}</div>
+    </div>`;
+  $$('#padcard [data-k]').forEach(b => b.addEventListener('click', () => key(b.dataset.k)));
+  $$('#padcard [data-pin]').forEach(b => b.addEventListener('click', () => { pin = b.dataset.pin; renderPad(); setTimeout(submitPin, 220); }));
+}
+function key(k) {
+  if (kioskEmp) return;
+  if (k === 'clear') pin = ''; else if (k === 'back') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
+  renderPad();
+  if (pin.length === 4) setTimeout(submitPin, 160);
+}
+function submitPin() {
+  const s = STAFF.find(x => x.pin === pin); pin = '';
+  if (!s) { renderPad('That PIN isn’t on file. Try again.'); return; }
+  renderEmp(s);
+}
+function renderEmp(s) {
+  kioskEmp = s; const st = status(s.id), n = now();
+  const line = {
+    in: `On shift since ${fmtT(st.since)} · ${fmtH(dayWork(s.id, dayStart(n)).work)} worked today`,
+    break: `On break since ${fmtT(st.since)} · ${fmtH(n - st.since)}`,
+    done: `Clocked out at ${fmtT(st.since)}. Coming back in?`,
+    later: `Scheduled today ${st.sh ? fmtT(at(dayStart(n), st.sh[0])) + ' – ' + fmtT(at(dayStart(n), st.sh[1])) : ''}`,
+    missing: `Scheduled from ${st.sh ? fmtT(at(dayStart(n), st.sh[0])) : ''}. Not clocked in yet.`,
+    off: 'Not on the schedule today.'
+  }[st.state];
+  const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const btns = st.state === 'in'
+    ? `<button class="act brk" data-a="break">${ico('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/>')}Start break</button>
+       <button class="act out" data-a="out">${ico('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>')}Clock out</button>`
+    : st.state === 'break'
+    ? `<button class="act in" data-a="back">${ico('<path d="M5 12l5 5L19 7"/>')}End break</button>`
+    : `<button class="act in" data-a="in">${ico('<path d="M9 4H5v16h4M14 8l4 4-4 4M18 12H8"/>')}Clock in</button>`;
+  $('#padcard').innerHTML = `
+    <div class="who">${avatar(s)}<div><b>${greet()}, ${esc(s.name.split(' ')[0])}</b><span>${esc(s.role)}</span></div></div>
+    <div class="state">${esc(line)}</div>
+    <div class="actions">${btns}<button class="act cancel" data-a="cancel">Not you? Go back</button></div>`;
+  $$('#padcard [data-a]').forEach(b => b.addEventListener('click', () => act(s, b.dataset.a)));
+  const first = $('#padcard .act'); first && first.focus({ preventScroll: true });
+  clearTimeout(resetTimer); resetTimer = setTimeout(() => { pin = ''; renderPad(); }, 20000);
+}
+function act(s, a) {
+  clearTimeout(resetTimer);
+  if (a === 'cancel') { pin = ''; renderPad(); return; }
+  const t = now();
+  DB.punches.push({ id: DB.nextId++, emp: s.id, type: a, t }); save();
+  const words = { in: 'Clocked in', out: 'Clocked out', break: 'Break started', back: 'Back from break' }[a];
+  const extra = a === 'out' ? `${fmtH(dayWork(s.id, dayStart(t)).work)} worked today. Have a good night.` : a === 'break' ? 'Enjoy it. Tap your PIN again when you’re back.' : 'Have a good shift.';
+  $('#padcard').innerHTML = `
+    <div class="done">
+      <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>${esc(words)} at ${esc(fmtT(t))}</h2>
+      <p>${esc(s.name)} · ${esc(extra)}</p>
+      <div class="bar-timer" aria-hidden="true"><i id="rt"></i></div>
+      <button class="btn" type="button" id="doneBack">Done</button>
+    </div>`;
+  const rt = $('#rt'); if (rt.animate) rt.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 4000, fill: 'forwards' });
+  $('#doneBack').addEventListener('click', () => { clearTimeout(resetTimer); renderPad(); });
+  resetTimer = setTimeout(renderPad, 4000);
+  renderAll(true);
+}
+addEventListener('keydown', e => {
+  if ($('#v-kiosk').hidden || kioskEmp || $('#drawer').classList.contains('on')) return;
+  if (e.target.closest('input,select,textarea')) return;
+  if (/^[0-9]$/.test(e.key)) key(e.key); else if (e.key === 'Backspace') key('back'); else if (e.key === 'Escape') key('clear');
+});
+
+function renderClock() {
+  const n = now();
+  const s = fmtT(n).split(' ');
+  $('#bigtime').innerHTML = `${esc(s[0])}<span>${esc(s[1] || '')}</span>`;
+  $('#bigdate').textContent = fmtD(n);
+  if (SIM) $('#simchip').textContent = `Clock · ${fmtT(n)}`;
+}
+function renderRoster() {
+  const n = now(), today = dayStart(n), dow = new Date(today).getDay();
+  const rows = STAFF.filter(s => s.sched[dow] || punchesFor(s.id, today, today + DAY).length).map(s => {
+    const st = status(s.id);
+    const txt = st.state === 'in' ? `In · ${fmtT(st.since)}` : st.state === 'break' ? `Break · ${fmtH(n - st.since)}` : st.state === 'done' ? `Out · ${fmtT(st.since)}` : st.state === 'missing' ? 'Not in yet' : `Starts ${fmtT(at(today, st.sh[0]))}`;
+    return `<div class="krow">${avatar(s)}<b>${esc(s.name)}</b><span class="st-${st.state}">${esc(txt)}</span></div>`;
+  });
+  $('#kRoster').innerHTML = `<h3>Today's roster</h3>` + (rows.join('') || '<p class="empty" style="color:var(--on-deep-muted)">Nobody scheduled today.</p>');
+}
+function setBarTop() {
+  const bar = $('.bar'), t = $('.tabs');
+  document.documentElement.style.setProperty('--barTop', innerWidth <= 720 ? -(t.offsetTop - 8) + 'px' : '0px');
+}
+addEventListener('resize', setBarTop);
+function renderMini() {
+  const c = { in: 0, break: 0 }; STAFF.forEach(s => { const st = status(s.id).state; if (c[st] != null) c[st]++; });
+  $('#miniBoard').innerHTML = `<span><i style="background:#2bd38f"></i>${c.in} on shift</span><span><i style="background:#f0b44c"></i>${c.break} on break</span>`;
+}
+
+/* ---------- board ---------- */
+function renderBoard() {
+  const n = now(), groups = { in: [], break: [], later: [], done: [] };
+  STAFF.forEach(s => {
+    const st = status(s.id), wk = weekFor(s.id);
+    const otTag = wk.projected > OT_LIMIT * HOUR ? '<span class="tag ot">OT watch</span>' : '';
+    const lateTag = st.late ? '<span class="tag late">Late</span>' : '';
+    const g = st.state === 'missing' ? 'later' : st.state === 'off' ? 'done' : st.state;
+    const worked = fmtH(dayWork(s.id, dayStart(n)).work);
+    const [sub, dur] = {
+      in: [`In since ${fmtT(st.since)}`, worked],
+      break: [`On break since ${fmtT(st.since)}`, fmtH(n - st.since)],
+      later: [st.sh ? `${st.state === 'missing' ? 'Was due ' : 'Starts '}${fmtT(at(dayStart(n), st.sh[0]))}` : '', ''],
+      done: st.state === 'off' ? ['Off today', ''] : [`Out at ${fmtT(st.since)}`, worked]
+    }[st.state === 'missing' ? 'later' : st.state === 'off' ? 'done' : st.state];
+    groups[g].push(`<div class="person">${avatar(s)}<div><b>${esc(s.name)}${lateTag}${otTag}</b><small>${esc(s.role)} · ${esc(sub)}</small></div><span class="dur">${esc(dur)}</span></div>`);
+  });
+  const col = (k, title) => `<div class="col"><h3>${title}<em>${groups[k].length}</em></h3>${groups[k].join('') || '<p class="empty">Nobody right now.</p>'}</div>`;
+  $('#cols').innerHTML = col('in', 'On shift') + col('break', 'On break') + col('later', 'Not in yet') + col('done', 'Out / off today');
+  $('#boardSub').textContent = `${fmtD(n)} · updated ${fmtT(n)}`;
+}
+
+/* ---------- schedule & coverage ---------- */
+const hmm = x => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
+const short = x => { const m = hmm(x), h = Math.floor(m / 60) % 12 || 12; return `${h}:${String(m % 60).padStart(2, '0')}`; };
+const clock = m => { let h = Math.floor(m / 60); const mm = m % 60, ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}${mm ? ':' + String(mm).padStart(2, '0') : ''} ${ap}`; };
+const AX0 = 8 * 60, AX1 = 19 * 60, SLOT = 15, NSLOT = (AX1 - AX0) / SLOT;
+let schedDay = null;
+function coverage(dow) {
+  const open = OPEN[dow], o0 = open ? hmm(open[0]) : 0, o1 = open ? hmm(open[1]) : 0;
+  const lanes = GROUPS.map(g => {
+    const people = STAFF.filter(s => s.group === g.id);
+    const slots = [];
+    for (let i = 0; i < NSLOT; i++) {
+      const m = AX0 + i * SLOT;
+      const n = people.filter(s => { const sh = s.sched[dow]; return sh && m >= hmm(sh[0]) && m < hmm(sh[1]); }).length;
+      slots.push({ m, n, open: !!open && m >= o0 && m < o1 });
+    }
+    const gaps = [];
+    if (g.need) slots.forEach(sl => {
+      if (sl.open && sl.n < g.need) { const last = gaps[gaps.length - 1]; if (last && last[1] === sl.m) last[1] = sl.m + SLOT; else gaps.push([sl.m, sl.m + SLOT]); }
+    });
+    return { g, people, slots, gaps };
+  });
+  return { open, lanes, gaps: lanes.flatMap(l => l.gaps.map(r => ({ g: l.g, r }))) };
+}
+function renderSched() {
+  const n = now(), ws = weekStart(n), today = dayStart(n), ti = (new Date(today).getDay() + 6) % 7;
+  if (schedDay == null) schedDay = ti;
+  $('#schedWeek').textContent = `Week of ${fmtD(ws, { month: 'short', day: 'numeric' })} – ${fmtD(ws + 6 * DAY, { month: 'short', day: 'numeric' })}`;
+  $('#daypick').innerHTML = [0,1,2,3,4,5,6].map(i => {
+    const d = ws + i * DAY, dow = new Date(d).getDay(), gaps = coverage(dow).gaps.length;
+    return `<button type="button" data-day="${i}" aria-pressed="${i === schedDay}">${esc(fmtD(d, { weekday: 'short', day: 'numeric' }))}${i === ti ? ' · Today' : ''}${gaps ? '<span class="dot" role="img" aria-label="has coverage gaps"></span>' : ''}</button>`;
+  }).join('');
+  $$('#daypick [data-day]').forEach(b => b.addEventListener('click', () => { schedDay = +b.dataset.day; renderSched(); const nb = $(`#daypick [data-day="${schedDay}"]`); nb && nb.focus({ preventScroll: true }); }));
+
+  const d = ws + schedDay * DAY, dow = new Date(d).getDay(), cv = coverage(dow);
+  const nowM = new Date(n).getHours() * 60 + new Date(n).getMinutes();
+  const nowLine = d === today && nowM >= AX0 && nowM < AX1 ? `<span class="now" style="left:${((nowM - AX0) / (AX1 - AX0)) * 100}%" aria-hidden="true"></span>` : '';
+  const head = `<div class="cover-head"><b>${esc(fmtD(d))}</b><span>${cv.open ? `Open ${clock(hmm(cv.open[0]))} – ${clock(hmm(cv.open[1]))} · planned shifts` : 'Clinic closed'}</span></div>`;
+  if (!cv.open) { $('#cover').innerHTML = head + '<div class="gaps"><p class="ok">Closed on Sundays. Nobody is scheduled.</p></div>'; }
+  else {
+    const lanes = cv.lanes.map(l => `<div class="lane"><span>${esc(l.g.label)}<small>${l.people.filter(s => s.sched[dow]).map(s => esc(s.name.replace('Dr. ', '').split(' ')[0])).join(', ') || 'Nobody scheduled'}</small></span>
+      <div class="track" role="img" aria-label="${esc(l.g.label)} coverage${l.gaps.length ? ', with gaps' : ''}">${l.slots.map(sl => `<i class="${sl.n >= 2 ? 'c2' : sl.n === 1 ? 'c1' : sl.open && l.g.need ? 'gap' : sl.open ? 'o' : ''}"></i>`).join('')}${nowLine}</div></div>`).join('');
+    const ticks = `<div class="ticks"><span></span><div>${[8,10,12,14,16,18].map(h => `<span>${clock(h * 60)}</span>`).join('')}<span>7 pm</span></div></div>`;
+    const gaps = cv.gaps.length
+      ? cv.gaps.map(x => `<p><b>No ${esc(x.g.label.toLowerCase())}</b> on the floor ${clock(x.r[0])} – ${clock(x.r[1])} while the clinic is open.</p>`).join('')
+      : '<p class="ok">Every open hour has a provider, a medical assistant and the front desk covered.</p>';
+    $('#cover').innerHTML = head + lanes + ticks + `<div class="legend"><span><i style="background:#9fd3cb"></i>1 person</span><span><i style="background:var(--accent)"></i>2 or more</span><span><i style="background:repeating-linear-gradient(-45deg,var(--coral) 0 4px,#f19a86 4px 8px)"></i>Gap while open</span><span><i style="background:#e3ddd1"></i>Open, nobody needed</span></div><div class="gaps">${gaps}</div>`;
+  }
+
+  $('#sthead').innerHTML = `<tr><th scope="col">Staff</th>${[0,1,2,3,4,5,6].map(i => `<th scope="col" class="${i === ti ? 'today' : ''}">${esc(fmtD(ws + i * DAY, { weekday: 'short', day: 'numeric' }))}</th>`).join('')}</tr>`;
+  $('#stbody').innerHTML = STAFF.map(s => `<tr><td><div class="empcell">${avatar(s)}<div>${esc(s.name)}<small>${esc(s.role)}</small></div></div></td>${[0,1,2,3,4,5,6].map(i => {
+    const day = ws + i * DAY, dw = new Date(day).getDay(), sh = s.sched[dw], w = dayWork(s.id, day);
+    const firstIn = w.ps.find(p => p.type === 'in');
+    const td = i === ti ? 'today' : '';
+    if (!sh) return `<td class="${td}">${w.ps.length ? `<span class="shift"><span>Unscheduled</span><small>${dec(w.work)}h worked</small></span>` : '<span style="color:var(--muted)">–</span>'}</td>`;
+    const label = `${short(sh[0])}–${short(sh[1])}`;
+    let cls = '', note = '';
+    if (day < today) {
+      if (w.missing) { cls = 'miss'; note = 'Missed punch'; }
+      else if (!firstIn) { cls = 'miss'; note = 'No-show'; }
+      else if ((firstIn.t - at(day, sh[0])) / MIN > LATE_GRACE) { cls = 'late'; note = `Late · ${dec(w.work)}h`; }
+      else { cls = 'ok'; note = `Worked ${dec(w.work)}h`; }
+    } else if (day === today) {
+      const st = status(s.id);
+      if (st.state === 'in' || st.state === 'break') { cls = 'live'; note = st.state === 'break' ? 'On break now' : 'On shift now'; }
+      else if (st.state === 'done') { cls = 'ok'; note = `Worked ${dec(w.work)}h`; }
+      else if (st.state === 'missing') { cls = 'late'; note = 'Not in yet'; }
+      else note = 'Later today';
+    }
+    return `<td class="${td}"><span class="shift ${cls}"><span>${label}</span>${note ? `<small>${esc(note)}</small>` : ''}</span></td>`;
+  }).join('')}</tr>`).join('');
+}
+
+/* ---------- manager ---------- */
+let mgrOpen = false, gatePin = '';
+function renderGate(err) {
+  $('#mgrGate').hidden = mgrOpen; $('#mgr').hidden = !mgrOpen;
+  if (mgrOpen) return;
+  $('#mgrGate').innerHTML = `
+    <div class="padcard" style="border-radius:24px">
+      <h2>Manager access</h2>
+      <p class="sub">Timesheets, overtime and punch fixes. Manager PIN required.</p>
+      <div class="dots${err ? ' err' : ''}" aria-hidden="true">${[0,1,2,3].map(i => `<i class="${i < gatePin.length ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="msg">${err ? 'Wrong manager PIN.' : ''}</div>
+      <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n => `<button class="key" type="button" data-g="${n}">${n}</button>`).join('')}<button class="key fn" type="button" data-g="clear">Clear</button><button class="key" type="button" data-g="0">0</button><button class="key fn" type="button" data-g="back" aria-label="Delete last digit">⌫</button></div>
+      <button class="linkbtn" type="button" data-g="fill">Fill manager PIN</button>
+    </div>`;
+  $$('#mgrGate [data-g]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.g;
+    if (k === 'clear') gatePin = ''; else if (k === 'back') gatePin = gatePin.slice(0, -1); else if (k === 'fill') gatePin = MANAGER_PIN; else if (gatePin.length < 4) gatePin += k;
+    if (gatePin.length === 4) { const ok = gatePin === MANAGER_PIN; gatePin = ''; if (ok) { mgrOpen = true; renderGate(); renderMgr(); return; } renderGate(true); return; }
+    renderGate();
+  }));
+}
+$('#lockMgr').addEventListener('click', () => { mgrOpen = false; renderGate(); });
+
+function renderMgr() {
+  if (!mgrOpen) return;
+  const n = now(), today = dayStart(n), ws = weekStart(n);
+  const weeks = STAFF.map(s => ({ s, w: weekFor(s.id), st: status(s.id) }));
+  $('#weekLabel').textContent = `Week of ${fmtD(ws, { month: 'short', day: 'numeric' })} – ${fmtD(ws + 6 * DAY, { month: 'short', day: 'numeric' })}`;
+  const onShift = weeks.filter(x => x.st.state === 'in').length, onBreak = weeks.filter(x => x.st.state === 'break').length;
+  const todayMs = weeks.reduce((a, x) => a + x.w.days[(new Date(today).getDay() + 6) % 7].work, 0);
+  const late = weeks.filter(x => x.st.late);
+  const weekMs = weeks.reduce((a, x) => a + x.w.total, 0);
+  const otWatch = weeks.filter(x => x.w.projected > OT_LIMIT * HOUR);
+  const missing = [];
+  weeks.forEach(x => x.w.days.forEach((d, i) => { if (d.missing) missing.push({ s: x.s, day: ws + i * DAY }); }));
+  const payroll = weeks.reduce((a, x) => a + x.w.pay, 0);
+  $('#kpis').innerHTML = [
+    ['On shift now', onShift, `${onBreak} on break`, ''],
+    ['Hours today', (todayMs / HOUR).toFixed(1), 'all staff, live', ''],
+    ['Late today', late.length, late.map(x => x.s.name.split(' ')[0]).join(', ') || 'Everyone on time', late.length ? 'warn' : ''],
+    ['Hours this week', (weekMs / HOUR).toFixed(1), 'so far', ''],
+    ['Overtime watch', otWatch.length, otWatch.map(x => x.s.name.split(' ')[0]).join(', ') || 'Nobody over 40h', otWatch.length ? 'warn' : ''],
+    ['Missed punches', missing.length, missing.length ? 'need a fix' : 'All clean', missing.length ? 'bad' : '']
+  ].map(([l, v, sub, cls]) => `<div class="kpi ${cls}"><small>${esc(l)}</small><b class="num">${esc(v)}</b><span>${esc(sub)}</span></div>`).join('');
+
+  $('#alerts').innerHTML = missing.map(m => `<div class="alert"><p><b>${esc(m.s.name)}</b> has no clock-out on ${esc(fmtD(m.day, { weekday: 'long', month: 'short', day: 'numeric' }))}. Those hours aren’t counted until it’s fixed.</p><button class="btn dark" type="button" data-fix="${m.s.id}">Fix punch</button></div>`).join('')
+    + otWatch.map(x => `<div class="alert amber"><p><b>${esc(x.s.name)}</b> is on track for ${(x.w.projected / HOUR).toFixed(1)}h this week (${((x.w.projected / HOUR) - OT_LIMIT).toFixed(1)}h overtime) if the schedule holds.</p><button class="btn" type="button" data-open="${x.s.id}">View week</button></div>`).join('');
+  $$('#alerts [data-fix]').forEach(b => b.addEventListener('click', () => openDrawer(b.dataset.fix)));
+  $$('#alerts [data-open]').forEach(b => b.addEventListener('click', () => openDrawer(b.dataset.open)));
+
+  const ti = (new Date(today).getDay() + 6) % 7;
+  const dayNames = [0,1,2,3,4,5,6].map(i => fmtD(ws + i * DAY, { weekday: 'short', day: 'numeric' }));
+  $('#thead').innerHTML = `<tr><th scope="col">Staff</th>${dayNames.map((d, i) => `<th scope="col" class="${i === ti ? 'today' : ''}">${esc(d)}</th>`).join('')}<th scope="col">Total</th><th scope="col">Overtime</th><th scope="col">Est. gross</th></tr>`;
+  $('#tbody').innerHTML = weeks.map(({ s, w }) => `<tr data-emp="${s.id}" tabindex="0" aria-label="Open ${esc(s.name)}'s punches">
+    <td><div class="empcell">${avatar(s)}<div>${esc(s.name)}<small>${esc(s.role)} · ${money(s.rate)}/h</small></div></div></td>
+    ${w.days.map((d, i) => `<td class="num ${i === ti ? 'today' : ''} ${d.live ? 'live' : ''} ${d.missing ? 'missing' : ''}">${d.missing ? '<span class="miss-t">Missing</span>' : d.work ? dec(d.work) : (i > ti ? '' : '·')}</td>`).join('')}
+    <td class="num"><b>${dec(w.total)}</b></td>
+    <td class="num ${w.ot ? 'otc' : ''}">${w.ot ? dec(w.ot) : '0.00'}</td>
+    <td class="num">${money(w.pay)}</td></tr>`).join('');
+  $('#tfoot').innerHTML = `<tr><td>All staff</td>${[0,1,2,3,4,5,6].map(i => `<td class="num">${i > ti ? '' : dec(weeks.reduce((a, x) => a + x.w.days[i].work, 0))}</td>`).join('')}<td class="num">${dec(weekMs)}</td><td class="num">${dec(weeks.reduce((a, x) => a + x.w.ot, 0))}</td><td class="num">${money(payroll)}</td></tr>`;
+  $('#mcards').innerHTML = weeks.map(({ s, w }) => {
+    const miss = w.days.some(d => d.missing);
+    return `<button type="button" class="mcard" data-emp="${s.id}">${avatar(s)}<span><b>${esc(s.name)}</b><small>${esc(s.role)} · ${money(s.rate)}/h</small>
+      <span class="chips">${w.ot ? `<span class="c-ot">${dec(w.ot)}h OT</span>` : ''}${miss ? '<span class="c-miss">Missed punch</span>' : ''}</span></span>
+      <span class="hrs"><strong class="num">${dec(w.total)}h</strong><small>${money(w.pay)}</small></span></button>`;
+  }).join('') + `<div class="mtotal"><span>All staff</span><span class="num">${dec(weekMs)}h · ${money(payroll)}</span></div>`;
+  $$('#mcards [data-emp]').forEach(b => b.addEventListener('click', () => openDrawer(b.dataset.emp)));
+  $$('#tbody tr').forEach(tr => { tr.addEventListener('click', () => openDrawer(tr.dataset.emp)); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(tr.dataset.emp); } }); });
+}
+
+/* ---------- punch editor drawer ---------- */
+const TYPE = { in: 'Clock in', break: 'Break start', back: 'Break end', out: 'Clock out' };
+let drawerEmp = null, drawerReturn = null;
+const toHM = t => { const d = new Date(t); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+function openDrawer(emp) {
+  drawerEmp = emp; drawerReturn = document.activeElement;
+  const s = byId[emp], ws = weekStart(now()), today = dayStart(now()), w = weekFor(emp);
+  $('#drawerTitle').textContent = s.name;
+  $('#drawerSub').textContent = `${s.role} · ${dec(w.total)}h this week · ${money(w.pay)} est. gross`;
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    const d = ws + i * DAY; if (d > today) break;
+    const dw = w.days[i]; if (!dw.ps.length && !s.sched[new Date(d).getDay()]) continue;
+    html += `<div class="day"><h4>${esc(fmtD(d, { weekday: 'long', month: 'short', day: 'numeric' }))}<span>${dw.missing ? 'needs fix' : fmtH(dw.work)}</span></h4>
+      ${dw.ps.map(p => `<div class="punch"><span class="type">${TYPE[p.type]}</span><input type="time" value="${toHM(p.t)}" data-pid="${p.id}" aria-label="${TYPE[p.type]} time on ${esc(fmtD(d, { weekday: 'long' }))}">${p.edited ? `<span class="audit">Edited · ${esc(p.note)}</span>` : '<span></span>'}</div>`).join('') || '<p class="empty">No punches.</p>'}
+      ${dw.missing ? `<div class="missing">No clock-out recorded.<label style="display:flex;gap:8px;align-items:center">Add clock-out <input type="time" data-add="${d}" value="${s.sched[new Date(d).getDay()] ? s.sched[new Date(d).getDay()][1] : '18:00'}" style="border:1px solid #f0b9ab;border-radius:8px;padding:6px 8px;font-family:var(--mono)"></label></div>` : ''}
+    </div>`;
+  }
+  $('#drawerBody').innerHTML = html || '<p class="empty">No shifts yet this week.</p>';
+  $('#reason').value = '';
+  $('#drawer').classList.add('on'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on');
+  setTimeout(() => $('#drawerClose').focus(), 50);
+}
+function closeDrawer() {
+  $('#drawer').classList.remove('on'); $('#drawer').setAttribute('aria-hidden', 'true'); $('#scrim').classList.remove('on');
+  drawerEmp = null; drawerReturn && drawerReturn.focus && drawerReturn.focus({ preventScroll: true });
+}
+$('#drawerClose').addEventListener('click', closeDrawer);
+$('#drawerCancel').addEventListener('click', closeDrawer);
+$('#scrim').addEventListener('click', closeDrawer);
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#drawer').classList.contains('on')) closeDrawer(); });
+$('#drawerSave').addEventListener('click', () => {
+  const changes = [];
+  $$('#drawerBody input[data-pid]').forEach(inp => {
+    const p = DB.punches.find(x => x.id === +inp.dataset.pid); if (!p || !inp.value) return;
+    const nt = at(dayStart(p.t), inp.value); if (nt !== p.t) changes.push(() => { p.t = nt; });
+  });
+  $$('#drawerBody input[data-add]').forEach(inp => { if (inp.value) changes.push(() => DB.punches.push({ id: DB.nextId++, emp: drawerEmp, type: 'out', t: at(+inp.dataset.add, inp.value), edited: true })); });
+  if (!changes.length) { closeDrawer(); return; }
+  const reason = $('#reason').value;
+  if (!reason) { $('#reason').focus(); toast('Pick a reason first. Every edit is logged.'); return; }
+  const before = DB.punches.length;
+  changes.forEach(fn => fn());
+  DB.punches.forEach((p, i) => { if (i >= before && p.edited && !p.note) p.note = `${reason} · by Manager · ${fmtT(now())}`; });
+  $$('#drawerBody input[data-pid]').forEach(inp => { const p = DB.punches.find(x => x.id === +inp.dataset.pid); if (p && toHM(p.t) === inp.value && inp.defaultValue !== inp.value) { p.edited = true; p.note = `${reason} · by Manager · ${fmtT(now())}`; } });
+  DB.audit.push({ at: now(), emp: drawerEmp, reason, count: changes.length }); save();
+  const name = byId[drawerEmp].name;
+  closeDrawer(); renderAll(true);
+  toast(`Saved ${changes.length} change${changes.length > 1 ? 's' : ''} for ${name}. Logged: “${reason}”.`);
+});
+
+/* ---------- CSV export ---------- */
+$('#exportCsv').addEventListener('click', () => {
+  const ws = weekStart(now());
+  const head = ['Employee','Role','Rate', ...[0,1,2,3,4,5,6].map(i => fmtD(ws + i * DAY, { weekday: 'short', month: 'numeric', day: 'numeric' })), 'Total hours','Regular','Overtime','Est. gross'];
+  const rows = STAFF.map(s => { const w = weekFor(s.id); return [s.name, s.role, s.rate.toFixed(2), ...w.days.map(d => d.missing ? 'MISSING' : dec(d.work)), dec(w.total), dec(w.reg), dec(w.ot), w.pay.toFixed(2)]; });
+  const csv = [head, ...rows].map(r => r.map(c => /[",\n]/.test(c) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = `evolve-timesheet-${new Date(ws).toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Timesheet exported.');
+});
+
+$('#resetDemo')?.addEventListener('click', () => { DB = seed(); save(); mgrOpen = false; pin = ''; renderPad(); renderGate(); renderAll(); toast('Reset.'); });
+
+/* ---------- loop ---------- */
+function renderAll(force) {
+  renderClock(); renderMini(); renderRoster();
+  if (!$('#v-board').hidden || force) renderBoard();
+  if (!$('#v-sched').hidden) renderSched();
+  if (!$('#v-mgr').hidden && mgrOpen && !$('#drawer').classList.contains('on')) renderMgr();
+}
+renderPad(); renderGate(); setBarTop();
+const start = (location.hash || '').slice(1);
+show(['kiosk', 'board', 'sched', 'mgr'].includes(start) ? start : 'kiosk');
+setInterval(() => renderClock(), 1000);
+setInterval(() => renderAll(), 30000);
+})();
+</script>
+</body>
+</html>
