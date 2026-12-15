@@ -953,10 +953,12 @@ const ico = {
 /* ================= the persistent logo + the EKG: one element, one clock ================= */
 const mark = $('#mark'), markIn = $('#markIn'), slot = $('#markSlot'), cv = $('#ekgCv'), hero = $('#hero');
 const ctx = cv.getContext('2d');
+let L = null, layoutDirty = true;
 let flying = null;           // { t0, dur, from: rect, done } while the mark flies into the hero
 let fromRect = null;         // the intro centre box (viewport coords) while the intro holds the mark
 function docRect(el) { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; }
 function placeMark() {
+  layoutDirty = true;
   const s = docRect(slot);
   mark.style.left = s.x + 'px'; mark.style.top = s.y + 'px'; mark.style.width = s.w + 'px';
   if (window.__markIntro && !flying) {
@@ -1006,15 +1008,21 @@ function sizeEkg() {
   const W = Math.round(cvW * dpr), H = Math.round(cvH * dpr);
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
 }
-function drawEkg(t) {
+function measureEkg() {
   sizeEkg();
+  const cr = cv.getBoundingClientRect(), mr = markIn.getBoundingClientRect();
+  L = { top: cr.top, mTop: mr.top, mH: mr.height, mLeft: mr.left - cr.left, mW: mr.width };
+}
+addEventListener('resize', () => { layoutDirty = true; });
+function drawEkg(t) {
+  const live = root.classList.contains('intro-on') || flying;
+  if (live || layoutDirty || !L) { measureEkg(); layoutDirty = !!live; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cvW, cvH);
-  const cr = cv.getBoundingClientRect(), mr = markIn.getBoundingClientRect();
-  const y0 = mr.top + mr.height * .5 - cr.top;
-  // span: the whole viewport while the intro runs, the hero composition after (from the logo column on desktop)
+  const y0 = L.mTop + L.mH * .5 - L.top;
+  const mr = { height: L.mH };
   const introP = root.classList.contains('intro-on') ? (flying ? easeFly(Math.min(1, (performance.now() - flying.t0) / flying.dur)) : 0) : 1;
-  const heroX0 = PHONE || innerWidth < 900 ? 0 : Math.max(0, mr.left - cr.left - mr.width * .15);
+  const heroX0 = PHONE || innerWidth < 900 ? 0 : Math.max(0, L.mLeft - L.mW * .15);
   const x0 = heroX0 * introP, x1 = cvW;
   const amp = Math.max(18, Math.min(mr.height * .3, 110));
   const span = x1 - x0;
