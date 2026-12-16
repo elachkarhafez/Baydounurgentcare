@@ -48,7 +48,7 @@ def pmat(name, color, rough=0.5, metal=0.0, emit=None, estr=0.0, coat=0.0, spec=
     nt.links.new(b.outputs[0], out.inputs[0])
     MATS[name] = m; return m
 
-def tmat(name, folder, scale, tint=(1, 1, 1), rough_lo=0.3, rough_hi=0.9, nstr=0.5, coat=0.0, bright=1.0, sat=1.0):
+def tmat(name, folder, scale, tint=(1, 1, 1), rough_lo=0.3, rough_hi=0.9, nstr=0.5, coat=0.0, bright=1.0, sat=1.0, spec=0.5):
     m, nt, out = node_mat(name)
     n = nt.nodes; L = nt.links.new
     tc = n.new('ShaderNodeTexCoord'); mp = n.new('ShaderNodeMapping')
@@ -69,6 +69,7 @@ def tmat(name, folder, scale, tint=(1, 1, 1), rough_lo=0.3, rough_hi=0.9, nstr=0
     nmap = n.new('ShaderNodeNormalMap'); nmap.inputs[0].default_value = nstr
     L(nm.outputs[0], nmap.inputs[1]); L(nmap.outputs[0], b.inputs['Normal'])
     b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = 0.08
+    b.inputs['Specular IOR Level'].default_value = spec
     L(b.outputs[0], out.inputs[0])
     MATS[name] = m; return m
 
@@ -99,8 +100,8 @@ def leaf_mat(name, c1, c2):
     t = n.new('ShaderNodeBsdfTranslucent'); L(ramp.outputs[0], t.inputs[0])
     mx = n.new('ShaderNodeMixShader'); mx.inputs[0].default_value = 0.25
     L(b.outputs[0], mx.inputs[1]); L(t.outputs[0], mx.inputs[2])
-    bump = n.new('ShaderNodeBump'); vor = n.new('ShaderNodeTexVoronoi'); vor.inputs['Scale'].default_value = 40
-    L(tc.outputs['Object'], vor.inputs[0]); L(vor.outputs['Distance'], bump.inputs['Height']); bump.inputs['Strength'].default_value = 0.8
+    bump = n.new('ShaderNodeBump'); vor = n.new('ShaderNodeTexVoronoi'); vor.inputs['Scale'].default_value = 140
+    L(tc.outputs['Object'], vor.inputs[0]); L(vor.outputs['Distance'], bump.inputs['Height']); bump.inputs['Strength'].default_value = 1.0
     L(bump.outputs[0], b.inputs['Normal'])
     L(mx.outputs[0], out.inputs[0]); MATS[name] = m; return m
 
@@ -116,8 +117,8 @@ def art_mat():
     b = n.new('ShaderNodeBsdfPrincipled'); L(r.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.8
     L(b.outputs[0], out.inputs[0]); MATS['art'] = m; return m
 
-tmat('plaster_ext', 'ivory_brick', 1.05, tint=(1.0, 0.98, 0.94), rough_lo=0.75, rough_hi=0.95, nstr=1.0, bright=1.3, sat=0.5)
-tmat('stone_ext', 'white_plaster_02', 0.9, tint=(0.88, 0.83, 0.74), rough_lo=0.6, rough_hi=0.9, nstr=1.2, bright=1.0, sat=0.5)
+tmat('plaster_ext', 'ivory_brick', 1.05, tint=(1.0, 0.93, 0.80), rough_lo=0.75, rough_hi=0.95, nstr=1.0, bright=1.5, sat=0.7)
+tmat('stone_ext', 'ivory_brick', 2.8, tint=(0.98, 0.86, 0.68), rough_lo=0.7, rough_hi=0.95, nstr=1.4, bright=1.55, sat=0.8)
 pmat('plaster_int', (0.86, 0.84, 0.80), rough=0.9, spec=0.3)
 pmat('ceiling', (0.88, 0.87, 0.85), rough=0.95, spec=0.2)
 tmat('floor', 'oak_wood_planks', 1.3, tint=(1.0, 0.95, 0.88), rough_lo=0.3, rough_hi=0.6, nstr=0.3, coat=0.1, bright=1.6, sat=0.6)
@@ -125,7 +126,7 @@ tmat('oak', 'white_oak_veneer', 1.2, tint=(0.95, 0.85, 0.72), rough_lo=0.35, rou
 tmat('walnut', 'white_oak_veneer', 1.2, tint=(0.30, 0.19, 0.12), rough_lo=0.25, rough_hi=0.45, nstr=0.3, coat=0.3)
 tmat('marble', 'marble_01', 1.6, tint=(1.0, 1.0, 0.99), rough_lo=0.06, rough_hi=0.16, nstr=0.1, coat=0.5, bright=1.12, sat=0.3)
 tmat('roof', 'grey_roof_01', 1.6, tint=(0.55, 0.55, 0.57), rough_lo=0.6, rough_hi=0.95, nstr=1.0, sat=0.2)
-tmat('lawn', 'leafy_grass', 2.5, tint=(0.75, 0.9, 0.6), rough_lo=0.6, rough_hi=1.0, nstr=0.8)
+tmat('lawn', 'leafy_grass', 2.5, tint=(0.55, 0.85, 0.42), rough_lo=0.85, rough_hi=1.0, nstr=0.8, spec=0.15)
 tmat('concrete', 'smooth_concrete_floor', 1.2, tint=(0.95, 0.93, 0.89), rough_lo=0.6, rough_hi=0.9, nstr=0.4, bright=1.5, sat=0.2)
 def boucle(name, c):
     m, nt, out = node_mat(name); n = nt.nodes; L = nt.links.new
@@ -156,7 +157,7 @@ pmat('mirror', (0.9, 0.9, 0.9), rough=0.02, metal=1.0)
 pmat('asphalt', (0.06, 0.06, 0.065), rough=0.85)
 glass_mat(); art_mat()
 leaf_mat('leaf', (0.05, 0.11, 0.03), (0.22, 0.32, 0.08))
-leaf_mat('box', (0.03, 0.09, 0.03), (0.10, 0.20, 0.05))
+leaf_mat('box', (0.025, 0.07, 0.02), (0.12, 0.2, 0.05))
 
 # ------------------------------------------------------------------ geometry helpers
 def mesh_obj(name, bm, mat, smooth=False):
@@ -301,7 +302,7 @@ def panels(axis, c, a0, a1, z0, z1, n, inward):
     w = (a1 - a0) / n
     for i in range(n):
         s0 = a0 + i * w + 0.18; s1 = a0 + (i + 1) * w - 0.18
-        for (p0, p1, q0, q1) in [(s0, s1, z0, z0 + 0.03), (s0, s1, z1 - 0.03, z1), (s0, s0 + 0.03, z0, z1), (s1 - 0.03, s1, z0, z1)]:
+        for (p0, p1, q0, q1) in [(s0 + 0.03, s1 - 0.03, z0, z0 + 0.03), (s0 + 0.03, s1 - 0.03, z1 - 0.03, z1), (s0, s0 + 0.03, z0, z1), (s1 - 0.03, s1, z0, z1)]:
             if axis == 'y': box('mould', c, p0, q0, c + 0.02 * inward, p1, q1, 'plaster_int')
             else: box('mould', p0, c, q0, p1, c + 0.02 * inward, q1, 'plaster_int')
 for c, inw in [(-2.2, 1), (2.2, -1)]:
@@ -519,7 +520,7 @@ gnt.links.new(hi.outputs['Intercept'], gnt.nodes['Principled BSDF'].inputs['Spec
 lawn.data.materials.append(gm)
 dens = bpy.data.textures.new('grass_mask', 'BLEND')   # placeholder; paving is masked by geometry below
 ps_mod = lawn.modifiers.new('grass', 'PARTICLE_SYSTEM'); ps = ps_mod.particle_system.settings
-ps.type = 'HAIR'; ps.count = 220000; ps.hair_length = 0.075; ps.material = 2; ps.use_advanced_hair = False
+ps.type = 'HAIR'; ps.count = 320000; ps.hair_length = 0.055; ps.material = 2; ps.use_advanced_hair = False
 ps.emit_from = 'FACE'; ps.use_emit_random = True; ps.distribution = 'RAND'
 ps.child_type = 'INTERPOLATED'; ps.rendered_child_count = 6; ps.child_length = 0.9; ps.child_length_threshold = 0.4
 ps.roughness_1 = 0.2; ps.roughness_1_size = 1.0; ps.roughness_2 = 0.04; ps.roughness_endpoint = 0.06
@@ -539,11 +540,11 @@ def hedge(x0, x1, y):
     x = x0
     while x < x1:
         s = sphere('boxwood', (x, y + random.uniform(-0.05, 0.05), 0.42), random.uniform(0.42, 0.5), 'box', sub=4, scale=(1, 0.9, 0.95))
-        displaced(s, 0.08, 0.05); x += random.uniform(0.5, 0.6)
+        displaced(s, 0.05, 0.025); displaced(s, 0.03, 0.008); x += random.uniform(0.5, 0.6)
 hedge(-7.6, -3.1, -0.85); hedge(3.1, 7.6, -0.85); hedge(-7.6, 7.6, 13.9)
 for x in (-1.85, 1.85):
     box('planter', x - 0.32, -1.38, 0.16, x + 0.32, -0.74, 0.86, 'black_matte', bevel=0.01)
-    s = sphere('topiary', (x, -1.06, 1.5), 0.36, 'box', sub=4, scale=(1, 1, 2.0)); displaced(s, 0.05, 0.04)
+    s = sphere('topiary', (x, -1.06, 1.5), 0.36, 'box', sub=5, scale=(1, 1, 2.0)); displaced(s, 0.04, 0.02); displaced(s, 0.025, 0.007)
 # tree line
 def tree(x, y, h):
     cyl('trunk', x, y, 0, h * 0.55, h * 0.025, 'bark', seg=10, r_top=h * 0.015)
@@ -575,7 +576,7 @@ print(f'[house] HDRI sun at u={sun_u:.3f} v={sun_v:.3f} elevation={math.degrees(
 
 VIEWS = {
     #        camera position     sun from (world azimuth deg, atan2 convention)   exposure  strength
-    'ext':     ((0.4, -9.0, 1.62), 205, 0.35, 1.0),
+    'ext':     ((0.4, -9.0, 1.62), 235, 0.3, 1.0),
     'foyer':   ((0.0, 2.3, 1.62),   100, 1.3, 1.0),
     'great':   ((-1.3, 7.6, 1.62),  100, 1.2, 1.0),
     'kitchen': ((3.7, 7.4, 1.62),   100, 1.3, 1.0),
@@ -589,7 +590,7 @@ HOTSPOTS = {
 cam_pos, sun_az, expo, wstr = VIEWS[VIEW]
 mp.inputs['Rotation'].default_value[2] = sun_az_img - math.radians(sun_az)   # lookup is R*d, so the sky turns by -theta
 bg.inputs['Strength'].default_value = wstr
-sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.2; sun.angle = math.radians(1.2); sun.color = (1.0, 0.95, 0.86)
+sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 4.0 if VIEW == 'ext' else 3.2; sun.angle = math.radians(1.2); sun.color = (1.0, 0.95, 0.86)
 sun_o = bpy.data.objects.new('sun', sun); col.objects.link(sun_o)
 el = max(sun_el, math.radians(28)); az = math.radians(sun_az)
 to_sun = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))

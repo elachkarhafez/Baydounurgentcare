@@ -3,5 +3,5 @@
 set -e
 B=.claude/skills/blender-performance-engine/bpe
 for v in ${@:-ext foyer great kitchen}; do
-  $B run vividdesign/render/house.py -m final -- $v vividdesign/render/out/pano-$v.png 4096 256
+  $B run vividdesign/render/house.py -m final -- $v vividdesign/render/out/pano-$v.png 4096 ${SAMPLES:-256}
 done
