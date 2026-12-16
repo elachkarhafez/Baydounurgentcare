@@ -48,7 +48,7 @@ def pmat(name, color, rough=0.5, metal=0.0, emit=None, estr=0.0, coat=0.0, spec=
     nt.links.new(b.outputs[0], out.inputs[0])
     MATS[name] = m; return m
 
-def tmat(name, folder, scale, tint=(1, 1, 1), rough_lo=0.3, rough_hi=0.9, nstr=0.5, coat=0.0, bright=1.0, sat=1.0, spec=0.5):
+def tmat(name, folder, scale, tint=(1, 1, 1), rough_lo=0.3, rough_hi=0.9, nstr=0.5, coat=0.0, bright=1.0, sat=1.0, spec=0.5, weather=False):
     m, nt, out = node_mat(name)
     n = nt.nodes; L = nt.links.new
     tc = n.new('ShaderNodeTexCoord'); mp = n.new('ShaderNodeMapping')
@@ -63,7 +63,18 @@ def tmat(name, folder, scale, tint=(1, 1, 1), rough_lo=0.3, rough_hi=0.9, nstr=0
     L(c.outputs[0], hsv.inputs['Color'])
     mul = n.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1
     L(hsv.outputs[0], mul.inputs[6]); mul.inputs[7].default_value = (*tint, 1)
-    b = n.new('ShaderNodeBsdfPrincipled'); L(mul.outputs[2], b.inputs['Base Color'])
+    col_out = mul.outputs[2]
+    if weather:
+        # large soft colour drift between bricks, darker and dirtier near the ground and under the eaves
+        vn = n.new('ShaderNodeTexNoise'); vn.inputs['Scale'].default_value = 3.0; vn.inputs['Detail'].default_value = 2; L(tc.outputs['Object'], vn.inputs[0])
+        vr = n.new('ShaderNodeMapRange'); vr.inputs[3].default_value = 0.9; vr.inputs[4].default_value = 1.08; L(vn.outputs['Fac'], vr.inputs[0])
+        sep = n.new('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'], sep.inputs[0])
+        g1 = n.new('ShaderNodeMapRange'); g1.inputs[1].default_value = 0.0; g1.inputs[2].default_value = 1.1; g1.inputs[3].default_value = 0.78; g1.inputs[4].default_value = 1.0
+        L(sep.outputs['Z'], g1.inputs[0])
+        m1 = n.new('ShaderNodeMath'); m1.operation = 'MULTIPLY'; L(vr.outputs[0], m1.inputs[0]); L(g1.outputs[0], m1.inputs[1])
+        mm = n.new('ShaderNodeMix'); mm.data_type = 'RGBA'; mm.blend_type = 'MULTIPLY'; mm.inputs['Factor'].default_value = 1
+        L(col_out, mm.inputs[6]); L(m1.outputs[0], mm.inputs[7]); col_out = mm.outputs[2]
+    b = n.new('ShaderNodeBsdfPrincipled'); L(col_out, b.inputs['Base Color'])
     mr = n.new('ShaderNodeMapRange'); mr.inputs[3].default_value = rough_lo; mr.inputs[4].default_value = rough_hi
     L(r.outputs[0], mr.inputs[0]); L(mr.outputs[0], b.inputs['Roughness'])
     nmap = n.new('ShaderNodeNormalMap'); nmap.inputs[0].default_value = nstr
@@ -117,17 +128,16 @@ def art_mat():
     b = n.new('ShaderNodeBsdfPrincipled'); L(r.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = 0.8
     L(b.outputs[0], out.inputs[0]); MATS['art'] = m; return m
 
-tmat('plaster_ext', 'ivory_brick', 1.05, tint=(1.0, 0.93, 0.80), rough_lo=0.75, rough_hi=0.95, nstr=1.0, bright=1.5, sat=0.7)
-tmat('stone_ext', 'ivory_brick', 2.8, tint=(0.98, 0.86, 0.68), rough_lo=0.7, rough_hi=0.95, nstr=1.4, bright=1.55, sat=0.8)
+tmat('plaster_ext', 'ivory_brick', 1.05, tint=(1.0, 0.93, 0.80), rough_lo=0.75, rough_hi=0.95, nstr=1.8, bright=1.55, sat=0.75, weather=True)
+tmat('stone_ext', 'ivory_brick', 2.8, tint=(0.98, 0.86, 0.68), rough_lo=0.7, rough_hi=0.95, nstr=1.8, bright=1.6, sat=0.8, weather=True)
 pmat('plaster_int', (0.86, 0.84, 0.80), rough=0.9, spec=0.3)
 pmat('ceiling', (0.88, 0.87, 0.85), rough=0.95, spec=0.2)
 tmat('floor', 'oak_wood_planks', 1.3, tint=(1.0, 0.95, 0.88), rough_lo=0.3, rough_hi=0.6, nstr=0.3, coat=0.1, bright=1.6, sat=0.6)
 tmat('oak', 'white_oak_veneer', 1.2, tint=(0.95, 0.85, 0.72), rough_lo=0.35, rough_hi=0.6, nstr=0.3, bright=1.0)
 tmat('walnut', 'white_oak_veneer', 1.2, tint=(0.30, 0.19, 0.12), rough_lo=0.25, rough_hi=0.45, nstr=0.3, coat=0.3)
-tmat('marble', 'marble_01', 1.6, tint=(1.0, 1.0, 0.99), rough_lo=0.06, rough_hi=0.16, nstr=0.1, coat=0.5, bright=1.12, sat=0.3)
 tmat('roof', 'grey_roof_01', 1.6, tint=(0.55, 0.55, 0.57), rough_lo=0.6, rough_hi=0.95, nstr=1.0, sat=0.2)
 tmat('lawn', 'leafy_grass', 2.5, tint=(0.55, 0.85, 0.42), rough_lo=0.85, rough_hi=1.0, nstr=0.8, spec=0.15)
-tmat('concrete', 'smooth_concrete_floor', 1.2, tint=(0.95, 0.93, 0.89), rough_lo=0.6, rough_hi=0.9, nstr=0.4, bright=1.5, sat=0.2)
+tmat('concrete', 'smooth_concrete_floor', 1.2, tint=(1.0, 0.95, 0.87), rough_lo=0.6, rough_hi=0.9, nstr=0.4, bright=1.75, sat=0.2, spec=0.3)
 def boucle(name, c):
     m, nt, out = node_mat(name); n = nt.nodes; L = nt.links.new
     tc = n.new('ShaderNodeTexCoord'); v = n.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 260
@@ -148,7 +158,7 @@ pmat('ceramic', (0.82, 0.80, 0.76), rough=0.25, coat=0.6)
 pmat('ceramic_dark', (0.12, 0.11, 0.10), rough=0.35, coat=0.4)
 pmat('travertine', (0.78, 0.72, 0.64), rough=0.55)
 pmat('lamp', (1, 0.9, 0.75), rough=0.5, emit=(1.0, 0.78, 0.52), estr=18)
-pmat('lamp_soft', (1, 0.9, 0.75), rough=0.5, emit=(1.0, 0.82, 0.6), estr=4)
+pmat('lamp_soft', (1, 0.9, 0.75), rough=0.5, emit=(1.0, 0.78, 0.52), estr=10)
 pmat('can', (1, 1, 1), emit=(1.0, 0.86, 0.68), estr=12)
 pmat('fire', (0.1, 0.05, 0.02), emit=(1.0, 0.42, 0.12), estr=6)
 pmat('bark', (0.16, 0.12, 0.09), rough=0.9)
@@ -157,7 +167,53 @@ pmat('mirror', (0.9, 0.9, 0.9), rough=0.02, metal=1.0)
 pmat('asphalt', (0.06, 0.06, 0.065), rough=0.85)
 glass_mat(); art_mat()
 leaf_mat('leaf', (0.05, 0.11, 0.03), (0.22, 0.32, 0.08))
-leaf_mat('box', (0.025, 0.07, 0.02), (0.12, 0.2, 0.05))
+leaf_mat('box', (0.012, 0.035, 0.01), (0.03, 0.07, 0.02))     # dark core inside the boxwood
+def leafinst(name, c1, c2, trans=0.35, rough=0.45):
+    m, nt, out = node_mat(name); n = nt.nodes; L = nt.links.new
+    pi = n.new('ShaderNodeParticleInfo'); oi = n.new('ShaderNodeObjectInfo')
+    wr = n.new('ShaderNodeMath'); wr.operation = 'FRACT'
+    mul = n.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = 7.31
+    L(pi.outputs['Index'], mul.inputs[0]); L(mul.outputs[0], wr.inputs[0])
+    ramp = n.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].color = (*c1, 1); ramp.color_ramp.elements[1].color = (*c2, 1)
+    L(oi.outputs['Random'], ramp.inputs[0])
+    mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs['Factor'].default_value = 0.5
+    L(wr.outputs[0], mx.inputs['Factor']); mx.inputs[6].default_value = (*c1, 1); mx.inputs[7].default_value = (*c2, 1)
+    b = n.new('ShaderNodeBsdfPrincipled'); L(mx.outputs[2], b.inputs['Base Color']); b.inputs['Roughness'].default_value = rough
+    b.inputs['Specular IOR Level'].default_value = 0.45
+    t = n.new('ShaderNodeBsdfTranslucent'); L(mx.outputs[2], t.inputs[0])
+    sh = n.new('ShaderNodeMixShader'); sh.inputs[0].default_value = trans
+    L(b.outputs[0], sh.inputs[1]); L(t.outputs[0], sh.inputs[2]); L(sh.outputs[0], out.inputs[0])
+    MATS[name] = m; return m
+leafinst('leafinst', (0.025, 0.065, 0.015), (0.09, 0.17, 0.035))          # boxwood: small glossy dark leaves
+leafinst('treeleaf', (0.05, 0.11, 0.025), (0.2, 0.28, 0.06), trans=0.4, rough=0.55)
+leafinst('oliveleaf', (0.16, 0.2, 0.13), (0.3, 0.34, 0.24), trans=0.3, rough=0.6)
+
+def marble_mat():
+    """Slab-scale veining from world position: continuous across the top and down the waterfall, no tiles."""
+    m, nt, out = node_mat('marble'); n = nt.nodes; L = nt.links.new
+    tc = n.new('ShaderNodeTexCoord'); mp = n.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (0.9, 0.55, 0.9)
+    mp.inputs['Rotation'].default_value = (0.3, 0.2, 0.6); L(tc.outputs['Object'], mp.inputs[0])
+    ns = n.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 1.6; ns.inputs['Detail'].default_value = 10; ns.inputs['Roughness'].default_value = 0.6
+    L(mp.outputs[0], ns.inputs[0])
+    wv = n.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 1.1; wv.inputs['Distortion'].default_value = 9; wv.inputs['Detail'].default_value = 8
+    wv.inputs['Detail Roughness'].default_value = 0.7; L(mp.outputs[0], wv.inputs[0])
+    add = n.new('ShaderNodeMix'); add.data_type = 'FLOAT'; add.inputs['Factor'].default_value = 0.35
+    L(wv.outputs['Fac'], add.inputs[2]); L(ns.outputs['Fac'], add.inputs[3])
+    ramp = n.new('ShaderNodeValToRGB'); e = ramp.color_ramp.elements
+    e[0].position = 0.0; e[0].color = (0.94, 0.935, 0.92, 1)
+    e[1].position = 1.0; e[1].color = (0.95, 0.945, 0.93, 1)
+    for pos, c in [(0.455, (0.94, 0.93, 0.915)), (0.485, (0.66, 0.62, 0.56)), (0.5, (0.42, 0.40, 0.38)), (0.515, (0.66, 0.62, 0.56)), (0.545, (0.94, 0.93, 0.915)),
+                   (0.7, (0.93, 0.925, 0.91)), (0.715, (0.78, 0.76, 0.72)), (0.73, (0.93, 0.925, 0.91))]:
+        el = e.new(pos); el.color = (*c, 1)
+    L(add.outputs[0], ramp.inputs[0])
+    fine = n.new('ShaderNodeTexNoise'); fine.inputs['Scale'].default_value = 40; L(mp.outputs[0], fine.inputs[0])
+    ov = n.new('ShaderNodeMix'); ov.data_type = 'RGBA'; ov.blend_type = 'OVERLAY'; ov.inputs['Factor'].default_value = 0.06
+    L(ramp.outputs[0], ov.inputs[6]); L(fine.outputs['Color'], ov.inputs[7])
+    b = n.new('ShaderNodeBsdfPrincipled'); L(ov.outputs[2], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.12; b.inputs['Coat Weight'].default_value = 0.6; b.inputs['Coat Roughness'].default_value = 0.04
+    b.inputs['Subsurface Weight'].default_value = 0.08; b.inputs['Subsurface Radius'].default_value = (0.02, 0.02, 0.02)
+    L(b.outputs[0], out.inputs[0]); MATS['marble'] = m
+marble_mat()
 
 # ------------------------------------------------------------------ geometry helpers
 def mesh_obj(name, bm, mat, smooth=False):
@@ -236,6 +292,44 @@ def displaced(o, strength, scale, tex_type='CLOUDS'):
     t = bpy.data.textures.new(o.name + '_t', tex_type); t.noise_scale = scale
     m = o.modifiers.new('disp', 'DISPLACE'); m.texture = t; m.strength = strength; m.texture_coords = 'GLOBAL'
     return o
+
+# ------------------------------------------------------------------ foliage: real leaf geometry instanced on emitters
+from mathutils import Matrix
+def leaf_mesh(name, length, width, curl=0.25, mat='leafinst'):
+    """One leaf: a pointed ellipse, cupped along its midrib and arched along its length. Origin at the stem."""
+    bm = bmesh.new(); rows = []
+    nu, nv = 7, 5
+    for i in range(nu):
+        t = i / (nu - 1); w = width * math.sin(math.pi * min(1, t * 1.08)) ** 0.8 * 0.5
+        row = []
+        for j in range(nv):
+            u = (j / (nv - 1)) * 2 - 1
+            z = curl * width * u * u - 0.12 * length * (t - 0.4) ** 2
+            row.append(bm.verts.new((u * w, t * length, z)))
+        rows.append(row)
+    for i in range(nu - 1):
+        for j in range(nv - 1):
+            bm.faces.new([rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]])
+    o = mesh_obj(name, bm, mat, smooth=True); o.hide_render = False
+    o.location = (0, 0, -500); return o     # parked far below the scene, used only as an instance
+
+def foliage(emitter, leaf, count, size, rand=0.4, seed=1):
+    ps = emitter.modifiers.new('leaves', 'PARTICLE_SYSTEM').particle_system
+    ps.seed = seed; st = ps.settings
+    st.type = 'HAIR'; st.count = count; st.hair_length = 1.0; st.use_advanced_hair = True
+    st.emit_from = 'FACE'; st.distribution = 'RAND'; st.use_emit_random = True; st.hair_step = 2; st.display_step = 1; st.render_step = 1
+    st.render_type = 'OBJECT'; st.instance_object = leaf; st.particle_size = size; st.size_random = rand
+    st.use_rotations = True; st.rotation_mode = 'NOR'; st.rotation_factor_random = 0.45; st.phase_factor_random = 2.0
+    st.use_rotation_instance = False
+    return ps
+
+def limb(p0, p1, r0, r1, mat='bark'):
+    p0, p1 = Vector(p0), Vector(p1); d = p1 - p0
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=r0, radius2=r1, depth=d.length)
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, d.length / 2))
+    q = Vector((0, 0, 1)).rotation_difference(d.normalized()).to_matrix()
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=q); bmesh.ops.translate(bm, verts=bm.verts, vec=p0)
+    return mesh_obj('limb', bm, mat, smooth=True)
 
 # ------------------------------------------------------------------ house shell
 H2 = 6.4          # eave height (two storeys)
@@ -326,6 +420,12 @@ for x in (-1.75, 1.75):
     box('sconce_back', x - 0.08, -0.65, 2.3, x + 0.08, -0.6, 2.9, 'black')
     box('sconce_cage', x - 0.11, -0.86, 2.25, x + 0.11, -0.64, 2.95, 'black')
     box('sconce_glow', x - 0.09, -0.84, 2.3, x + 0.09, -0.66, 2.9, 'lamp_soft')
+for x in (-1.75, 1.75):
+    pl = bpy.data.lights.new('sconce_pt', 'POINT'); pl.energy = 9; pl.color = (1.0, 0.75, 0.48); pl.shadow_soft_size = 0.05
+    po = bpy.data.objects.new('sconce_pt', pl); po.location = (x, -0.75, 2.6); col.objects.link(po)
+box('threshold', -1.15, -0.05, 0.0, 1.15, 0.3, 0.03, 'stone_ext')
+for x in (-1.0, 1.0): box('door_jamb', x - 0.06, -0.02, 0, x + 0.06, 0.26, 2.95, 'black')
+box('door_head', -1.06, -0.02, 2.85, 1.06, 0.26, 2.95, 'black')
 # door handles
 for x in (-0.12, 0.12): box('handle', x - 0.015, -0.02, 0.8, x + 0.015, 0.0, 1.9, 'brass')
 
@@ -403,10 +503,15 @@ for a in (0, 2.09, 4.19):
 # olive tree in a planter by the windows
 cyl('planter', 1.6, 12.0, 0, 0.55, 0.32, 'ceramic_dark', r_top=0.36, bevel=0.02)
 cyl('soil', 1.6, 12.0, 0.5, 0.53, 0.33, 'soil')
-cyl('trunk', 1.6, 12.0, 0.5, 1.6, 0.04, 'bark', seg=12, r_top=0.03)
-for k in range(9):
-    sp = sphere('olive', (1.6 + random.uniform(-0.35, 0.35), 12.0 + random.uniform(-0.3, 0.3), 1.6 + random.uniform(0, 0.7)), random.uniform(0.22, 0.34), 'leaf', sub=3)
-    displaced(sp, 0.12, 0.08)
+OLIVE = leaf_mesh('olive_leaf', 0.075, 0.016, curl=0.4)
+limb((1.6, 12.0, 0.5), (1.62, 12.02, 1.35), 0.045, 0.03)
+for k, (dx, dy, dz) in enumerate([(-0.35, 0.1, 0.55), (0.3, -0.15, 0.6), (0.05, 0.3, 0.75), (-0.1, -0.3, 0.45), (0.35, 0.25, 0.35), (-0.3, -0.05, 0.85)]):
+    tip = (1.62 + dx, 12.02 + dy, 1.35 + dz)
+    limb((1.62, 12.02, 1.25 + 0.05 * k), tip, 0.022, 0.008)
+    em = sphere('olive_cluster', tip, random.uniform(0.17, 0.24), None, sub=2, scale=(1.2, 1.2, 0.8))
+    displaced(em, 0.08, 0.1)
+    em.show_instancer_for_render = False
+    foliage(em, OLIVE, 520, 1.0, 0.35, seed=k + 3)
 # recessed cans
 for x, y in [(-1.0, 1.4), (1.0, 1.4), (-1.0, 3.6), (1.0, 3.6)]:
     cyl('can', x, y, CI - 0.002, CI, 0.06, 'can', seg=24)
@@ -463,9 +568,9 @@ box('sink', 4.75, 12.2, 0.8, 5.45, 12.6, 0.921, 'black_matte')
 cyl('faucet', 5.1, 12.62, 0.92, 1.3, 0.016, 'brass', seg=16)
 box('faucet_arm', 5.085, 12.38, 1.27, 5.115, 12.64, 1.3, 'brass')
 # island with waterfall marble
-box('island_top', 4.55, 7.6, 0.88, 5.75, 10.6, 0.94, 'marble', bevel=0.004)
-box('island_fall', 4.55, 7.6, 0.0, 5.75, 7.66, 0.94, 'marble', bevel=0.004)
-box('island_fall', 4.55, 10.54, 0.0, 5.75, 10.6, 0.94, 'marble', bevel=0.004)
+box('island_top', 4.55, 7.66, 0.88, 5.75, 10.54, 0.94, 'marble')
+box('island_fall', 4.55, 7.6, 0.0, 5.75, 7.66, 0.94, 'marble')
+box('island_fall', 4.55, 10.54, 0.0, 5.75, 10.6, 0.94, 'marble')
 box('island_base', 4.95, 7.66, 0.08, 5.7, 10.54, 0.88, 'oak')
 box('island_toe', 5.0, 7.66, 0.0, 5.65, 10.54, 0.08, 'black_matte')
 for yy in (8.3, 9.1, 9.9):
@@ -505,55 +610,113 @@ for x in (3.6, 6.2):
 # ------------------------------------------------------------------ landscape
 ground = box('ground', -300, -300, -0.2, 300, 300, -0.02, 'lawn')
 bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=1)
-for v in bm.verts: v.co = Vector((v.co.x * 34 + 2, v.co.y * 30 - 8, -0.02))
+for v in bm.verts: v.co = Vector((v.co.x * 36 + 3, v.co.y * 42 + 3, -0.012))     # front yard to the back fence
 lawn = mesh_obj('lawn_hair', bm, 'lawn')
 box('drive', 8.4, -40, -0.02, 14.3, 1.6, 0.0, 'concrete')
 box('walk', -0.8, -40, -0.02, 0.8, -2.1, 0.0, 'concrete')
 box('road', -300, -46, -0.03, 300, -40, -0.005, 'asphalt')
 for yy in range(-38, 0, 3): box('joint', 8.4, yy, -0.004, 14.3, yy + 0.012, 0.0005, 'black_matte'); box('joint', -0.8, yy, -0.004, 0.8, yy + 0.012, 0.0005, 'black_matte')
-# grass hair (avoid the paving by weight: a vertex group can't mask on a single quad, so use a density texture)
-gm = pmat('grass', (0.1, 0.22, 0.05), rough=0.6)
-gnt = gm.node_tree; hi = gnt.nodes.new('ShaderNodeHairInfo'); rr = gnt.nodes.new('ShaderNodeValToRGB')
-rr.color_ramp.elements[0].color = (0.05, 0.12, 0.02, 1); rr.color_ramp.elements[1].color = (0.25, 0.33, 0.08, 1)
-gnt.links.new(hi.outputs['Random'], rr.inputs[0]); gnt.links.new(rr.outputs[0], gnt.nodes['Principled BSDF'].inputs['Base Color'])
-gnt.links.new(hi.outputs['Intercept'], gnt.nodes['Principled BSDF'].inputs['Specular IOR Level'])
+box('patio', -6.8, 13.0, -0.02, 1.8, 16.2, 0.03, 'concrete')
+# mown grass: short blades, colour varied per blade, light and dark mowing stripes 1.6 m wide
+gm = pmat('grass', (0.1, 0.22, 0.05), rough=0.55)
+gnt = gm.node_tree; GN = gnt.nodes; GL = gnt.links.new; gb = GN['Principled BSDF']
+hi = GN.new('ShaderNodeHairInfo'); rr = GN.new('ShaderNodeValToRGB')
+rr.color_ramp.elements[0].color = (0.13, 0.29, 0.06, 1); rr.color_ramp.elements[1].color = (0.3, 0.45, 0.1, 1)
+y1 = rr.color_ramp.elements.new(0.9); y1.color = (0.3, 0.36, 0.12, 1)
+GL(hi.outputs['Random'], rr.inputs[0])
+tcg = GN.new('ShaderNodeTexCoord'); sg = GN.new('ShaderNodeSeparateXYZ'); GL(tcg.outputs['Object'], sg.inputs[0])
+sw = GN.new('ShaderNodeMath'); sw.operation = 'SINE'; sm = GN.new('ShaderNodeMath'); sm.operation = 'MULTIPLY'; sm.inputs[1].default_value = math.pi / 1.6
+GL(sg.outputs['X'], sm.inputs[0]); GL(sm.outputs[0], sw.inputs[0])
+sgn = GN.new('ShaderNodeMapRange'); sgn.inputs[1].default_value = -0.15; sgn.inputs[2].default_value = 0.15; sgn.inputs[3].default_value = 0.88; sgn.inputs[4].default_value = 1.08
+GL(sw.outputs[0], sgn.inputs[0])
+stm = GN.new('ShaderNodeMix'); stm.data_type = 'RGBA'; stm.blend_type = 'MULTIPLY'; stm.inputs['Factor'].default_value = 1
+GL(rr.outputs[0], stm.inputs[6]); GL(sgn.outputs[0], stm.inputs[7])
+root = GN.new('ShaderNodeMapRange'); root.inputs[3].default_value = 0.7; root.inputs[4].default_value = 1.05; GL(hi.outputs['Intercept'], root.inputs[0])
+rm = GN.new('ShaderNodeMix'); rm.data_type = 'RGBA'; rm.blend_type = 'MULTIPLY'; rm.inputs['Factor'].default_value = 1
+GL(stm.outputs[2], rm.inputs[6]); GL(root.outputs[0], rm.inputs[7]); GL(rm.outputs[2], gb.inputs['Base Color'])
+gb.inputs['Subsurface Weight'].default_value = 0.0
 lawn.data.materials.append(gm)
-dens = bpy.data.textures.new('grass_mask', 'BLEND')   # placeholder; paving is masked by geometry below
+# the soil-level lawn texture carries the same stripes so gaps between blades don't break them
+lm = MATS['lawn']; ln = lm.node_tree.nodes; lbsdf = ln['Principled BSDF']; lcol = lbsdf.inputs['Base Color'].links[0].from_socket
+tcl = ln.new('ShaderNodeTexCoord'); sl = ln.new('ShaderNodeSeparateXYZ'); lm.node_tree.links.new(tcl.outputs['Object'], sl.inputs[0])
+sl2 = ln.new('ShaderNodeMath'); sl2.operation = 'MULTIPLY'; sl2.inputs[1].default_value = math.pi / 1.6; lm.node_tree.links.new(sl.outputs['X'], sl2.inputs[0])
+sl3 = ln.new('ShaderNodeMath'); sl3.operation = 'SINE'; lm.node_tree.links.new(sl2.outputs[0], sl3.inputs[0])
+sl4 = ln.new('ShaderNodeMapRange'); sl4.inputs[1].default_value = -0.15; sl4.inputs[2].default_value = 0.15; sl4.inputs[3].default_value = 0.86; sl4.inputs[4].default_value = 1.06
+lm.node_tree.links.new(sl3.outputs[0], sl4.inputs[0])
+far = ln.new('ShaderNodeTexNoise'); far.inputs['Scale'].default_value = 0.04; far.inputs['Detail'].default_value = 3; lm.node_tree.links.new(tcl.outputs['Object'], far.inputs[0])
+fr2 = ln.new('ShaderNodeMapRange'); fr2.inputs[3].default_value = 0.75; fr2.inputs[4].default_value = 1.15; lm.node_tree.links.new(far.outputs['Fac'], fr2.inputs[0])
+lmul = ln.new('ShaderNodeMath'); lmul.operation = 'MULTIPLY'; lm.node_tree.links.new(sl4.outputs[0], lmul.inputs[0]); lm.node_tree.links.new(fr2.outputs[0], lmul.inputs[1])
+lmix = ln.new('ShaderNodeMix'); lmix.data_type = 'RGBA'; lmix.blend_type = 'MULTIPLY'; lmix.inputs['Factor'].default_value = 1
+lm.node_tree.links.new(lcol, lmix.inputs[6]); lm.node_tree.links.new(lmul.outputs[0], lmix.inputs[7]); lm.node_tree.links.new(lmix.outputs[2], lbsdf.inputs['Base Color'])
 ps_mod = lawn.modifiers.new('grass', 'PARTICLE_SYSTEM'); ps = ps_mod.particle_system.settings
-ps.type = 'HAIR'; ps.count = 320000; ps.hair_length = 0.055; ps.material = 2; ps.use_advanced_hair = False
+ps.type = 'HAIR'; ps.count = 380000; ps.hair_length = 0.042; ps.material = 2; ps.use_advanced_hair = False
 ps.emit_from = 'FACE'; ps.use_emit_random = True; ps.distribution = 'RAND'
-ps.child_type = 'INTERPOLATED'; ps.rendered_child_count = 6; ps.child_length = 0.9; ps.child_length_threshold = 0.4
-ps.roughness_1 = 0.2; ps.roughness_1_size = 1.0; ps.roughness_2 = 0.04; ps.roughness_endpoint = 0.06
-ps.root_radius = 1.0; ps.tip_radius = 0.0; ps.radius_scale = 0.0035; ps.display_step = 2; ps.render_step = 3
+ps.child_type = 'INTERPOLATED'; ps.rendered_child_count = 4; ps.child_length = 0.85; ps.child_length_threshold = 0.3
+ps.roughness_1 = 0.12; ps.roughness_1_size = 1.0; ps.roughness_2 = 0.03; ps.roughness_endpoint = 0.035
+ps.root_radius = 1.0; ps.tip_radius = 0.0; ps.radius_scale = 0.0028; ps.display_step = 2; ps.render_step = 2
+ps.child_parting_factor = 0.0; ps.clump_factor = 0.0
 
-# keep hair off the paving: cut the lawn patch with the paving footprints
-for nm, x0, x1 in [('cut_drive', 8.35, 14.35), ('cut_walk', -0.85, 0.85)]:
-    cutter = box(nm, x0, -60, -1, x1, 2.0, 1, None); cutter.hide_render = True; cutter.display_type = 'WIRE'
+# keep hair off the paving, the house and the patio
+for nm, x0, y0, x1, y1 in [('cut_drive', 8.35, -60, 14.35, 2.0), ('cut_walk', -0.85, -60, 0.85, 2.0), ('cut_house', -8.0, 0.0, 14.5, 13.0),
+                           ('cut_steps', -2.5, -2.2, 2.5, 0.0), ('cut_patio', -6.85, 12.9, 1.85, 16.25)]:
+    cutter = box(nm, x0, y0, -1, x1, y1, 1, None); cutter.hide_render = True; cutter.display_type = 'WIRE'
     b = lawn.modifiers.new(nm, 'BOOLEAN'); b.operation = 'DIFFERENCE'; b.object = cutter; b.solver = 'EXACT'
     lawn.modifiers.move(len(lawn.modifiers) - 1, 0)
-cutter = box('cut_house', -8.0, 0.0, -1, 14.5, 13.0, 1, None); cutter.hide_render = True
-b = lawn.modifiers.new('cut_house', 'BOOLEAN'); b.operation = 'DIFFERENCE'; b.object = cutter; b.solver = 'EXACT'; lawn.modifiers.move(len(lawn.modifiers) - 1, 0)
-cutter = box('cut_steps', -2.5, -2.2, -1, 2.5, 0.0, 1, None); cutter.hide_render = True
-b = lawn.modifiers.new('cut_steps', 'BOOLEAN'); b.operation = 'DIFFERENCE'; b.object = cutter; b.solver = 'EXACT'; lawn.modifiers.move(len(lawn.modifiers) - 1, 0)
-# boxwood hedges and topiaries
-def hedge(x0, x1, y):
-    x = x0
+
+# boxwood: a dark, noise-broken core carrying thousands of small leaf instances
+BOXLEAF = leaf_mesh('box_leaf', 0.022, 0.012, curl=0.5)
+def boxwood(loc, r, scale=(1, 1, 1), n=None, seed=0):
+    core = sphere('boxwood', loc, r * 0.94, 'box', sub=4, scale=scale)
+    displaced(core, r * 0.12, r * 0.25); displaced(core, r * 0.05, r * 0.06)
+    em = sphere('boxwood_em', loc, r, None, sub=4, scale=scale)
+    displaced(em, r * 0.12, r * 0.25); displaced(em, r * 0.05, r * 0.06)
+    em.show_instancer_for_render = False
+    area = 4 * math.pi * r * r * (scale[0] * scale[1] * scale[2]) ** (2 / 3)
+    foliage(em, BOXLEAF, n or int(area * 6500), 1.0, 0.45, seed=seed)
+def hedge(x0, x1, y, h=0.46, seed=0):
+    x = x0; k = 0
     while x < x1:
-        s = sphere('boxwood', (x, y + random.uniform(-0.05, 0.05), 0.42), random.uniform(0.42, 0.5), 'box', sub=4, scale=(1, 0.9, 0.95))
-        displaced(s, 0.05, 0.025); displaced(s, 0.03, 0.008); x += random.uniform(0.5, 0.6)
-hedge(-7.6, -3.1, -0.85); hedge(3.1, 7.6, -0.85); hedge(-7.6, 7.6, 13.9)
+        boxwood((x, y + random.uniform(-0.05, 0.05), h * 0.92), random.uniform(0.42, 0.5) * h / 0.46, scale=(1, 0.9, 0.95), seed=seed + k)
+        x += random.uniform(0.52, 0.62); k += 1
+hedge(-7.6, -3.1, -0.85, seed=10); hedge(3.1, 7.6, -0.85, seed=40)
 for x in (-1.85, 1.85):
     box('planter', x - 0.32, -1.38, 0.16, x + 0.32, -0.74, 0.86, 'black_matte', bevel=0.01)
-    s = sphere('topiary', (x, -1.06, 1.5), 0.36, 'box', sub=5, scale=(1, 1, 2.0)); displaced(s, 0.04, 0.02); displaced(s, 0.025, 0.007)
-# tree line
-def tree(x, y, h):
-    cyl('trunk', x, y, 0, h * 0.55, h * 0.025, 'bark', seg=10, r_top=h * 0.015)
-    for k in range(7):
-        r = h * random.uniform(0.18, 0.26)
-        s = sphere('canopy', (x + random.uniform(-1, 1) * h * 0.14, y + random.uniform(-1, 1) * h * 0.14, h * random.uniform(0.55, 0.85)), r, 'leaf', sub=4,
-                   scale=(1, 1, random.uniform(0.85, 1.1)))
-        displaced(s, r * 0.35, r * 0.12)
-for x, y, h in [(-15, 16, 12), (21, 17, 11)]: tree(x, y, h)
+    boxwood((x, -1.06, 1.5), 0.36, scale=(1, 1, 2.0), seed=int(x * 10) + 90)
+# back yard: a clipped hedge along the patio, the property-line hedge, a tree line beyond
+def long_hedge(x0, x1, y, h, d, seed, leaf=1.1, dens=2400):
+    """A clipped hedge as one rounded block carrying leaves (cheaper than spheres for long runs)."""
+    core = box('hedge_core', x0, y - d / 2, 0, x1, y + d / 2, h, 'box', bevel=0.18, seg=4)
+    em = box('hedge_em', x0 - 0.03, y - d / 2 - 0.03, 0, x1 + 0.03, y + d / 2 + 0.03, h + 0.03, None, bevel=0.2, seg=4)
+    rm = em.modifiers.new('rm', 'REMESH'); rm.mode = 'VOXEL'; rm.voxel_size = 0.12
+    displaced(em, 0.05, 0.3); em.show_instancer_for_render = False
+    area = 2 * (x1 - x0) * h + (x1 - x0) * d
+    foliage(em, BOXLEAF, int(area * dens), leaf, 0.45, seed=seed)
+long_hedge(-7.6, 1.6, 16.9, 0.75, 0.6, 200, leaf=1.1, dens=7000)
+long_hedge(-34, 40, 44.5, 1.9, 1.2, 201, leaf=2.6, dens=420)
+TREELEAF = leaf_mesh('tree_leaf', 0.11, 0.06, curl=0.3, mat='treeleaf')
+def tree(x, y, h, seed):
+    """Deciduous shade tree: short trunk, wide spreading limbs, a ragged crown of overlapping leaf clusters."""
+    rnd = random.Random(seed)
+    fork = (x + rnd.uniform(-0.4, 0.4), y + rnd.uniform(-0.4, 0.4), h * rnd.uniform(0.25, 0.35))
+    limb((x, y, 0), fork, h * 0.035, h * 0.025)
+    R = h * rnd.uniform(0.36, 0.46)
+    for k in range(18):
+        a = rnd.uniform(0, 2 * math.pi); d = R * math.sqrt(rnd.uniform(0.05, 1.0))
+        zc = h * rnd.uniform(0.42, 0.92) - (d / R) ** 2 * h * 0.18       # crown edges droop
+        tip = (fork[0] + math.cos(a) * d, fork[1] + math.sin(a) * d, zc)
+        if k < 8: limb(fork, tip, h * 0.013, h * 0.004)
+        rc = h * rnd.uniform(0.08, 0.14)
+        sc = (rnd.uniform(1.0, 1.5), rnd.uniform(1.0, 1.5), rnd.uniform(0.55, 0.8))
+        em = sphere('canopy_em', tip, rc, None, sub=3, scale=sc)
+        displaced(em, rc * 0.55, rc * 0.35); em.show_instancer_for_render = False
+        foliage(em, TREELEAF, int(2200 * (h / 12) ** 2), 2.4 * h / 12, 0.5, seed=seed * 40 + k)
+        core = sphere('canopy_core', tip, rc * 0.55, 'leaf', sub=2, scale=sc); displaced(core, rc * 0.3, rc * 0.4)
+TREES = []
+for row, (y0, n, x0, x1) in enumerate([(50, 9, -46, 48), (60, 8, -42, 44)]):
+    for k in range(n):
+        TREES.append((x0 + (x1 - x0) * (k + random.uniform(-0.3, 0.3)) / (n - 1), y0 + random.uniform(-3, 4), random.uniform(10, 17)))
+TREES += [(-40, 30, 13), (43, 31, 12), (-44, 12, 12), (46, 14, 13)]
+for k, (x, y, h) in enumerate(TREES): tree(x, y, h, k + 1)
 
 # ------------------------------------------------------------------ world + views
 world = bpy.data.worlds.get('World') or bpy.data.worlds.new('World'); scene.world = world
