@@ -715,7 +715,7 @@ TREES = []
 for row, (y0, n, x0, x1) in enumerate([(50, 9, -46, 48), (60, 8, -42, 44)]):
     for k in range(n):
         TREES.append((x0 + (x1 - x0) * (k + random.uniform(-0.3, 0.3)) / (n - 1), y0 + random.uniform(-3, 4), random.uniform(10, 17)))
-TREES += [(-40, 30, 13), (43, 31, 12), (-44, 12, 12), (46, 14, 13)]
+# side trees left out: at that distance the HDRI tree line reads better than modelled crowns
 for k, (x, y, h) in enumerate(TREES): tree(x, y, h, k + 1)
 
 # ------------------------------------------------------------------ world + views
