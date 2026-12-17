@@ -31,8 +31,8 @@ window.CONFIG = {
   followers: '22.9K', posts: '949',
   tz: 'America/Detroit',
   home: [42.3314, -83.0458],
-  // Sareini Photography side. phone: digits only, e.g. '3135551234'; leave '' and the Text button stays hidden
-  photo: { email: 'sareiniphotography@gmail.com', ig: 'intheloop.mi', phone: '' }
+  // Sareini Photography side: shoot requests go by email only
+  photo: { email: 'sareiniphotography@gmail.com' }
 };
 </script>
 <script>(function(d){d.classList.add('js');d.dataset.introKey="pr:intheloopmi";try{if(!/[?&]nointro\b/.test(location.search)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem("pr:intheloopmi")){d.classList.add('pr-intro','pr-lock');setTimeout(function(){if(!d.classList.contains('pr-run'))d.classList.remove('pr-intro','pr-lock')},4000)}}catch(e){}})(document.documentElement);</script>
@@ -619,11 +619,9 @@ html.lb-open .bar{display:none}
         <p class="err" id="ph-err" role="alert"></p>
         <pre class="msg" id="ph-msg" aria-live="polite"></pre>
         <div class="send send3">
-          <button class="btn ph-main" type="button" data-psend="email">Email it</button>
-          <button class="btn ph-ghost" type="button" data-psend="ig">Send as an Instagram DM</button>
-          <button class="btn ph-ghost" type="button" data-psend="sms" hidden>Text it</button>
+          <button class="btn ph-main" type="button" data-psend="email">Email my request</button>
         </div>
-        <p class="fine">The DM option copies your message and opens the inbox, so just paste and send.</p>
+        <p class="fine">This opens your email with the message ready to send to sareiniphotography@gmail.com.</p>
       </form>
     </div>
   </section>
@@ -1336,7 +1334,6 @@ lb.addEventListener('pointerup', e => { if (sx === null) return; const d = e.cli
 
 /* 8. request a shoot: build the message, hand off by email, DM or text */
 const sf = $('#shootform');
-if (P.phone) $('[data-psend="sms"]').hidden = false;
 function pmsg() {
   const f = new FormData(sf), need = f.getAll('need');
   return ['Hi Cat! I’d like to book a shoot with Sareini Photography.', '',
@@ -1353,13 +1350,8 @@ $$('[data-psend]').forEach(b => b.addEventListener('click', () => {
   ['name', 'contact'].forEach(n => { const i = sf.elements[n], e = !i.value.trim(); i.setAttribute('aria-invalid', e); if (e && !bad) bad = i; });
   if (bad) { $('#ph-err').textContent = 'Add your name and a phone or email so Cat can get back to you.'; bad.focus(); return; }
   $('#ph-err').textContent = '';
-  const m = pmsg(), how = b.dataset.psend;
-  if (how === 'email') { location.href = 'mailto:' + P.email + '?subject=' + encodeURIComponent('Shoot request for Sareini Photography') + '&body=' + encodeURIComponent(m.replace(/\n/g, '\r\n')); return; }
-  if (how === 'sms') { location.href = 'sms:' + P.phone + '?&body=' + encodeURIComponent(m); return; }
-  try { navigator.clipboard.writeText(m); } catch (e) { }
-  const ta = document.createElement('textarea'); ta.value = m; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) { } ta.remove();
-  UI.toast('Message copied. Paste it in the chat that opens.');
-  window.open('https://ig.me/m/' + P.ig, '_blank', 'noopener');
+  const m = pmsg();
+  location.href = 'mailto:' + P.email + '?subject=' + encodeURIComponent('Shoot request for Sareini Photography') + '&body=' + encodeURIComponent(m.replace(/\n/g, '\r\n'));
 }));
 
 /* 9. page machinery */

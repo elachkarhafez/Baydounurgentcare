@@ -338,7 +338,6 @@ lb.addEventListener('pointerup', e => { if (sx === null) return; const d = e.cli
 
 /* 8. request a shoot: build the message, hand off by email, DM or text */
 const sf = $('#shootform');
-if (P.phone) $('[data-psend="sms"]').hidden = false;
 function pmsg() {
   const f = new FormData(sf), need = f.getAll('need');
   return ['Hi Cat! I’d like to book a shoot with Sareini Photography.', '',
@@ -355,13 +354,8 @@ $$('[data-psend]').forEach(b => b.addEventListener('click', () => {
   ['name', 'contact'].forEach(n => { const i = sf.elements[n], e = !i.value.trim(); i.setAttribute('aria-invalid', e); if (e && !bad) bad = i; });
   if (bad) { $('#ph-err').textContent = 'Add your name and a phone or email so Cat can get back to you.'; bad.focus(); return; }
   $('#ph-err').textContent = '';
-  const m = pmsg(), how = b.dataset.psend;
-  if (how === 'email') { location.href = 'mailto:' + P.email + '?subject=' + encodeURIComponent('Shoot request for Sareini Photography') + '&body=' + encodeURIComponent(m.replace(/\n/g, '\r\n')); return; }
-  if (how === 'sms') { location.href = 'sms:' + P.phone + '?&body=' + encodeURIComponent(m); return; }
-  try { navigator.clipboard.writeText(m); } catch (e) { }
-  const ta = document.createElement('textarea'); ta.value = m; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) { } ta.remove();
-  UI.toast('Message copied. Paste it in the chat that opens.');
-  window.open('https://ig.me/m/' + P.ig, '_blank', 'noopener');
+  const m = pmsg();
+  location.href = 'mailto:' + P.email + '?subject=' + encodeURIComponent('Shoot request for Sareini Photography') + '&body=' + encodeURIComponent(m.replace(/\n/g, '\r\n'));
 }));
 
 /* 9. page machinery */
