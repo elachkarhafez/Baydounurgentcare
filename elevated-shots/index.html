@@ -861,6 +861,78 @@
       .j-pick { justify-content: center; flex-wrap: wrap; gap: 14px; overflow: visible; margin: 40px 0 0; padding: 0; }
       .j-wall { max-width: 640px; gap: 18px; margin-top: 48px; }
     }
+    /* ===== JUICE vs SHOTS: one branch shows at a time ===== */
+    .mode[hidden] { display: none !important; }
+    .sp-card[aria-pressed="true"] { outline: 4px solid var(--ink); outline-offset: 4px; }
+    .sp-card[aria-pressed="false"] { filter: saturate(.75); }
+    .sp-card[aria-pressed="false"] .sp-go { opacity: .9; }
+    .sp-on { display: none; }
+    .sp-card[aria-pressed="true"] .sp-on { display: inline; }
+    .sp-card[aria-pressed="true"] .sp-off { display: none; }
+
+    /* ===== THE JUICER: pinned, scrubbed, one fruit per beat ===== */
+    .juicer { --jzc: #ffa412; --jza: #ffa412; position: relative; background: var(--ink); color: var(--cream); }
+    .jz-pin { position: relative; display: flex; align-items: center; padding: 60px 0 50px; overflow: hidden; }
+    .juicer.pinned .jz-pin { height: 100vh; height: 100svh; padding: 64px 0 0; }
+    .jz-grid { width: 100%; display: grid; gap: 4px; align-items: center; }
+    .jz-scene { width: min(100%, 50svh, 600px); margin: 0 auto; overflow: visible; }
+    .jz-copy { text-align: left; }
+    .jz-copy h2 { color: var(--cream); font-size: clamp(40px, 7vw, 120px); line-height: .9; }
+    .jz-copy h2 .y { color: var(--jza, var(--jzc)); }
+    .jz-steps { margin-top: 14px; }
+    .juicer.pinned .jz-steps { display: grid; }
+    .juicer.pinned .jz-step { grid-area: 1 / 1; }
+    .juicer:not(.pinned) .jz-step { margin-bottom: 18px; }
+    .jz-step { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+    .jz-step b { grid-row: span 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--cream); }
+    .jz-step b svg { width: 34px; height: 34px; }
+    .jz-step h3 { font: 400 clamp(28px, 3.4vw, 54px)/.95 var(--display); text-transform: uppercase; }
+    .jz-step p { margin: 4px 0 0; color: rgba(255,248,231,.72); font-size: 14.5px; }
+    .jz-bar { display: none; gap: 6px; margin-top: 16px; max-width: 420px; }
+    .juicer.pinned .jz-bar { display: flex; }
+    .jz-bar i { position: relative; flex: 1; height: 6px; border-radius: 4px; background: rgba(255,248,231,.16); overflow: hidden; }
+    .jz-bar i b { position: absolute; inset: 0; background: var(--jza, var(--jzc)); transform-origin: 0 50%; transform: scaleX(0); }
+    @media (min-width: 900px) {
+      .jz-pin { padding: 120px 0 80px; }
+      .juicer.pinned .jz-pin { padding: 70px 0 0; }
+      .jz-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 4vw, 70px); }
+      .jz-scene { width: min(100%, 74svh, 620px); }
+      .jz-steps { margin-top: 26px; }
+      .jz-step b { width: 60px; height: 60px; } .jz-step b svg { width: 44px; height: 44px; }
+      .jz-step p { font-size: 17px; }
+    }
+
+    /* ===== THE JUICE SHELF: all five, dropped onto a plank ===== */
+    .jshelf { position: relative; padding: 46px 0 52px; background: var(--cream); overflow: hidden; overflow: clip; }
+    .js-head h2 { font-size: clamp(44px, 8vw, 140px); line-height: .9; }
+    .js-head .lede { margin-top: 10px; font-size: 15px; }
+    .js-rack { position: relative; margin-top: 22px; }
+    .js-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--pad)); padding: 10px var(--pad) 26px; scrollbar-width: none; }
+    .js-row::-webkit-scrollbar { display: none; }
+    .js-card { flex: none; width: 60vw; max-width: 260px; scroll-snap-align: start; display: grid; gap: 8px; text-align: left; transform-origin: 50% 100%; }
+    .js-card .ph { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden; background: #fbfbfa; box-shadow: 0 22px 34px -20px rgba(18,17,16,.55); }
+    .js-card .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .js-card .fr { position: absolute; right: 10px; top: 10px; width: 46px; height: 46px; border-radius: 50%; background: var(--cream); border: 2.5px solid var(--ink); display: grid; place-items: center; }
+    .js-card .fr svg { width: 32px; height: 32px; }
+    .js-card b { display: block; font: 400 22px/1 var(--display); text-transform: uppercase; }
+    .js-card small { display: inline-flex; align-items: center; gap: 6px; font: 700 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .js-card small i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
+    .js-card .pl { display: block; height: 12px; margin: -4px -6px 4px; background: linear-gradient(#e0ae68, #b77a35); border-block: 2.5px solid var(--ink); border-radius: 3px; transform-origin: 0 50%; }
+    .js-dots { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
+    .js-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(18,17,16,.2); transition: width .3s, background .3s; }
+    .js-dots i.on { width: 22px; border-radius: 6px; background: var(--ink); }
+    .js-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+    .js-cta .btn { height: 50px; padding: 0 22px; font-size: 13px; white-space: nowrap; }
+    @media (min-width: 900px) {
+      .jshelf { padding: 100px 0 90px; }
+      .js-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; }
+      .js-head .lede { font-size: 18px; margin: 0; }
+      .js-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; overflow: visible; margin: 0; padding: 10px 0 34px; }
+      .js-card { width: auto; max-width: none; }
+      .js-card .pl { margin: -4px -10px 6px; }
+      .js-dots { display: none; }
+      .js-cta { margin-top: 30px; }
+    }
 </style>
 </head>
 <body>
@@ -928,12 +1000,13 @@
       <div class="wrap">
         <h2 class="sp-h" data-split>Juice or a shot?</h2>
         <div class="sp-grid">
-          <a class="sp-card sp-juice" href="#juice" data-spcard><span class="sp-new">NEW</span><span class="sp-n">Fresh<br class="sp-br"> juice</span><span class="sp-s">5 flavors · full bottles</span><span class="sp-art" data-spjuice></span><span class="sp-go">See the juice <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
-          <a class="sp-card sp-shots" href="#shots" data-spcard><span class="sp-n">Shots</span><span class="sp-s">3 flavors · wellness shots</span><span class="sp-art" data-spshots></span><span class="sp-go">See the shots <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
+          <a class="sp-card sp-juice" href="#juice" data-spcard="juice" aria-pressed="false"><span class="sp-new">NEW</span><span class="sp-n">Fresh<br class="sp-br"> juice</span><span class="sp-s">5 flavors · full bottles</span><span class="sp-art" data-spjuice></span><span class="sp-go"><span class="sp-off">See the juice</span><span class="sp-on">Showing juice</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
+          <a class="sp-card sp-shots" href="#shots" data-spcard="shots" aria-pressed="true"><span class="sp-n">Shots</span><span class="sp-s">3 flavors · wellness shots</span><span class="sp-art" data-spshots></span><span class="sp-go"><span class="sp-off">See the shots</span><span class="sp-on">Showing shots</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
         </div>
       </div>
     </section>
 
+    <div class="mode" data-mode="juice" hidden>
     <!-- FRESH JUICE -->
     <section class="juice" id="juice" data-juice>
       <div class="j-pour" data-jpour></div>
@@ -962,8 +1035,82 @@
       </div>
     </section>
 
+    <!-- THE JUICER (juice branch) -->
+    <div class="wv rev" data-wv="#121110" style="background-color:var(--jc-now, #ffa412)"></div>
+    <section class="juicer" id="juicer" data-juicer>
+      <div class="jz-pin">
+        <div class="wrap jz-grid">
+          <svg class="jz-scene" viewBox="0 0 640 780" role="img" aria-label="Fruit drops into a juicer and the juice fills an Elevated Shots bottle, one flavor at a time" data-jzscene>
+            <defs><clipPath id="jzClip"><path d="M20 34H90Q106 34 108 52L110 162Q110 178 94 178H16Q0 178 0 162L2 52Q4 34 20 34Z"/></clipPath>
+              <radialGradient id="jzGlow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+            <circle cx="300" cy="360" r="300" style="fill:var(--jzc)" opacity=".22"/>
+            <circle cx="300" cy="360" r="190" style="fill:var(--jzc)" opacity=".18"/>
+            <path d="M20 762H620" stroke="rgba(255,248,231,.22)" stroke-width="3" stroke-linecap="round"/>
+            <!-- fruit, drops into the chute -->
+            <g data-jzfruits></g>
+            <!-- chute -->
+            <rect x="248" y="70" width="104" height="218" rx="10" fill="rgba(255,248,231,.08)" stroke="#fff8e7" stroke-width="3"/>
+            <path d="M262 88V270" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>
+            <!-- pusher -->
+            <g data-jzpush><rect x="280" y="-22" width="40" height="28" rx="7" fill="#2f2c27" stroke="#fff8e7" stroke-width="3"/><rect x="258" y="4" width="84" height="70" rx="9" fill="#2f2c27" stroke="#fff8e7" stroke-width="3"/><rect x="258" y="58" width="84" height="8" style="fill:var(--jzc)"/></g>
+            <!-- lid and bowl -->
+            <path d="M140 340C150 302 200 290 248 287H352C400 290 450 302 460 340Z" fill="rgba(255,248,231,.08)" stroke="#fff8e7" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M138 340L156 455Q160 470 176 470H424Q440 470 444 455L462 340" fill="rgba(255,248,231,.06)" stroke="#fff8e7" stroke-width="3" stroke-linejoin="round"/>
+            <ellipse cx="300" cy="452" rx="120" ry="0" style="fill:var(--jzc)" data-jzpool/>
+            <ellipse cx="300" cy="404" rx="118" ry="16" fill="none" stroke="#fff8e7" stroke-width="5" stroke-dasharray="6 10" data-jzteeth/>
+            <ellipse cx="300" cy="404" rx="96" ry="12" fill="none" stroke="rgba(255,248,231,.35)" stroke-width="2" stroke-dasharray="20 14" data-jzteeth2/>
+            <circle cx="300" cy="404" r="9" fill="#2f2c27" stroke="#fff8e7" stroke-width="3"/>
+            <ellipse cx="300" cy="340" rx="162" ry="20" fill="none" stroke="#fff8e7" stroke-width="3"/>
+            <path d="M168 360C172 400 176 430 182 452" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>
+            <!-- spout and stream -->
+            <path d="M440 428L540 450V476H524V464L440 448Z" fill="#2f2c27" stroke="#fff8e7" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="526" y="476" width="12" height="138" rx="6" style="fill:var(--jzc)" data-jzstream/>
+            <g data-jzdrops style="fill:var(--jzc)"><circle cx="532" cy="500" r="5"/><circle cx="532" cy="528" r="4"/><circle cx="532" cy="556" r="5"/></g>
+            <!-- motor base -->
+            <rect x="116" y="470" width="368" height="160" rx="24" fill="#2f2c27" stroke="#fff8e7" stroke-width="3"/>
+            <text x="300" y="566" text-anchor="middle" style="font:400 40px Anton, Impact, sans-serif;letter-spacing:4px" fill="#ffc61a">FRESH JUICE</text>
+            <circle cx="176" cy="600" r="8" style="fill:var(--jzc)" stroke="#fff8e7" stroke-width="2.5" data-jzled/>
+            <g data-jzdial><circle cx="424" cy="600" r="17" fill="#3b372f" stroke="#fff8e7" stroke-width="3"/><path d="M424 600V586" stroke="#ffc61a" stroke-width="4" stroke-linecap="round"/></g>
+            <rect x="140" y="628" width="40" height="16" rx="4" fill="#3b372f" stroke="#fff8e7" stroke-width="2.5"/><rect x="420" y="628" width="40" height="16" rx="4" fill="#3b372f" stroke="#fff8e7" stroke-width="2.5"/>
+            <!-- the bottle under the spout -->
+            <g transform="translate(477 584)"><g data-jzbottle>
+              <path d="M20 34H90Q106 34 108 52L110 162Q110 178 94 178H16Q0 178 0 162L2 52Q4 34 20 34Z" fill="rgba(255,248,231,.12)"/>
+              <g clip-path="url(#jzClip)"><rect x="0" y="178" width="110" height="160" style="fill:var(--jzc)" data-jzliq/></g>
+              <rect x="20" y="88" width="70" height="52" rx="5" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>
+              <use href="#i-mark" x="45" y="92" width="20" height="28" fill="#121110"/>
+              <text x="55" y="132" text-anchor="middle" style="font:600 8.5px Oswald, 'Arial Narrow', sans-serif;letter-spacing:.3px" fill="#121110">ELEVATED SHOTS</text>
+              <path d="M20 34H90Q106 34 108 52L110 162Q110 178 94 178H16Q0 178 0 162L2 52Q4 34 20 34Z" fill="none" stroke="#fff8e7" stroke-width="3"/>
+              <path d="M12 56V150" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+              <rect x="36" y="20" width="38" height="16" rx="3" fill="rgba(255,248,231,.12)" stroke="#fff8e7" stroke-width="2.5"/>
+              <g data-jzcap><rect x="30" y="2" width="50" height="22" rx="4" fill="#171717" stroke="#fff8e7" stroke-width="2.5"/><path d="M37 5V21M43 5V21M49 5V21M55 5V21M61 5V21M67 5V21M73 5V21" stroke="#4a4a4a" stroke-width="2"/></g>
+            </g></g>
+          </svg>
+          <div class="jz-copy">
+            <span class="tag light"><i></i>From the fruit</span>
+            <h2 style="margin-top:14px" data-split>Fruit in. <span class="y">Juice out.</span></h2>
+            <div class="jz-steps" data-jzsteps></div>
+            <div class="jz-bar" data-jzbar aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+          </div>
+        </div>
+        <div class="scroll-cue" data-jzcue aria-hidden="true"><i></i>Scroll</div>
+      </div>
+    </section>
+
+    <!-- THE JUICE SHELF (juice branch) -->
+    <div class="wv" data-wv="#fff8e7" style="background-color:var(--ink)"></div>
+    <section class="jshelf" id="juice-shelf" data-jshelf>
+      <div class="wrap">
+        <div class="js-head"><div><span class="tag"><i></i>The juice shelf</span><h2 style="margin-top:14px" data-split>Line them up.</h2></div><p class="lede">All five, side by side. Tap one to pick it.</p></div>
+        <div class="js-rack"><div class="js-row" data-jsrow></div><div class="js-dots" data-jsdots aria-hidden="true"></div></div>
+        <div class="js-cta"><a class="btn juice" href="#juice">Pick your bottle</a><a class="btn ink" href="#sips">Where to find us</a></div>
+      </div>
+    </section>
+    <div class="wv" data-wv="#fdf0cc" style="background-color:var(--cream)"></div>
+    </div>
+
+    <div class="mode" data-mode="shots">
     <!-- LINEUP -->
-    <div class="wv" data-wv="#fff0a8" style="background-color:var(--jc-now, #ffa412)"></div>
+    <div class="wv" data-wv="#fff0a8" style="background-color:var(--cream)"></div>
     <section class="lineup" id="shots" data-lineup>
       <div class="reveal" data-lreveal><i></i></div>
       <div class="wrap">
@@ -1133,6 +1280,7 @@
         <div class="ch-grid" data-chgrid></div>
       </div>
     </section>
+    </div>
 
     <!-- SIPS MAP -->
     <section class="pops" id="sips" data-pops>
@@ -2522,6 +2670,216 @@
   /* =============================================================
      STATIC FALLBACK STOPS HERE (reduced motion or no GSAP)
      ============================================================= */
+  (() => { /* juice scope */
+  /* =============================================================
+     FRESH JUICE: its own section and its own motion.
+     Pick a bottle and its colour pours across the section, the photo
+     swings in, the name drops letter by letter and stickers slap down.
+     ============================================================= */
+  const JUICES = [
+    { k: 'classic', n: 'The Classic', f: 'Orange', c: '#ffa412', dark: false },
+    { k: 'tropical', n: 'Tropical Rush', f: 'Pineapple', c: '#ffcf33', dark: false },
+    { k: 'pom', n: 'Pom High', f: 'Pomegranate', c: '#b3122e', dark: true },
+    { k: 'bunny', n: 'Bunny Money', f: 'Carrot', c: '#f2611d', dark: false },
+    { k: 'beet', n: 'Beet Drop', f: 'Beets', c: '#5b0f37', dark: true }
+  ];
+  // her four stickers, redrawn crisp; the carrot one rides on Bunny Money
+  const STICKERS = {
+    problems: { lines: ['I GOT', '99 PROBLEMS', 'BUT JUICE', "AIN'T ONE."], c: '#ffc61a', c2: '#f0a500' },
+    pour: { lines: ['I MAKE', 'POUR', 'DECISIONS.'], c: '#ff8a12', c2: '#e86a00' },
+    dealer: { lines: ['CERTIFIED', 'JUICE', 'DEALER.'], c: '#ffc61a', c2: '#f0a500' },
+    carrot: { lines: ["I DON'T", 'CARROT ALL.'], c: '#ff8a12', c2: '#e86a00' }
+  };
+  const stickerSVG = (key, uid) => {
+    const s = STICKERS[key], id = `stk-${key}-${uid}`;
+    const body = 'M68 98H172V122C172 140 214 146 214 178V492Q214 520 186 520H54Q26 520 26 492V178C26 146 68 140 68 122Z';
+    const cap = 'M58 28H182Q192 28 192 38V92Q192 100 184 100H56Q48 100 48 92V38Q48 28 58 28Z';
+    const maxLen = Math.max(...s.lines.map(l => l.length)), fs = Math.min(44, 176 / (maxLen * 0.47)), lh = fs * 1.02;
+    const y0 = 312 - (s.lines.length - 1) * lh / 2 + fs * 0.36;
+    const ridges = Array.from({ length: 13 }, (_, i) => `<path d="M${62 + i * 9.5} 34V84" stroke="#2c2c2c" stroke-width="2.4"/>`).join('');
+    return `<svg viewBox="0 0 240 548" role="img" aria-label="${esc(s.lines.join(' '))} sticker"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${s.c}"/><stop offset=".62" stop-color="${s.c}"/><stop offset="1" stop-color="${s.c2}"/></linearGradient></defs>`
+      + `<g stroke-linejoin="round"><path d="${body}" fill="#fff" stroke="#d8d1c3" stroke-width="30"/><path d="${cap}" fill="#fff" stroke="#d8d1c3" stroke-width="30"/><path d="${body}" fill="#fff" stroke="#fff" stroke-width="25"/><path d="${cap}" fill="#fff" stroke="#fff" stroke-width="25"/></g>`
+      + `<path d="${body}" fill="url(#${id})" stroke="#121110" stroke-width="7" stroke-linejoin="round"/>`
+      + `<path d="M40 186C40 162 70 154 78 132" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/><rect x="38" y="200" width="11" height="250" rx="5.5" fill="#fff" opacity=".55"/><rect x="56" y="214" width="5" height="120" rx="2.5" fill="#fff" opacity=".4"/><rect x="194" y="196" width="6" height="280" rx="3" fill="#121110" opacity=".12"/><path d="M42 488Q44 506 62 508" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>`
+      + `<path d="${cap}" fill="#141414" stroke="#121110" stroke-width="7" stroke-linejoin="round"/>${ridges}<rect x="52" y="84" width="136" height="14" rx="4" fill="#0b0b0b"/><path d="M60 40H176" stroke="#5a5a5a" stroke-width="3" stroke-linecap="round"/>`
+      + s.lines.map((l, i) => `<text x="120" y="${(y0 + i * lh).toFixed(1)}" text-anchor="middle" style="font:400 ${fs.toFixed(1)}px Anton, Impact, sans-serif" fill="#121110">${esc(l)}</text>`).join('')
+      + `<use href="#i-mark" x="105" y="418" width="30" height="41" fill="#121110"/><text x="120" y="486" text-anchor="middle" style="font:600 15px Oswald, 'Arial Narrow', sans-serif;letter-spacing:.3px" fill="#121110">ELEVATED SHOTS</text></svg>`;
+  };
+
+  // the split: five real bottles fanned on the juice side, the three shot bottles on the other
+  $('[data-spjuice]').innerHTML = ['classic', 'pom', 'bunny'].map((k, i) => `<img src="img/juice/${k}-t.webp" width="240" height="440" alt="" loading="lazy" style="--i:${i - 1}">`).join('');
+  $('[data-spshots]').innerHTML = ['bottle-golden', 'bottle-glow', 'bottle-og'].map((b, i) => `<img src="img/story/${b}.png" width="434" height="1050" alt="" loading="lazy" style="--i:${i - 1}">`).join('');
+  const fan = (sel, spread, rot) => $$(sel).forEach(im => { const i = +im.style.getPropertyValue('--i'); im.style.zIndex = 10 - Math.abs(i);
+    if (HAS_G) gsap.set(im, { xPercent: -50 + i * spread, rotation: i * rot }); else im.style.transform = `translateX(${-50 + i * spread}%) rotate(${i * rot}deg)`; });
+  fan('[data-spjuice] img', 44, 9); fan('[data-spshots] img', 30, 8);
+
+  const jsec = $('[data-juice]'), jpour = $('[data-jpour]'), jimg = $('[data-jimg]'), jphoto = $('[data-jphoto]'), jname = $('[data-jname]'), jstk = $('[data-jstk]');
+  const jq = { }; JUICES.forEach(j => jq[j.k] = 0);
+  let jcur = 0;
+  JUICES.forEach(j => { const im = new Image(); im.src = `img/juice/${j.k}.webp`; });   // warm the cache so swaps are instant
+  $('[data-jpick]').innerHTML = JUICES.map((j, i) => `<button type="button" data-jk="${i}" aria-pressed="${i === 0}"><img src="img/juice/${j.k}-t.webp" width="240" height="440" alt="" loading="lazy"><span><b>${esc(j.n)}<span class="q" data-jbq="${j.k}" hidden></span></b><small>${esc(j.f)}</small></span></button>`).join('');
+  $('[data-jwall]').innerHTML = ['problems', 'pour', 'dealer', 'carrot'].map((k, i) => `<span data-wall style="transform:rotate(${[-9, 6, -5, 10][i]}deg)">${stickerSVG(k, 'w' + i)}</span>`).join('');
+  const stageSticker = i => JUICES[i].k === 'bunny' ? 'carrot' : ['problems', 'pour', 'dealer'][i % 3];
+
+  const juiceText = () => { const parts = JUICES.filter(j => jq[j.k]).map(j => `${jq[j.k]} ${j.n}`), n = JUICES.reduce((a, j) => a + jq[j.k], 0);
+    return { n, txt: `Hi Elevated Shots! I'd like to order juice: ${parts.join(', ') || 'a bottle'}${n ? ` (${n} bottle${n === 1 ? '' : 's'})` : ''}.` }; };
+  const renderQty = () => { const j = JUICES[jcur], { n, txt } = juiceText();
+    $('[data-jq]').textContent = jq[j.k]; $('[data-jsms]').href = smsHref(txt);
+    JUICES.forEach(x => { const b = $(`[data-jbq="${x.k}"]`); b.hidden = !jq[x.k]; b.textContent = '×' + jq[x.k]; });
+    $('[data-jcart]').textContent = n ? JUICES.filter(x => jq[x.k]).map(x => `${jq[x.k]} ${x.n}`).join(' · ') : 'Pick a flavor and how many bottles.'; };
+
+  const paint = j => { jsec.style.setProperty('--jc', j.c); jsec.classList.toggle('dark', j.dark); document.documentElement.style.setProperty('--jc-now', j.c); };
+  const nameIn = j => { jname.innerHTML = [...j.n].map(ch => ch === ' ' ? ' ' : `<span class="ch">${esc(ch)}</span>`).join('');
+    if (ANIM) gsap.from($$('.ch', jname), { yPercent: 110, rotation: () => gsap.utils.random(-14, 14), opacity: 0, duration: .55, ease: 'back.out(2.2)', stagger: .03 }); };
+  const slap = (el, delay = 0) => { if (!ANIM) return; gsap.fromTo(el, { scale: 1.9, rotation: gsap.utils.random(-30, 30), opacity: 0, y: -30 }, { scale: 1, rotation: gsap.utils.random(-12, 12), opacity: 1, y: 0, duration: .5, ease: 'back.out(2.4)', delay, onComplete: () => gsap.fromTo(jphoto, { x: -4 }, { x: 0, duration: .3, ease: 'elastic.out(1, .3)' }) }); };
+  const splash = () => { if (!ANIM) return; const box = $('[data-jsplash]'); box.innerHTML = Array.from({ length: 9 }, () => '<i></i>').join('');
+    $$('i', box).forEach((d, k) => { const a = (k / 9) * Math.PI * 2 + gsap.utils.random(-.3, .3), r = gsap.utils.random(150, 230);
+      gsap.fromTo(d, { x: 0, y: 0, opacity: 1, scale: gsap.utils.random(.6, 1.3) }, { x: Math.cos(a) * r, y: Math.sin(a) * r * 1.2, opacity: 0, duration: .9, ease: 'power3.out', delay: .12 }); }); };
+
+  const pick = (i, from) => {
+    if (i === jcur && from) return;
+    const j = JUICES[i], prev = jcur; jcur = i;
+    $$('[data-jk]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.jk === i));
+    $('[data-jflav]').textContent = j.f; $('[data-jbadge]').textContent = `0${i + 1} / 05`;
+    jimg.alt = `${j.n} ${j.f.toLowerCase()} juice in an Elevated Shots bottle`;
+    jstk.innerHTML = stickerSVG(stageSticker(i), 's' + i);
+    renderQty();
+    if (!ANIM || !from) { paint(j); jimg.src = `img/juice/${j.k}.webp`; nameIn(j); slap(jstk, .15); return; }
+    // the new colour pours across from wherever you tapped
+    const r = jsec.getBoundingClientRect(), b = from.getBoundingClientRect();
+    const cx = ((b.left + b.width / 2 - r.left) / r.width * 100).toFixed(1), cy = ((b.top + b.height / 2 - r.top) / r.height * 100).toFixed(1);
+    jpour.style.background = j.c;
+    gsap.killTweensOf([jpour, jphoto]);
+    gsap.fromTo(jpour, { clipPath: `circle(0% at ${cx}% ${cy}%)` }, { clipPath: `circle(150% at ${cx}% ${cy}%)`, duration: .75, ease: 'power2.inOut', onComplete: () => { paint(j); gsap.set(jpour, { clipPath: 'circle(0% at 50% 50%)' }); } });
+    const dir = i > prev ? 1 : -1;
+    gsap.timeline()
+      .to(jphoto, { x: -70 * dir, rotation: -10 * dir, opacity: 0, duration: .22, ease: 'power2.in' })
+      .add(() => { jimg.src = `img/juice/${j.k}.webp`; nameIn(j); splash(); })
+      .fromTo(jphoto, { x: 80 * dir, y: 30, rotation: 12 * dir, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .6, ease: 'back.out(1.8)' })
+      .add(() => slap(jstk), '-=.25');
+  };
+  $('[data-jpick]').addEventListener('click', e => { const b = e.target.closest('[data-jk]'); if (b) pick(+b.dataset.jk, b); });
+  $('[data-jplus]').addEventListener('click', () => { const k = JUICES[jcur].k; if (jq[k] < 24) jq[k]++; renderQty(); if (ANIM) gsap.fromTo('[data-jq]', { scale: 1.6 }, { scale: 1, duration: .4, ease: 'back.out(3)' }); });
+  $('[data-jminus]').addEventListener('click', () => { const k = JUICES[jcur].k; if (jq[k] > 0) jq[k]--; renderQty(); });
+  // swipe the photo to change flavor on phones
+  let sx = null; jphoto.addEventListener('pointerdown', e => sx = e.clientX, { passive: true });
+  addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) { const n = (jcur + (dx < 0 ? 1 : -1) + JUICES.length) % JUICES.length; pick(n, $(`[data-jk="${n}"]`)); } }, { passive: true });
+  pick(0, null);
+
+  if (ANIM) {
+    // the section fills up with juice as it scrolls in, then the stickers slap onto the wall one by one
+    gsap.fromTo(jsec, { clipPath: 'inset(18% 0 0 0 round 0 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', ease: 'none', scrollTrigger: { trigger: jsec, start: 'top 95%', end: 'top 35%', scrub: .5 } });
+    gsap.from('.j-photo', { y: 120, rotation: -14, opacity: 0, duration: 1, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.j-grid', start: 'top 80%' } });
+    gsap.from('.j-info > *', { y: 40, opacity: 0, duration: .6, stagger: .07, ease: 'power3.out', scrollTrigger: { trigger: '.j-grid', start: 'top 75%' } });
+    gsap.from('[data-jk]', { y: 50, opacity: 0, rotation: (k) => (k % 2 ? 6 : -6), duration: .6, ease: 'back.out(1.8)', stagger: .06, clearProps: 'transform,opacity', scrollTrigger: { trigger: '[data-jpick]', start: 'top 92%' } });
+    ScrollTrigger.create({ trigger: '[data-jwall]', start: PHONE ? 'top 90%' : 'top 70%', once: true, onEnter: () => $$('[data-wall]').forEach((s, k) => gsap.fromTo(s, { scale: 2.1, opacity: 0, y: -60 }, { scale: 1, opacity: 1, y: 0, duration: .5, ease: 'back.out(2.4)', delay: .15 + k * .14 })) });
+    gsap.set('[data-wall]', { opacity: 0 });
+    gsap.to('.j-photo img', { yPercent: -4, ease: 'none', scrollTrigger: { trigger: jsec, start: 'top bottom', end: 'bottom top', scrub: .6 } });
+    if (FINE) { const rx = gsap.quickTo(jphoto, 'rotationY', { duration: .6 }), ry = gsap.quickTo(jphoto, 'rotationX', { duration: .6 });
+      jphoto.addEventListener('pointermove', e => { const b = jphoto.getBoundingClientRect(); rx(((e.clientX - b.left) / b.width - .5) * 14); ry(-((e.clientY - b.top) / b.height - .5) * 10); });
+      jphoto.addEventListener('pointerleave', () => { rx(0); ry(0); }); }
+    // the split cards: halves slide in from their own side, bottles fan up
+    gsap.from('.sp-juice', { xPercent: -40, rotation: -6, opacity: 0, duration: .8, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.sp-grid', start: 'top 85%' } });
+    gsap.from('.sp-shots', { xPercent: 40, rotation: 6, opacity: 0, duration: .8, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.sp-grid', start: 'top 85%' } });
+    gsap.from('.sp-art img', { y: 120, opacity: 0, duration: .7, ease: 'back.out(1.8)', stagger: .06, delay: .3, scrollTrigger: { trigger: '.sp-grid', start: 'top 85%' } });
+  }
+
+    /* ---------- fruit drawn in the house style (orange and pineapple already exist) ---------- */
+    $('[data-symbols]').insertAdjacentHTML('beforeend',
+      '<symbol id="i-pomegranate" viewBox="0 0 64 64"><path d="M24 15 L26 6 L30 12 L33 4 L36 12 L40 6 L41 16Z" fill="#9e1830" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/><circle cx="32" cy="37" r="22" fill="#c8203a" stroke="#141414" stroke-width="2.5"/><path d="M19 30 C21 24 26 21 31 20" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".6"/><circle cx="40" cy="44" r="2.6" fill="#7d0f22"/><circle cx="33" cy="49" r="2.2" fill="#7d0f22"/><circle cx="44" cy="36" r="2" fill="#7d0f22"/></symbol>'
+      + '<symbol id="i-carrot" viewBox="0 0 64 64"><path d="M47 15 C45 8 49 3 53 2 M49 16 C53 10 58 9 62 10 M47 14 C43 9 43 5 45 2" fill="none" stroke="#3c8a2e" stroke-width="4" stroke-linecap="round"/><path d="M12 52 L43 17 C47 13 53 16 51 21 L21 59 C18 62 10 58 12 52Z" fill="#ff7a12" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 41 L31 44 M32 32 L38 35 M19 50 L24 52" stroke="#c94f00" stroke-width="2.4" stroke-linecap="round"/><path d="M38 22 L22 41" stroke="#fff" stroke-width="2.8" stroke-linecap="round" opacity=".5"/></symbol>'
+      + '<symbol id="i-beet" viewBox="0 0 64 64"><path d="M32 20 C28 10 20 7 15 9 C19 13 25 16 32 20 M32 20 C34 8 42 3 48 5 C44 9 38 14 32 20" fill="#3c8a2e" stroke="#141414" stroke-width="2" stroke-linejoin="round"/><path d="M32 61 C31 57 31 55 29 53 C17 51 11 42 12 32 C13 23 22 18 32 20 C42 18 51 23 52 32 C53 42 47 51 35 53 C33 55 33 57 32 61Z" fill="#8a1446" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 31 C20 26 24 24 28 23" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/></symbol>');
+    const FRUIT = { classic: ['orange', 'Oranges'], tropical: ['pineapple', 'Pineapples'], pom: ['pomegranate', 'Pomegranates'], bunny: ['carrot', 'Carrots'], beet: ['beet', 'Beets'] };
+    const fruitIco = k => `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-${FRUIT[k][0]}"/></svg>`;
+
+    /* ---------- the juicer: five beats, one per juice ---------- */
+    const jz = $('[data-juicer]');
+    $('[data-jzfruits]').innerHTML = JUICES.map((j, i) => `<g data-jzf="${i}">${[[-30, 0], [26, -10], [-4, -64]].map(([x, y]) => `<use href="#i-${FRUIT[j.k][0]}" x="${270 + x}" y="${150 + y}" width="60" height="60"/>`).join('')}</g>`).join('');
+    $('[data-jzsteps]').innerHTML = JUICES.map((j, i) => `<div class="jz-step" data-jzstep><b>${fruitIco(j.k)}</b><h3>${esc(j.n)}</h3><p>${esc(FRUIT[j.k][1])} go in. ${esc(j.n)} comes out.</p></div>`).join('');
+    const jzSteps = $$('[data-jzstep]'), jzBars = $$('[data-jzbar] b'), jzF = $$('[data-jzf]');
+    if (ANIM) {
+      gsap.matchMedia().add('(min-width: 0px)', () => {
+        jz.classList.add('pinned'); gsap.set('[data-jzdial]', { svgOrigin: '424 600' }); gsap.set('[data-jzf]', { opacity: 0 }); gsap.set('[data-jzstream]', { attr: { height: 0 } });
+        const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: jz, start: 'top top', end: () => '+=' + innerHeight * 4.2, pin: '.jz-pin', scrub: .6, anticipatePin: 1, invalidateOnRefresh: true, onToggle: st => { const mb = $('[data-mbar]'); if (mb) mb.classList.toggle('hide', st.isActive); } } });
+        tl.fromTo('[data-jzcue]', { autoAlpha: 1 }, { autoAlpha: 0, duration: .2 }, .05);
+        JUICES.forEach((j, i) => {
+          const T = i, f = jzF[i];
+          tl.to(jz, { '--jzc': j.c, '--jza': ({ pom: '#ec3a5a', beet: '#d0508e' })[j.k] || j.c, duration: .15 }, T)
+            .fromTo(f, { y: -460, rotation: i % 2 ? 40 : -40, opacity: 0, scale: 1, transformOrigin: '50% 50%' }, { y: 0, rotation: 0, opacity: 1, duration: .25, ease: 'bounce.out' }, T)
+            .fromTo('[data-jzpush]', { y: 0 }, { y: 150, duration: .2, ease: 'power2.in', immediateRender: false }, T + .27)
+            .to(f, { y: 170, scale: .2, opacity: 0, duration: .2, ease: 'power2.in' }, T + .29)
+            .fromTo('[data-jzteeth]', { strokeDashoffset: 0 }, { strokeDashoffset: -480, duration: .5, immediateRender: false }, T + .32)
+            .fromTo('[data-jzteeth2]', { strokeDashoffset: 0 }, { strokeDashoffset: 340, duration: .5, immediateRender: false }, T + .32)
+            .fromTo('[data-jzdial]', { rotation: 0 }, { rotation: 300, duration: .5, immediateRender: false }, T + .32)
+            .fromTo('[data-jzpool]', { attr: { ry: 0, cy: 466 } }, { attr: { ry: 13, cy: 452 }, duration: .12, immediateRender: false }, T + .4)
+            .fromTo('[data-jzstream]', { attr: { y: 476, height: 0 } }, { attr: { y: 476, height: 138 }, duration: .08, immediateRender: false }, T + .48)
+            .fromTo('[data-jzdrops]', { opacity: 0 }, { opacity: 1, duration: .04, immediateRender: false }, T + .48)
+            .fromTo('[data-jzliq]', { attr: { y: 178 } }, { attr: { y: 42 }, duration: .3, ease: 'power1.inOut', immediateRender: false }, T + .52)
+            .fromTo('[data-jzpush]', { y: 150 }, { y: 0, duration: .18, ease: 'power2.out', immediateRender: false }, T + .55)
+            .fromTo('[data-jzstream]', { attr: { y: 476, height: 138 } }, { attr: { y: 614, height: 0 }, duration: .06, immediateRender: false }, T + .82)
+            .fromTo('[data-jzdrops]', { opacity: 1 }, { opacity: 0, duration: .04, immediateRender: false }, T + .82)
+            .fromTo('[data-jzpool]', { attr: { ry: 13, cy: 452 } }, { attr: { ry: 0, cy: 466 }, duration: .1, immediateRender: false }, T + .84)
+            .fromTo('[data-jzcap]', { y: -120, opacity: 0 }, { y: 0, opacity: 1, duration: .1, ease: 'bounce.out', immediateRender: false }, T + .82);
+          if (i < JUICES.length - 1) {
+            // the full bottle slides off to the shelf, an empty one comes up for the next fruit
+            tl.fromTo('[data-jzbottle]', { x: 0, opacity: 1 }, { x: 180, rotation: 8, opacity: 0, duration: .07, immediateRender: false }, T + .91)
+              .set('[data-jzliq]', { attr: { y: 178 } }, T + .985)
+              .set('[data-jzcap]', { opacity: 0 }, T + .985)
+              .fromTo('[data-jzbottle]', { x: 0, y: 60, rotation: 0, opacity: 0 }, { y: 0, opacity: 1, duration: .05, immediateRender: false }, T + .99);
+          }
+          jzBars[i] && tl.fromTo(jzBars[i], { scaleX: 0 }, { scaleX: 1, duration: 1 }, T);
+          if (i) tl.fromTo(jzSteps[i], { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .12 }, T + .02);
+          if (i < JUICES.length - 1) tl.fromTo(jzSteps[i], { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -24, duration: .1, immediateRender: false }, T + .9);
+        });
+        tl.to({}, { duration: .4 });
+        gsap.set('[data-jzcap]', { opacity: 0 });
+        return () => { jz.classList.remove('pinned'); const mb = $('[data-mbar]'); if (mb) mb.classList.remove('hide'); };
+      });
+      gsap.to('[data-jzdrops] circle', { attr: { cy: '+=36' }, opacity: 0, duration: .45, ease: 'power1.in', stagger: { each: .15, repeat: -1 } });
+    } else {
+      // no motion: the last bottle full, every step listed
+      gsap && HAS_G && gsap.set('[data-jzliq]', { attr: { y: 42 } });
+      $$('[data-jzf]').forEach(f => f.style.display = 'none'); $('[data-jzstream]').style.display = 'none'; $('[data-jzdrops]').style.display = 'none'; $('[data-jzcue]').style.display = 'none';
+    }
+
+    /* ---------- the shelf: five real bottles dropped onto a plank ---------- */
+    $('[data-jsrow]').innerHTML = JUICES.map((j, i) => `<button type="button" class="js-card" data-jscard="${i}"><span class="ph"><img src="img/juice/${j.k}.webp" width="900" height="1200" alt="${esc(j.n)} ${esc(j.f.toLowerCase())} juice" loading="lazy"><span class="fr">${fruitIco(j.k)}</span></span><span class="pl" aria-hidden="true"></span><span><b>${esc(j.n)}</b><small><i style="background:${j.c}"></i>${esc(j.f)}</small></span></button>`).join('');
+    $('[data-jsdots]').innerHTML = JUICES.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('');
+    const jsRow = $('[data-jsrow]'), jsDots = $$('[data-jsdots] i');
+    jsRow.addEventListener('scroll', () => { const c = jsRow.firstElementChild; if (!c) return; const k = Math.round(jsRow.scrollLeft / (c.offsetWidth + 12)); jsDots.forEach((d, i) => d.classList.toggle('on', i === k)); }, { passive: true });
+    jsRow.addEventListener('click', e => { const c = e.target.closest('[data-jscard]'); if (!c) return; const i = +c.dataset.jscard; pick(i, null); const a = document.createElement('a'); a.href = '#juice'; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); });
+    if (ANIM) {
+      const cards = $$('[data-jscard]');
+      gsap.from(cards, { y: -160, rotation: (k) => (k % 2 ? 9 : -9), opacity: 0, duration: .75, ease: 'bounce.out', stagger: .12, clearProps: 'transform,opacity', scrollTrigger: { trigger: jsRow, start: 'top 82%' } });
+      gsap.from('.js-card .pl', { scaleX: 0, duration: .6, ease: 'power3.out', stagger: .08, scrollTrigger: { trigger: jsRow, start: 'top 82%' } });
+      gsap.from('.js-card .fr', { scale: 0, rotation: -120, duration: .6, ease: 'back.out(2.4)', stagger: .12, delay: .5, scrollTrigger: { trigger: jsRow, start: 'top 82%' } });
+    }
+
+    /* ---------- juice or shots: only one branch shows below the split ---------- */
+    const branch = { juice: $('[data-mode="juice"]'), shots: $('[data-mode="shots"]') };
+    let MODE = null;
+    const setMode = (m, quiet) => {
+      if (MODE === m) return; MODE = m;
+      branch.juice.hidden = m !== 'juice'; branch.shots.hidden = m !== 'shots';
+      document.documentElement.dataset.menu = m;
+      $$('[data-spcard]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.spcard === m)));
+      try { sessionStorage.setItem('es-menu', m); } catch (e) {}
+      if (m === 'juice') nameIn(JUICES[jcur]);
+      if (quiet) return;
+      // let size-dependent pieces (the cooler, the canvases) measure themselves, then re-time every scroll animation
+      dispatchEvent(new Event('resize'));
+      if (HAS_G) ScrollTrigger.refresh();
+      if (ANIM) gsap.from(branch[m].querySelector('section'), { y: 70, opacity: 0, duration: .7, ease: 'power3.out', clearProps: 'transform,opacity' });
+    };
+    // any link into the hidden branch switches to it first; the page's own smooth scroll then takes over
+    document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.getAttribute('href'); if (id.length < 2) return; let t = null; try { t = document.querySelector(id); } catch (err) { return; } const g = t && t.closest('[data-mode]'); if (g && g.hidden) setMode(g.dataset.mode); }, true);
+    let start = 'shots';
+    try { start = sessionStorage.getItem('es-menu') || 'shots'; } catch (e) {}
+    const h = location.hash; if (h) { try { const g = document.querySelector(h) && document.querySelector(h).closest('[data-mode]'); if (g) start = g.dataset.mode; } catch (e) {} }
+    setMode(start === 'juice' ? 'juice' : 'shots', true);
+    addEventListener('load', () => { if (MODE === 'juice') nameIn(JUICES[jcur]); });
+  })();
+
   if (!ANIM) { const l = $('[data-loader]'); if (l) l.remove(); hCall.remove(); const c = $('[data-lcall]'); if (c) c.remove(); $$('[data-bitem]').forEach(b => b.classList.add('on')); $('[data-bline]').style.transform = 'scaleY(1)'; drawProg(0); drawLT(1); liqEl.style.setProperty('--wyp', '10px'); $('[data-ffill]').style.height = '100%'; guide.remove(); return; }
 
   /* smooth scroll */
@@ -2812,120 +3170,6 @@
   if (FINE) [...$$('[data-stkc]')].forEach(c => { const rx = gsap.quickTo(c, 'rotationX', { duration: .5 }), ry = gsap.quickTo(c, 'rotationY', { duration: .5 }); c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 14); rx(-((e.clientY - r.top) / r.height - .5) * 12); }); c.addEventListener('pointerleave', () => { rx(0); ry(0); }); });
 
 
-  (() => { /* juice scope */
-  /* =============================================================
-     FRESH JUICE: its own section and its own motion.
-     Pick a bottle and its colour pours across the section, the photo
-     swings in, the name drops letter by letter and stickers slap down.
-     ============================================================= */
-  const JUICES = [
-    { k: 'classic', n: 'The Classic', f: 'Orange', c: '#ffa412', dark: false },
-    { k: 'tropical', n: 'Tropical Rush', f: 'Pineapple', c: '#ffcf33', dark: false },
-    { k: 'pom', n: 'Pom High', f: 'Pomegranate', c: '#b3122e', dark: true },
-    { k: 'bunny', n: 'Bunny Money', f: 'Carrot', c: '#f2611d', dark: false },
-    { k: 'beet', n: 'Beet Drop', f: 'Beets', c: '#5b0f37', dark: true }
-  ];
-  // her four stickers, redrawn crisp; the carrot one rides on Bunny Money
-  const STICKERS = {
-    problems: { lines: ['I GOT', '99 PROBLEMS', 'BUT JUICE', "AIN'T ONE."], c: '#ffc61a', c2: '#f0a500' },
-    pour: { lines: ['I MAKE', 'POUR', 'DECISIONS.'], c: '#ff8a12', c2: '#e86a00' },
-    dealer: { lines: ['CERTIFIED', 'JUICE', 'DEALER.'], c: '#ffc61a', c2: '#f0a500' },
-    carrot: { lines: ["I DON'T", 'CARROT ALL.'], c: '#ff8a12', c2: '#e86a00' }
-  };
-  const stickerSVG = (key, uid) => {
-    const s = STICKERS[key], id = `stk-${key}-${uid}`;
-    const body = 'M68 98H172V122C172 140 214 146 214 178V492Q214 520 186 520H54Q26 520 26 492V178C26 146 68 140 68 122Z';
-    const cap = 'M58 28H182Q192 28 192 38V92Q192 100 184 100H56Q48 100 48 92V38Q48 28 58 28Z';
-    const maxLen = Math.max(...s.lines.map(l => l.length)), fs = Math.min(44, 176 / (maxLen * 0.47)), lh = fs * 1.02;
-    const y0 = 312 - (s.lines.length - 1) * lh / 2 + fs * 0.36;
-    const ridges = Array.from({ length: 13 }, (_, i) => `<path d="M${62 + i * 9.5} 34V84" stroke="#2c2c2c" stroke-width="2.4"/>`).join('');
-    return `<svg viewBox="0 0 240 548" role="img" aria-label="${esc(s.lines.join(' '))} sticker"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${s.c}"/><stop offset=".62" stop-color="${s.c}"/><stop offset="1" stop-color="${s.c2}"/></linearGradient></defs>`
-      + `<g stroke-linejoin="round"><path d="${body}" fill="#fff" stroke="#d8d1c3" stroke-width="30"/><path d="${cap}" fill="#fff" stroke="#d8d1c3" stroke-width="30"/><path d="${body}" fill="#fff" stroke="#fff" stroke-width="25"/><path d="${cap}" fill="#fff" stroke="#fff" stroke-width="25"/></g>`
-      + `<path d="${body}" fill="url(#${id})" stroke="#121110" stroke-width="7" stroke-linejoin="round"/>`
-      + `<path d="M40 186C40 162 70 154 78 132" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/><rect x="38" y="200" width="11" height="250" rx="5.5" fill="#fff" opacity=".55"/><rect x="56" y="214" width="5" height="120" rx="2.5" fill="#fff" opacity=".4"/><rect x="194" y="196" width="6" height="280" rx="3" fill="#121110" opacity=".12"/><path d="M42 488Q44 506 62 508" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>`
-      + `<path d="${cap}" fill="#141414" stroke="#121110" stroke-width="7" stroke-linejoin="round"/>${ridges}<rect x="52" y="84" width="136" height="14" rx="4" fill="#0b0b0b"/><path d="M60 40H176" stroke="#5a5a5a" stroke-width="3" stroke-linecap="round"/>`
-      + s.lines.map((l, i) => `<text x="120" y="${(y0 + i * lh).toFixed(1)}" text-anchor="middle" style="font:400 ${fs.toFixed(1)}px Anton, Impact, sans-serif" fill="#121110">${esc(l)}</text>`).join('')
-      + `<use href="#i-mark" x="105" y="418" width="30" height="41" fill="#121110"/><text x="120" y="486" text-anchor="middle" style="font:600 15px Oswald, 'Arial Narrow', sans-serif;letter-spacing:.3px" fill="#121110">ELEVATED SHOTS</text></svg>`;
-  };
-
-  // the split: five real bottles fanned on the juice side, the three shot bottles on the other
-  $('[data-spjuice]').innerHTML = ['classic', 'pom', 'bunny'].map((k, i) => `<img src="img/juice/${k}-t.webp" width="240" height="440" alt="" loading="lazy" style="--i:${i - 1}">`).join('');
-  $('[data-spshots]').innerHTML = ['bottle-golden', 'bottle-glow', 'bottle-og'].map((b, i) => `<img src="img/story/${b}.png" width="434" height="1050" alt="" loading="lazy" style="--i:${i - 1}">`).join('');
-  const fan = (sel, spread, rot) => $$(sel).forEach(im => { const i = +im.style.getPropertyValue('--i'); im.style.zIndex = 10 - Math.abs(i);
-    if (HAS_G) gsap.set(im, { xPercent: -50 + i * spread, rotation: i * rot }); else im.style.transform = `translateX(${-50 + i * spread}%) rotate(${i * rot}deg)`; });
-  fan('[data-spjuice] img', 44, 9); fan('[data-spshots] img', 30, 8);
-
-  const jsec = $('[data-juice]'), jpour = $('[data-jpour]'), jimg = $('[data-jimg]'), jphoto = $('[data-jphoto]'), jname = $('[data-jname]'), jstk = $('[data-jstk]');
-  const jq = { }; JUICES.forEach(j => jq[j.k] = 0);
-  let jcur = 0;
-  JUICES.forEach(j => { const im = new Image(); im.src = `img/juice/${j.k}.webp`; });   // warm the cache so swaps are instant
-  $('[data-jpick]').innerHTML = JUICES.map((j, i) => `<button type="button" data-jk="${i}" aria-pressed="${i === 0}"><img src="img/juice/${j.k}-t.webp" width="240" height="440" alt="" loading="lazy"><span><b>${esc(j.n)}<span class="q" data-jbq="${j.k}" hidden></span></b><small>${esc(j.f)}</small></span></button>`).join('');
-  $('[data-jwall]').innerHTML = ['problems', 'pour', 'dealer', 'carrot'].map((k, i) => `<span data-wall style="transform:rotate(${[-9, 6, -5, 10][i]}deg)">${stickerSVG(k, 'w' + i)}</span>`).join('');
-  const stageSticker = i => JUICES[i].k === 'bunny' ? 'carrot' : ['problems', 'pour', 'dealer'][i % 3];
-
-  const juiceText = () => { const parts = JUICES.filter(j => jq[j.k]).map(j => `${jq[j.k]} ${j.n}`), n = JUICES.reduce((a, j) => a + jq[j.k], 0);
-    return { n, txt: `Hi Elevated Shots! I'd like to order juice: ${parts.join(', ') || 'a bottle'}${n ? ` (${n} bottle${n === 1 ? '' : 's'})` : ''}.` }; };
-  const renderQty = () => { const j = JUICES[jcur], { n, txt } = juiceText();
-    $('[data-jq]').textContent = jq[j.k]; $('[data-jsms]').href = smsHref(txt);
-    JUICES.forEach(x => { const b = $(`[data-jbq="${x.k}"]`); b.hidden = !jq[x.k]; b.textContent = '×' + jq[x.k]; });
-    $('[data-jcart]').textContent = n ? JUICES.filter(x => jq[x.k]).map(x => `${jq[x.k]} ${x.n}`).join(' · ') : 'Pick a flavor and how many bottles.'; };
-
-  const paint = j => { jsec.style.setProperty('--jc', j.c); jsec.classList.toggle('dark', j.dark); document.documentElement.style.setProperty('--jc-now', j.c); };
-  const nameIn = j => { jname.innerHTML = [...j.n].map(ch => ch === ' ' ? ' ' : `<span class="ch">${esc(ch)}</span>`).join('');
-    if (ANIM) gsap.from($$('.ch', jname), { yPercent: 110, rotation: () => gsap.utils.random(-14, 14), opacity: 0, duration: .55, ease: 'back.out(2.2)', stagger: .03 }); };
-  const slap = (el, delay = 0) => { if (!ANIM) return; gsap.fromTo(el, { scale: 1.9, rotation: gsap.utils.random(-30, 30), opacity: 0, y: -30 }, { scale: 1, rotation: gsap.utils.random(-12, 12), opacity: 1, y: 0, duration: .5, ease: 'back.out(2.4)', delay, onComplete: () => gsap.fromTo(jphoto, { x: -4 }, { x: 0, duration: .3, ease: 'elastic.out(1, .3)' }) }); };
-  const splash = () => { if (!ANIM) return; const box = $('[data-jsplash]'); box.innerHTML = Array.from({ length: 9 }, () => '<i></i>').join('');
-    $$('i', box).forEach((d, k) => { const a = (k / 9) * Math.PI * 2 + gsap.utils.random(-.3, .3), r = gsap.utils.random(150, 230);
-      gsap.fromTo(d, { x: 0, y: 0, opacity: 1, scale: gsap.utils.random(.6, 1.3) }, { x: Math.cos(a) * r, y: Math.sin(a) * r * 1.2, opacity: 0, duration: .9, ease: 'power3.out', delay: .12 }); }); };
-
-  const pick = (i, from) => {
-    if (i === jcur && from) return;
-    const j = JUICES[i], prev = jcur; jcur = i;
-    $$('[data-jk]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.jk === i));
-    $('[data-jflav]').textContent = j.f; $('[data-jbadge]').textContent = `0${i + 1} / 05`;
-    jimg.alt = `${j.n} ${j.f.toLowerCase()} juice in an Elevated Shots bottle`;
-    jstk.innerHTML = stickerSVG(stageSticker(i), 's' + i);
-    renderQty();
-    if (!ANIM || !from) { paint(j); jimg.src = `img/juice/${j.k}.webp`; nameIn(j); slap(jstk, .15); return; }
-    // the new colour pours across from wherever you tapped
-    const r = jsec.getBoundingClientRect(), b = from.getBoundingClientRect();
-    const cx = ((b.left + b.width / 2 - r.left) / r.width * 100).toFixed(1), cy = ((b.top + b.height / 2 - r.top) / r.height * 100).toFixed(1);
-    jpour.style.background = j.c;
-    gsap.killTweensOf([jpour, jphoto]);
-    gsap.fromTo(jpour, { clipPath: `circle(0% at ${cx}% ${cy}%)` }, { clipPath: `circle(150% at ${cx}% ${cy}%)`, duration: .75, ease: 'power2.inOut', onComplete: () => { paint(j); gsap.set(jpour, { clipPath: 'circle(0% at 50% 50%)' }); } });
-    const dir = i > prev ? 1 : -1;
-    gsap.timeline()
-      .to(jphoto, { x: -70 * dir, rotation: -10 * dir, opacity: 0, duration: .22, ease: 'power2.in' })
-      .add(() => { jimg.src = `img/juice/${j.k}.webp`; nameIn(j); splash(); })
-      .fromTo(jphoto, { x: 80 * dir, y: 30, rotation: 12 * dir, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: .6, ease: 'back.out(1.8)' })
-      .add(() => slap(jstk), '-=.25');
-  };
-  $('[data-jpick]').addEventListener('click', e => { const b = e.target.closest('[data-jk]'); if (b) pick(+b.dataset.jk, b); });
-  $('[data-jplus]').addEventListener('click', () => { const k = JUICES[jcur].k; if (jq[k] < 24) jq[k]++; renderQty(); if (ANIM) gsap.fromTo('[data-jq]', { scale: 1.6 }, { scale: 1, duration: .4, ease: 'back.out(3)' }); });
-  $('[data-jminus]').addEventListener('click', () => { const k = JUICES[jcur].k; if (jq[k] > 0) jq[k]--; renderQty(); });
-  // swipe the photo to change flavor on phones
-  let sx = null; jphoto.addEventListener('pointerdown', e => sx = e.clientX, { passive: true });
-  addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) { const n = (jcur + (dx < 0 ? 1 : -1) + JUICES.length) % JUICES.length; pick(n, $(`[data-jk="${n}"]`)); } }, { passive: true });
-  pick(0, null);
-
-  if (ANIM) {
-    // the section fills up with juice as it scrolls in, then the stickers slap onto the wall one by one
-    gsap.fromTo(jsec, { clipPath: 'inset(18% 0 0 0 round 0 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', ease: 'none', scrollTrigger: { trigger: jsec, start: 'top 95%', end: 'top 35%', scrub: .5 } });
-    gsap.from('.j-photo', { y: 120, rotation: -14, opacity: 0, duration: 1, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.j-grid', start: 'top 80%' } });
-    gsap.from('.j-info > *', { y: 40, opacity: 0, duration: .6, stagger: .07, ease: 'power3.out', scrollTrigger: { trigger: '.j-grid', start: 'top 75%' } });
-    gsap.from('[data-jk]', { y: 50, opacity: 0, rotation: (k) => (k % 2 ? 6 : -6), duration: .6, ease: 'back.out(1.8)', stagger: .06, clearProps: 'transform,opacity', scrollTrigger: { trigger: '[data-jpick]', start: 'top 92%' } });
-    ScrollTrigger.create({ trigger: '[data-jwall]', start: PHONE ? 'top 90%' : 'top 70%', once: true, onEnter: () => $$('[data-wall]').forEach((s, k) => gsap.fromTo(s, { scale: 2.1, opacity: 0, y: -60 }, { scale: 1, opacity: 1, y: 0, duration: .5, ease: 'back.out(2.4)', delay: .15 + k * .14 })) });
-    gsap.set('[data-wall]', { opacity: 0 });
-    gsap.to('.j-photo img', { yPercent: -4, ease: 'none', scrollTrigger: { trigger: jsec, start: 'top bottom', end: 'bottom top', scrub: .6 } });
-    if (FINE) { const rx = gsap.quickTo(jphoto, 'rotationY', { duration: .6 }), ry = gsap.quickTo(jphoto, 'rotationX', { duration: .6 });
-      jphoto.addEventListener('pointermove', e => { const b = jphoto.getBoundingClientRect(); rx(((e.clientX - b.left) / b.width - .5) * 14); ry(-((e.clientY - b.top) / b.height - .5) * 10); });
-      jphoto.addEventListener('pointerleave', () => { rx(0); ry(0); }); }
-    // the split cards: halves slide in from their own side, bottles fan up
-    gsap.from('.sp-juice', { xPercent: -40, rotation: -6, opacity: 0, duration: .8, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.sp-grid', start: 'top 85%' } });
-    gsap.from('.sp-shots', { xPercent: 40, rotation: 6, opacity: 0, duration: .8, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.sp-grid', start: 'top 85%' } });
-    gsap.from('.sp-art img', { y: 120, opacity: 0, duration: .7, ease: 'back.out(1.8)', stagger: .06, delay: .3, scrollTrigger: { trigger: '.sp-grid', start: 'top 85%' } });
-  }
-  })();
 
   /* fruit floats: bob, drift on scroll */
   $$('[data-ff]').forEach((f, i) => { f.style.animation = `ffbob ${(2.4 + (i % 5) * .4).toFixed(1)}s ${(i * -.7).toFixed(1)}s ease-in-out infinite alternate`; if (FINE) gsap.fromTo(f, { yPercent: 40 }, { yPercent: -60, ease: 'none', scrollTrigger: { trigger: f.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }); });
