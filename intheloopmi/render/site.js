@@ -349,13 +349,29 @@ function pmsg() {
 }
 const pupd = () => { $('#ph-msg').textContent = pmsg(); };
 sf.addEventListener('input', pupd); sf.addEventListener('change', pupd); pupd();
-$$('[data-psend]').forEach(b => b.addEventListener('click', () => {
+const t0 = Date.now();
+const mailFallback = m => { location.href = 'mailto:' + P.email + '?subject=' + encodeURIComponent('Shoot request for Sareini Photography') + '&body=' + encodeURIComponent(m.replace(/\n/g, '\r\n')); };
+$$('[data-psend]').forEach(b => b.addEventListener('click', async () => {
   let bad = null;
   ['name', 'contact'].forEach(n => { const i = sf.elements[n], e = !i.value.trim(); i.setAttribute('aria-invalid', e); if (e && !bad) bad = i; });
   if (bad) { $('#ph-err').textContent = 'Add your name and a phone or email so Cat can get back to you.'; bad.focus(); return; }
   $('#ph-err').textContent = '';
-  const m = pmsg();
-  location.href = 'mailto:' + P.email + '?subject=' + encodeURIComponent('Shoot request for Sareini Photography') + '&body=' + encodeURIComponent(m.replace(/\n/g, '\r\n'));
+  const f = new FormData(sf), m = pmsg();
+  b.disabled = true; const label = b.textContent; b.textContent = 'Sending...';
+  try {
+    const r = await fetch('/api/shoot', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+      name: f.get('name'), biz: f.get('biz'), contact: f.get('contact'), when: f.get('when'), about: f.get('about'),
+      need: f.getAll('need'), loop: !!f.get('loop'), website: f.get('website'), elapsed: Date.now() - t0 }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) {
+      [...sf.children].forEach(x => { if (x.id !== 'ph-sent') x.hidden = true; });
+      const ok = $('#ph-sent'); ok.hidden = false; ok.focus({ preventScroll: true }); ok.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' });
+      return;
+    }
+    if (j.fallback || r.status >= 500 || r.status === 404) mailFallback(m);
+    else $('#ph-err').textContent = j.error === 'too fast' ? 'That was quick! Give it a second and press send again.' : (j.error || 'Something went wrong. Try again.');
+  } catch (e) { mailFallback(m); }
+  finally { b.disabled = false; b.textContent = label; }
 }));
 
 /* 9. page machinery */
