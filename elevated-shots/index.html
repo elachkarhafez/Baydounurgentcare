@@ -933,6 +933,15 @@
       .js-dots { display: none; }
       .js-cta { margin-top: 30px; }
     }
+    /* fresh juice in the order builder */
+    .or-juice { margin-top: 18px; }
+    .or-jh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; }
+    .or-jh b { font: 400 26px/1 var(--display); text-transform: uppercase; }
+    .or-jh span { font: 700 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .or-juice .rows { margin-top: 10px; }
+    .orow .jt { display: block; width: 34px; height: 62px; margin: 0 auto; object-fit: cover; border-radius: 8px; background: #fbfbfa; }
+    .orow .jf { display: block; margin-top: 4px; font: 700 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .or-jsum { margin: 10px 0 0; padding: 9px 12px; border-radius: 12px; background: var(--juice); color: var(--ink); border: 2px solid var(--ink); font: 800 13px/1.3 var(--sans); text-align: center; }
 </style>
 </head>
 <body>
@@ -1339,6 +1348,7 @@
             <p class="lede" style="margin-top:0">Pick as many as you want. Fill the crate, then text or DM us the order and we'll confirm pickup.</p>
             <div class="sizes" role="group" aria-label="Pack size" data-sizes><button type="button" data-size="6" aria-pressed="true">6-pack</button><button type="button" data-size="12" aria-pressed="false">12-pack</button></div>
             <div class="rows" data-rows></div>
+            <div class="or-juice"><p class="or-jh"><b>Fresh juice</b><span>Full bottles · any number</span></p><div class="rows" data-jorows></div></div>
             <div class="fields"><label>Your name<input type="text" data-oname autocomplete="name" placeholder="First name"></label><label>When do you need it?<input type="text" data-owhen placeholder="e.g. Saturday morning"></label></div>
             <div class="collab">
               <h3>Got an event?</h3>
@@ -1351,7 +1361,7 @@
             <div class="crate">
               <div class="crate-top"><span data-cfill>0 shots</span><button type="button" data-surprise style="text-decoration:underline;text-underline-offset:3px">Surprise me</button></div>
               <div class="slots-grid" data-crate></div>
-              <div class="total"><b data-ototal>0</b><span data-ocount>shots in<br>your pack</span></div>
+              <div class="total"><b data-ototal>0</b><span data-ocount>shots in<br>your pack</span></div><p class="or-jsum" data-ojsum hidden></p>
               <div class="or-acts"><a class="btn ink" href="#" data-osms>Text the order</a><button class="btn" type="button" data-odm>Copy &amp; DM</button></div>
               <p class="or-ok" data-ook aria-live="polite"></p>
               <p class="or-note">Send it over and we text back to confirm pickup.</p>
@@ -1941,6 +1951,16 @@
   // pick as many as you want: the crate grows 6 → 12 → 18 → 24
   const SIZES = [6, 12, 18, 24], MAXN = 200;
   let packSize = 6; const counts = { glow: 0, golden: 0, og: 0 };
+  /* fresh juice menu, shared by the juice section and the order builder (one set of bottle counts) */
+  const JUICE_MENU = [
+    { k: 'classic', n: 'The Classic', f: 'Orange', c: '#ffa412', dark: false },
+    { k: 'tropical', n: 'Tropical Rush', f: 'Pineapple', c: '#ffcf33', dark: false },
+    { k: 'pom', n: 'Pom High', f: 'Pomegranate', c: '#b3122e', dark: true },
+    { k: 'bunny', n: 'Bunny Money', f: 'Carrot', c: '#f2611d', dark: false },
+    { k: 'beet', n: 'Beet Drop', f: 'Beets', c: '#5b0f37', dark: true }
+  ];
+  const JQ = {}; JUICE_MENU.forEach(j => JQ[j.k] = 0);
+  const jqChanged = () => document.dispatchEvent(new Event('jq'));
   $('[data-sizes]').innerHTML = SIZES.map(n => `<button type="button" data-size="${n}" aria-pressed="${n === 6}">${n}-pack</button>`).join('');
   $('[data-sizes]').insertAdjacentHTML('afterend', '<p class="or-note" style="margin-top:10px">Or pick as many as you want. Any number works.</p>');
   $('[data-rows]').innerHTML = FL.map(f => `<div class="orow"><div>${bottle(f)}</div><div><b>${esc(f.n)}</b></div><div class="step"><button type="button" data-minus="${f.k}" aria-label="One less ${esc(f.n)}">−</button><output data-cnt="${f.k}">0</output><button type="button" data-plus="${f.k}" aria-label="One more ${esc(f.n)}">+</button></div></div>`).join('');
@@ -1948,7 +1968,20 @@
   const total = () => Object.values(counts).reduce((a, b) => a + b, 0);
   const fitSize = () => { const n = total(); if (n > packSize) packSize = SIZES.find(z => z >= n) || 24; $$('[data-size]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.size === packSize)); };
   const orderText = () => { const parts = FL.filter(f => counts[f.k]).map(f => `${counts[f.k]} ${f.n}`); const nm = $('[data-oname]').value.trim(), wh = $('[data-owhen]').value.trim(), n = total();
-    return `Hi Elevated Shots! I'd like to order ${parts.join(', ') || 'some shots'} (${n} shot${n === 1 ? '' : 's'}).${nm ? ' Name: ' + nm + '.' : ''}${wh ? ' When: ' + wh + '.' : ''}`; };
+    const jparts = JUICE_MENU.filter(j => JQ[j.k]).map(j => `${JQ[j.k]} ${j.n}`), jn = JUICE_MENU.reduce((a, j) => a + JQ[j.k], 0);
+    const shotsPart = n ? `${parts.join(', ')} (${n} shot${n === 1 ? '' : 's'})` : (jn ? '' : 'some shots');
+    const juicePart = jn ? `${n ? ' and ' : ''}juice: ${jparts.join(', ')} (${jn} bottle${jn === 1 ? '' : 's'})` : '';
+    return `Hi Elevated Shots! I'd like to order ${shotsPart}${juicePart}.${nm ? ' Name: ' + nm + '.' : ''}${wh ? ' When: ' + wh + '.' : ''}`; };
+  // fresh juice rows: same bottle counts as the juice section above
+  $('[data-jorows]').innerHTML = JUICE_MENU.map(j => `<div class="orow"><div><img class="jt" src="img/juice/${j.k}-t.webp" width="240" height="440" alt="" loading="lazy"></div><div><b>${esc(j.n)}</b><small class="jf">${esc(j.f)}</small></div><div class="step"><button type="button" data-jominus="${j.k}" aria-label="One less ${esc(j.n)}">−</button><output data-jocnt="${j.k}">0</output><button type="button" data-joplus="${j.k}" aria-label="One more ${esc(j.n)}">+</button></div></div>`).join('');
+  const renderJuiceRows = () => { const jn = JUICE_MENU.reduce((a, j) => a + JQ[j.k], 0);
+    JUICE_MENU.forEach(j => { $(`[data-jocnt="${j.k}"]`).textContent = JQ[j.k]; $(`[data-jominus="${j.k}"]`).disabled = !JQ[j.k]; $(`[data-joplus="${j.k}"]`).disabled = JQ[j.k] >= 24; });
+    const sum = $('[data-ojsum]'); sum.hidden = !jn; sum.textContent = `+ ${jn} juice bottle${jn === 1 ? '' : 's'}: ` + JUICE_MENU.filter(j => JQ[j.k]).map(j => `${JQ[j.k]} ${j.n}`).join(', ');
+    $('[data-osms]').href = smsHref(orderText()); };
+  $('[data-jorows]').addEventListener('click', e => { const p = e.target.closest('[data-joplus]'), m = e.target.closest('[data-jominus]');
+    if (p && JQ[p.dataset.joplus] < 24) { JQ[p.dataset.joplus]++; jqChanged(); if (ANIM) gsap.fromTo(`[data-jocnt="${p.dataset.joplus}"]`, { scale: 1.6 }, { scale: 1, duration: .4, ease: 'back.out(3)' }); }
+    if (m && JQ[m.dataset.jominus] > 0) { JQ[m.dataset.jominus]--; jqChanged(); } });
+  document.addEventListener('jq', renderJuiceRows);
   const renderCrate = (added) => {
     fitSize(); crate.style.setProperty('--cols', packSize === 6 ? 3 : packSize === 12 ? 4 : 6);
     const list = []; FL.forEach(f => { for (let i = 0; i < counts[f.k]; i++) list.push(f); });
@@ -1970,7 +2003,7 @@
   $('[data-odm]').addEventListener('click', async () => { const t = orderText(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {} $('[data-ook]').textContent = ok ? 'Order copied. Paste it in the DM.' : t; window.open('https://ig.me/m/' + CONFIG.handle, '_blank', 'noopener'); });
   $('[data-csend]').addEventListener('click', () => { const nm = $('[data-cname]').value.trim(), ty = $('[data-ctype]').value, dt = $('[data-cdate]').value.trim(), pp = $('[data-cppl]').value.trim();
     location.href = smsHref(`Hi Elevated Shots! ${ty} inquiry${nm ? ' from ' + nm : ''}.${dt ? ' Date: ' + dt + '.' : ''}${pp ? ' About ' + pp + ' people.' : ''}`); });
-  renderCrate(false);
+  renderCrate(false); renderJuiceRows();
 
   /* =============================================================
      BENEFITS: a pour line runs down the list as you scroll.
@@ -2676,13 +2709,7 @@
      Pick a bottle and its colour pours across the section, the photo
      swings in, the name drops letter by letter and stickers slap down.
      ============================================================= */
-  const JUICES = [
-    { k: 'classic', n: 'The Classic', f: 'Orange', c: '#ffa412', dark: false },
-    { k: 'tropical', n: 'Tropical Rush', f: 'Pineapple', c: '#ffcf33', dark: false },
-    { k: 'pom', n: 'Pom High', f: 'Pomegranate', c: '#b3122e', dark: true },
-    { k: 'bunny', n: 'Bunny Money', f: 'Carrot', c: '#f2611d', dark: false },
-    { k: 'beet', n: 'Beet Drop', f: 'Beets', c: '#5b0f37', dark: true }
-  ];
+  const JUICES = JUICE_MENU;
   // her four stickers, redrawn crisp; the carrot one rides on Bunny Money
   const STICKERS = {
     problems: { lines: ['I GOT', '99 PROBLEMS', 'BUT JUICE', "AIN'T ONE."], c: '#ffc61a', c2: '#f0a500' },
@@ -2714,7 +2741,7 @@
   fan('[data-spjuice] img', 44, 9); fan('[data-spshots] img', 30, 8);
 
   const jsec = $('[data-juice]'), jpour = $('[data-jpour]'), jimg = $('[data-jimg]'), jphoto = $('[data-jphoto]'), jname = $('[data-jname]'), jstk = $('[data-jstk]');
-  const jq = { }; JUICES.forEach(j => jq[j.k] = 0);
+  const jq = JQ;
   let jcur = 0;
   JUICES.forEach(j => { const im = new Image(); im.src = `img/juice/${j.k}.webp`; });   // warm the cache so swaps are instant
   $('[data-jpick]').innerHTML = JUICES.map((j, i) => `<button type="button" data-jk="${i}" aria-pressed="${i === 0}"><img src="img/juice/${j.k}-t.webp" width="240" height="440" alt="" loading="lazy"><span><b>${esc(j.n)}<span class="q" data-jbq="${j.k}" hidden></span></b><small>${esc(j.f)}</small></span></button>`).join('');
@@ -2759,8 +2786,9 @@
       .add(() => slap(jstk), '-=.25');
   };
   $('[data-jpick]').addEventListener('click', e => { const b = e.target.closest('[data-jk]'); if (b) pick(+b.dataset.jk, b); });
-  $('[data-jplus]').addEventListener('click', () => { const k = JUICES[jcur].k; if (jq[k] < 24) jq[k]++; renderQty(); if (ANIM) gsap.fromTo('[data-jq]', { scale: 1.6 }, { scale: 1, duration: .4, ease: 'back.out(3)' }); });
-  $('[data-jminus]').addEventListener('click', () => { const k = JUICES[jcur].k; if (jq[k] > 0) jq[k]--; renderQty(); });
+  $('[data-jplus]').addEventListener('click', () => { const k = JUICES[jcur].k; if (jq[k] < 24) jq[k]++; renderQty(); jqChanged(); if (ANIM) gsap.fromTo('[data-jq]', { scale: 1.6 }, { scale: 1, duration: .4, ease: 'back.out(3)' }); });
+  $('[data-jminus]').addEventListener('click', () => { const k = JUICES[jcur].k; if (jq[k] > 0) jq[k]--; renderQty(); jqChanged(); });
+  document.addEventListener('jq', renderQty);
   // swipe the photo to change flavor on phones
   let sx = null; jphoto.addEventListener('pointerdown', e => sx = e.clientX, { passive: true });
   addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) { const n = (jcur + (dx < 0 ? 1 : -1) + JUICES.length) % JUICES.length; pick(n, $(`[data-jk="${n}"]`)); } }, { passive: true });
