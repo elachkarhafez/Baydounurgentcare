@@ -627,7 +627,7 @@ GL(hi.outputs['Random'], rr.inputs[0])
 tcg = GN.new('ShaderNodeTexCoord'); sg = GN.new('ShaderNodeSeparateXYZ'); GL(tcg.outputs['Object'], sg.inputs[0])
 sw = GN.new('ShaderNodeMath'); sw.operation = 'SINE'; sm = GN.new('ShaderNodeMath'); sm.operation = 'MULTIPLY'; sm.inputs[1].default_value = math.pi / 1.6
 GL(sg.outputs['X'], sm.inputs[0]); GL(sm.outputs[0], sw.inputs[0])
-sgn = GN.new('ShaderNodeMapRange'); sgn.inputs[1].default_value = -0.15; sgn.inputs[2].default_value = 0.15; sgn.inputs[3].default_value = 0.88; sgn.inputs[4].default_value = 1.08
+sgn = GN.new('ShaderNodeMapRange'); sgn.inputs[1].default_value = -0.15; sgn.inputs[2].default_value = 0.15; sgn.inputs[3].default_value = 0.94; sgn.inputs[4].default_value = 1.05
 GL(sw.outputs[0], sgn.inputs[0])
 stm = GN.new('ShaderNodeMix'); stm.data_type = 'RGBA'; stm.blend_type = 'MULTIPLY'; stm.inputs['Factor'].default_value = 1
 GL(rr.outputs[0], stm.inputs[6]); GL(sgn.outputs[0], stm.inputs[7])
@@ -641,7 +641,7 @@ lm = MATS['lawn']; ln = lm.node_tree.nodes; lbsdf = ln['Principled BSDF']; lcol 
 tcl = ln.new('ShaderNodeTexCoord'); sl = ln.new('ShaderNodeSeparateXYZ'); lm.node_tree.links.new(tcl.outputs['Object'], sl.inputs[0])
 sl2 = ln.new('ShaderNodeMath'); sl2.operation = 'MULTIPLY'; sl2.inputs[1].default_value = math.pi / 1.6; lm.node_tree.links.new(sl.outputs['X'], sl2.inputs[0])
 sl3 = ln.new('ShaderNodeMath'); sl3.operation = 'SINE'; lm.node_tree.links.new(sl2.outputs[0], sl3.inputs[0])
-sl4 = ln.new('ShaderNodeMapRange'); sl4.inputs[1].default_value = -0.15; sl4.inputs[2].default_value = 0.15; sl4.inputs[3].default_value = 0.86; sl4.inputs[4].default_value = 1.06
+sl4 = ln.new('ShaderNodeMapRange'); sl4.inputs[1].default_value = -0.15; sl4.inputs[2].default_value = 0.15; sl4.inputs[3].default_value = 0.93; sl4.inputs[4].default_value = 1.04
 lm.node_tree.links.new(sl3.outputs[0], sl4.inputs[0])
 far = ln.new('ShaderNodeTexNoise'); far.inputs['Scale'].default_value = 0.04; far.inputs['Detail'].default_value = 3; lm.node_tree.links.new(tcl.outputs['Object'], far.inputs[0])
 fr2 = ln.new('ShaderNodeMapRange'); fr2.inputs[3].default_value = 0.75; fr2.inputs[4].default_value = 1.15; lm.node_tree.links.new(far.outputs['Fac'], fr2.inputs[0])
@@ -693,30 +693,66 @@ def long_hedge(x0, x1, y, h, d, seed, leaf=1.1, dens=2400):
     foliage(em, BOXLEAF, int(area * dens), leaf, 0.45, seed=seed)
 long_hedge(-7.6, 1.6, 16.9, 0.75, 0.6, 200, leaf=1.1, dens=7000)
 long_hedge(-34, 40, 44.5, 1.9, 1.2, 201, leaf=2.6, dens=420)
-TREELEAF = leaf_mesh('tree_leaf', 0.11, 0.06, curl=0.3, mat='treeleaf')
-def tree(x, y, h, seed):
-    """Deciduous shade tree: short trunk, wide spreading limbs, a ragged crown of overlapping leaf clusters."""
-    rnd = random.Random(seed)
-    fork = (x + rnd.uniform(-0.4, 0.4), y + rnd.uniform(-0.4, 0.4), h * rnd.uniform(0.25, 0.35))
-    limb((x, y, 0), fork, h * 0.035, h * 0.025)
-    R = h * rnd.uniform(0.36, 0.46)
-    for k in range(18):
-        a = rnd.uniform(0, 2 * math.pi); d = R * math.sqrt(rnd.uniform(0.05, 1.0))
-        zc = h * rnd.uniform(0.42, 0.92) - (d / R) ** 2 * h * 0.18       # crown edges droop
-        tip = (fork[0] + math.cos(a) * d, fork[1] + math.sin(a) * d, zc)
-        if k < 8: limb(fork, tip, h * 0.013, h * 0.004)
-        rc = h * rnd.uniform(0.08, 0.14)
-        sc = (rnd.uniform(1.0, 1.5), rnd.uniform(1.0, 1.5), rnd.uniform(0.55, 0.8))
-        em = sphere('canopy_em', tip, rc, None, sub=3, scale=sc)
-        displaced(em, rc * 0.55, rc * 0.35); em.show_instancer_for_render = False
-        foliage(em, TREELEAF, int(2200 * (h / 12) ** 2), 2.4 * h / 12, 0.5, seed=seed * 40 + k)
-        core = sphere('canopy_core', tip, rc * 0.55, 'leaf', sub=2, scale=sc); displaced(core, rc * 0.3, rc * 0.4)
-TREES = []
-for row, (y0, n, x0, x1) in enumerate([(50, 9, -46, 48), (60, 8, -42, 44)]):
+# tree line: Poly Haven scanned trees (CC0), each imported once and placed as linked duplicates
+def import_tree(name, target_h):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=asset(f'trees/{name}/{name}.gltf'))
+    objs = [o for o in bpy.data.objects if o not in before]
+    meshes = [o for o in objs if o.type == 'MESH']
+    zs = [(o.matrix_world @ Vector(c)).z for o in meshes for c in o.bound_box]
+    k = target_h / (max(zs) - min(zs))
+    alpha_img = bpy.data.images.load(asset(f'trees/{name}/textures/{name}_leaves_alpha_1k.jpg'), check_existing=True)
+    alpha_img.colorspace_settings.name = 'Non-Color'
+    for o in meshes:
+        for slot in o.material_slots:
+            m = slot.material
+            if not m or 'leaves' not in m.name: continue
+            nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+            diff = next(n for n in nt.nodes if n.type == 'TEX_IMAGE' and 'diff' in n.image.name)
+            t = nt.nodes.new('ShaderNodeTexImage'); t.image = alpha_img
+            if diff.inputs[0].links: nt.links.new(diff.inputs[0].links[0].from_socket, t.inputs[0])
+            nt.links.new(t.outputs[0], b.inputs['Alpha'])
+            b.inputs['Subsurface Weight'].default_value = 0.0
+            b.inputs['Transmission Weight'].default_value = 0.0
+    for o in objs:
+        for c in list(o.users_collection): c.objects.unlink(o)
+    parts = []
+    for o in meshes:
+        o.matrix_world = o.matrix_world  # keep import transform
+        parts.append((o.data, o.matrix_world.copy()))
+    return parts, k
+
+def haze(material_names, color=(0.72, 0.78, 0.86), start=25.0, full=260.0, amount=0.42):
+    """Soft aerial perspective on far objects: blend toward the sky colour with ray distance."""
+    for mn in material_names:
+        m = bpy.data.materials.get(mn)
+        if not m or not m.use_nodes: continue
+        nt = m.node_tree; out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+        src = out.inputs['Surface'].links[0].from_socket
+        lp = nt.nodes.new('ShaderNodeLightPath'); mr = nt.nodes.new('ShaderNodeMapRange')
+        mr.inputs[1].default_value = start; mr.inputs[2].default_value = full; mr.inputs[3].default_value = 0; mr.inputs[4].default_value = amount
+        nt.links.new(lp.outputs['Ray Length'], mr.inputs[0])
+        cam = nt.nodes.new('ShaderNodeMath'); cam.operation = 'MULTIPLY'
+        nt.links.new(mr.outputs[0], cam.inputs[0]); nt.links.new(lp.outputs['Is Camera Ray'], cam.inputs[1])
+        em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (*color, 1); em.inputs[1].default_value = 1.0
+        mx = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(cam.outputs[0], mx.inputs[0])
+        nt.links.new(src, mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs['Surface'])
+
+TREE_KINDS = {'island_tree_02': import_tree('island_tree_02', 9.0), 'tree_small_02': import_tree('tree_small_02', 11.0)}
+haze([m.name for m in bpy.data.materials if m.name.startswith(('island_tree_02', 'tree_small_02'))])
+rt = random.Random(11)
+SPOTS = []
+for row, (y0, n, x0, x1) in enumerate([(49, 8, -44, 46), (58, 7, -40, 42), (68, 6, -48, 50)]):
     for k in range(n):
-        TREES.append((x0 + (x1 - x0) * (k + random.uniform(-0.3, 0.3)) / (n - 1), y0 + random.uniform(-3, 4), random.uniform(10, 17)))
-# side trees left out: at that distance the HDRI tree line reads better than modelled crowns
-for k, (x, y, h) in enumerate(TREES): tree(x, y, h, k + 1)
+        SPOTS.append((x0 + (x1 - x0) * (k + rt.uniform(-0.35, 0.35)) / (n - 1), y0 + rt.uniform(-3, 4)))
+SPOTS += [(-38, 30), (41, 33)]
+for k, (x, y) in enumerate(SPOTS):
+    kind = 'tree_small_02' if (k + (k // 3)) % 2 == 0 else 'island_tree_02'
+    parts, base_k = TREE_KINDS[kind]
+    sc = base_k * rt.uniform(0.85, 1.35); rz = rt.uniform(0, 2 * math.pi)
+    M = Matrix.Translation((x, y, -0.02)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Scale(sc, 4)
+    for me, mw in parts:
+        o = bpy.data.objects.new(f'tree_{k}', me); o.matrix_world = M @ mw; col.objects.link(o)
 
 # ------------------------------------------------------------------ world + views
 world = bpy.data.worlds.get('World') or bpy.data.worlds.new('World'); scene.world = world
