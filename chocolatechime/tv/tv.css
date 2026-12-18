@@ -1,0 +1,104 @@
+/* Chocolate Chime TV boards. Same brand tokens as the site (sampled from their traced logo):
+   cocoa #351A05 outline, choc #6B3613 dip, cream #F3E3C4 letters, berry #EE2A12, leaf #5B8A2B, seed #FFB07A, paper #FEFEFE.
+   Young Serif (closest free cut of the logo lettering) + Tinos (their menu's Times New Roman Bold caps).
+   The stage is a fixed 1920x1080 (or 1080x1920) canvas scaled to fit, so type sizes below are true 1080p pixels.
+   Motion is transform/opacity only, so a cheap TV browser stays smooth all day. */
+:root{--cocoa:#351A05;--choc:#6B3613;--cream:#F3E3C4;--berry:#EE2A12;--leaf:#5B8A2B;--seed:#FFB07A;--paper:#FEFEFE;
+  --milk:#F9F3E8;--display:'Young Serif',Georgia,serif;--text:'Tinos','Times New Roman',Times,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--cocoa);cursor:none}
+body{font-family:var(--text);color:var(--cocoa);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--milk)}
+#stage.portrait{width:1080px;height:1920px}
+
+/* ambient: chocolate drips along the top, strawberries drifting up behind everything */
+.drip{position:absolute;left:0;top:0;width:100%;height:120px;z-index:3;pointer-events:none}
+.drip svg{display:block;width:100%;height:100%}
+.drip .d{transform-box:fill-box;transform-origin:50% 0;animation:drip 7s ease-in-out infinite alternate}
+@keyframes drip{from{transform:scaleY(.82)}to{transform:scaleY(1.18)}}
+.berries{position:absolute;inset:0;z-index:0;pointer-events:none}
+.berries i{position:absolute;bottom:-160px;width:110px;opacity:.1;animation:rise linear infinite;will-change:transform}
+.berries i svg{display:block;width:100%;height:auto;animation:sway 6s ease-in-out infinite alternate}
+@keyframes rise{to{transform:translateY(calc(-1 * var(--h,1240px)))}}
+@keyframes sway{from{transform:translateX(-22px) rotate(-10deg)}to{transform:translateX(22px) rotate(10deg)}}
+
+/* the board */
+.board{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:1fr 580px;gap:64px;padding:138px 90px 104px 100px}
+.board.dense{grid-template-columns:1fr 520px}
+.head{display:flex;align-items:center;gap:34px;margin-bottom:22px}
+.brandlogo{position:relative;flex:none;width:196px;height:196px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 10px 30px -14px rgba(53,26,5,.5)}
+.brandlogo img{width:166px;height:auto}
+.brandlogo::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%) no-repeat;background-size:300% 100%;background-position:120% 0;-webkit-mask:url(../media/logo.svg) center/166px auto no-repeat;mask:url(../media/logo.svg) center/166px auto no-repeat;animation:sheen 11s ease-in-out infinite}
+@keyframes sheen{0%,78%{background-position:120% 0}100%{background-position:-20% 0}}
+.title h1{font:400 80px/1.02 var(--display);letter-spacing:-.01em}
+.title p{font-size:32px;color:var(--choc);margin-top:8px}
+.items{display:grid;gap:4px}
+.item{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:24px;padding:16px 0 14px;border-bottom:2px solid rgba(53,26,5,.12)}
+.item b{font-weight:700;font-size:48px;line-height:1.08;letter-spacing:.035em;text-transform:uppercase}
+.item small{display:block;font-size:30px;color:var(--choc);margin-top:6px;letter-spacing:0}
+.item .tag{display:inline-block;vertical-align:10px;margin-left:16px;padding:6px 16px;border-radius:99px;background:var(--berry);color:var(--paper);font-size:24px;letter-spacing:.12em}
+.item .price{font:400 52px var(--display);color:var(--choc)}
+.board.dense .item{padding:10px 0 9px}.board.dense .item b{font-size:42px;letter-spacing:.02em}.board.dense .item small{font-size:27px;margin-top:2px}
+.promo{margin-top:22px;padding:20px 30px;border-radius:30px;background:var(--choc);color:var(--cream);display:grid;gap:6px}
+.promo b{font:400 46px/1.05 var(--display);color:var(--paper)}
+.promo span{font-size:30px}
+
+/* the featured photo/clip, cross-fading every 9 s */
+.feat{position:relative;align-self:center;justify-self:center;width:540px}
+.board.dense .feat{width:480px}
+.frame{position:relative;width:540px;height:720px;border-radius:40px;overflow:hidden;background:var(--cream);border:12px solid var(--paper);box-shadow:0 30px 60px -30px rgba(53,26,5,.6);transform:rotate(-2deg)}
+.slot{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.slot.on{opacity:1}
+.slot img,.slot video{width:100%;height:100%;object-fit:cover;display:block}
+.slot img.contain{object-fit:contain;background:#dfe9f2}
+.board.dense .frame{width:480px;height:640px}
+.cap{margin-top:24px;text-align:center;font:400 40px/1.1 var(--display);transition:opacity .6s}
+.cap.fade{opacity:0}
+.pips{display:flex;justify-content:center;gap:12px;margin-top:18px}
+.pips i{width:14px;height:14px;border-radius:50%;background:rgba(53,26,5,.2);transition:background .4s,width .4s}
+.pips i.on{width:44px;border-radius:7px;background:var(--choc)}
+
+/* footer strip */
+.foot{position:absolute;left:0;right:0;bottom:0;z-index:2;height:80px;display:flex;align-items:center;gap:30px;padding:0 100px;background:var(--cocoa);color:var(--cream);font-size:30px;white-space:nowrap}
+.foot b{font:400 32px var(--display);color:var(--paper)}
+.foot .sep{width:10px;height:10px;border-radius:50%;background:var(--berry)}
+.mark{margin-left:auto;display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.82);font:500 18px/1 var(--text);white-space:nowrap}
+.mark i{width:14px;height:14px;border-radius:4px;background:conic-gradient(from 210deg,#ff5a1f,#ffb03b,#ff5a1f)}
+
+/* stagger-in when a board starts */
+.in-a{opacity:0;transform:translateY(28px);animation:inA .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes inA{to{opacity:1;transform:none}}
+.feat.in-a{transform:translateY(28px) scale(.96)}
+
+/* portrait 1080x1920: head, menu, then the featured clip takes whatever height is left */
+#stage.portrait .board,#stage.portrait .board.dense{display:flex;flex-direction:column;gap:0;padding:132px 70px 150px}
+#stage.portrait .head{margin-bottom:22px}
+#stage.portrait .feat{order:3;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:26px}
+#stage.portrait .frame{flex:1;min-height:0;height:auto;width:auto;aspect-ratio:3/4;max-height:740px}
+#stage.portrait .foot{flex-wrap:wrap;height:auto;padding:20px 70px;gap:10px 26px;font-size:30px}
+#stage.portrait .mark{margin-left:0}
+
+/* the logo intro (start of every loop, and once when a board opens) */
+.intro{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:var(--choc);transition:opacity .6s ease}
+.intro.out{opacity:0}
+.t-logo{width:900px;height:auto;overflow:visible}
+#stage.portrait .t-logo{width:820px}
+.t-disc{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0);animation:pop .5s cubic-bezier(.2,.8,.3,1.2) forwards}
+.t-ostroke{stroke-dasharray:1 1;stroke-dashoffset:1;animation:draw .75s cubic-bezier(.45,.05,.35,1) .12s forwards}
+.t-outline{opacity:0;animation:fade .35s ease .62s forwards}
+.t-berry,.t-top{transform-box:fill-box;transform-origin:50% 60%;transform:scale(0);animation:pop .5s cubic-bezier(.2,.8,.3,1.3) .35s forwards}
+.t-top{animation-delay:.48s}
+.t-seed{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0);animation:pop .3s ease-out forwards;animation-delay:calc(.6s + var(--i) * .03s)}
+.t-bell{opacity:0;transform:translateY(120px);animation:dip .55s cubic-bezier(.3,.7,.2,1) .66s forwards}
+.t-l{opacity:0;transform:translateY(90px);animation:lrise .55s cubic-bezier(.2,.9,.25,1.2) forwards;animation-delay:calc(.95s + var(--i) * .045s)}
+.t-swing{transform-box:view-box;transform-origin:1180px 20px;animation:swing 1.1s linear 1.2s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+@keyframes dip{70%{opacity:1;transform:translateY(-8px)}100%{opacity:1;transform:none}}
+@keyframes lrise{to{opacity:1;transform:none}}
+@keyframes swing{0%{transform:rotate(0)}12%{transform:rotate(5deg)}30%{transform:rotate(-3.6deg)}48%{transform:rotate(2.2deg)}66%{transform:rotate(-1.2deg)}84%{transform:rotate(.5deg)}100%{transform:rotate(0)}}
+.ring{position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;border:8px solid var(--berry);opacity:0;animation:ring 1.1s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes ring{0%{opacity:.7;transform:scale(.5)}100%{opacity:0;transform:scale(3.2)}}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
