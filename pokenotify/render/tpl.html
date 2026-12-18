@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08060a">
+<title>PokeNotify | Find Pokémon restocks before they sell out</title>
+<meta name="description" content="PokeNotify sends personalized online and in-store Pokémon TCG restock alerts to your phone. Free to download on iOS and Android, no Discord required, 3-day Premium trial.">
+<meta property="og:title" content="PokeNotify | Find Pokémon restocks before they sell out">
+<meta property="og:description" content="Personalized online and in-store TCG restock alerts, straight to your phone. Free on iOS + Android.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+/* CONFIG: every fact here comes from pokenotify.com, their app listings or @pokenotify (checked 18 Dec 2026). */
+window.CONFIG = {
+  name: 'PokeNotify',
+  appStore: 'https://apps.apple.com/us/app/pokenotify-tcg-restock-alerts/id6772830132',
+  googlePlay: 'https://play.google.com/store/apps/details?id=com.pokenotify.app',
+  trial: 'https://www.pokenotify.com/api/stripe/checkout/start?returnTo=web',
+  whop: 'https://whop.com/joined/pokenotify/?tab=about',
+  discord: 'https://discord.com/invite/pokenotify',
+  guide: 'https://www.pokenotify.com/guide',
+  setup: 'https://www.pokenotify.com/setup',
+  login: 'https://www.pokenotify.com/auth',
+  ig: 'https://www.instagram.com/pokenotify/',
+  x: 'https://x.com/PokeNotifyX',
+  youtube: 'https://www.youtube.com/@PokeNotify',
+  email: 'support@pokenotify.com'
+};
+</script>
+<!--PRIME_HEAD-->
+<style>
+/*SITE_CSS*/
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="pnGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4dc"/><stop offset=".38" stop-color="#ffd56b"/><stop offset=".72" stop-color="#ffc857"/><stop offset="1" stop-color="#d99a2b"/>
+    </linearGradient>
+    <linearGradient id="pnRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff4733"/><stop offset=".6" stop-color="#f23a2c"/><stop offset="1" stop-color="#9c1a14"/>
+    </linearGradient>
+    <radialGradient id="pnFlash"><stop offset="0" stop-color="#fff4dc" stop-opacity="1"/><stop offset=".35" stop-color="#ffc857" stop-opacity=".7"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pnDisc" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fff4dc"/><stop offset="1" stop-color="#b8b0a5"/>
+    </radialGradient>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="M13.5 2 4 13.6h6.6L9.4 22 20 9.9h-6.8z" fill="currentColor"/></symbol>
+    <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M3.6 1.8 13.5 12l-9.9 10.2c-.36-.2-.6-.6-.6-1.1V2.9c0-.5.24-.9.6-1.1z" fill="#00d7fe"/><path d="m16.8 8.7-3.3 3.3-9.9-10.2c.3-.2.8-.2 1.2 0z" fill="#00f076"/><path d="m16.8 15.3-12 6.9c-.4.2-.9.2-1.2 0l9.9-10.2z" fill="#ff3a44"/><path d="m20.4 10.8-3.6-2.1-3.3 3.3 3.3 3.3 3.6-2.1c.9-.5.9-1.9 0-2.4z" fill="#ffd500"/></symbol>
+  </defs>
+</svg>
+
+<a class="skiplink" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="PokeNotify, back to top">
+    <span id="sign" class="sign"><img src="media/logo.svg" alt="" width="21" height="32"></span>
+    <span class="word">POKENOTIFY</span>
+  </a>
+  <nav class="links" aria-label="Main">
+    <a href="#drop">How it works</a><a href="#filters">Features</a><a href="#pricing">Pricing</a>
+    <a href="https://discord.com/invite/pokenotify" target="_blank" rel="noopener">Community</a>
+    <a href="https://www.pokenotify.com/guide" target="_blank" rel="noopener">Guide</a>
+  </nav>
+  <a class="navcta" data-store href="#get">Get the app</a>
+</header>
+
+<div class="mini" aria-hidden="true">
+  <a class="brand" href="#top" tabindex="-1"><img src="media/logo.svg" alt="" width="18" height="28"><span class="word">POKENOTIFY</span></a>
+  <a class="navcta" data-store href="#get" tabindex="-1">Get the app</a>
+</div>
+
+<main id="main">
+<!-- ============ HERO: the phone that never misses a drop ============ -->
+<section class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true"><canvas id="embers"></canvas></div>
+  <div class="hero-copy">
+    <ul class="chips" data-intro-after>
+      <li class="chip"><svg><use href="#bolt"/></svg>25,000+ Premium Members</li>
+      <li class="chip gold"><svg><use href="#bolt"/></svg>The Original</li>
+      <li class="chip live"><i></i><b>Live now</b> on iOS + Android</li>
+    </ul>
+    <h1 data-intro-after><span class="l">Find Pokémon</span> <span class="l">restocks before</span> <span class="l"><em class="o">they</em> <em class="r">sell out</em></span></h1>
+    <p class="lede" data-intro-after>Choose the products, stores and locations you care about. We send personalized online and in-store TCG alerts straight to your phone.</p>
+    <div class="stores" data-intro-after>
+      <a class="store" href="https://apps.apple.com/us/app/pokenotify-tcg-restock-alerts/id6772830132" target="_blank" rel="noopener"><svg><use href="#apple"/></svg><span><small>Download on the</small>App Store</span></a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=com.pokenotify.app" target="_blank" rel="noopener"><svg><use href="#play"/></svg><span><small>Get it on</small>Google Play</span></a>
+    </div>
+    <p class="fine" data-intro-after><a class="watch" href="#how"><span class="tri" aria-hidden="true"></span>Watch how it works</a></p>
+    <p class="perks" data-intro-after><span class="g">Free to download</span><span>No Discord required</span><span class="o">3-day Premium trial</span></p>
+  </div>
+
+  <div class="hero-stage" aria-label="Example alerts arriving on a phone">
+    <div class="float f1" aria-hidden="true"><b>Queue is live</b><span>Pokémon Center · Drop Mode</span></div>
+    <div class="float f2" aria-hidden="true"><b>Under your price rule</b><span>Booster Bundle · Best Buy</span></div>
+    <div class="float f3" aria-hidden="true"><b>Community report</b><span>Walmart · 4.1 mi from your ZIP</span></div>
+    <div class="phone hero-phone">
+      <div class="island"></div>
+      <div class="screen lock">
+        <div class="lock-top"><span class="lock-date" id="lockDate">Friday, December 18</span><span class="lock-time" id="lockTime">9:41</span></div>
+        <ul class="notifs" id="notifs" aria-live="off"></ul>
+      </div>
+    </div>
+    <p class="example">Example alerts. Yours follow your own filters.</p>
+  </div>
+</section>
+
+<!-- ============ THE DROP: pinned scroll story ============ -->
+<section class="drop" id="drop" aria-label="How a restock alert wins the race">
+  <div class="drop-stage">
+    <div class="caps">
+      <p class="step"><b id="stepN">01</b> / 04</p>
+      <div class="cap on"><h2>The shelf is empty. For now.</h2><p>Restocks land fast and without warning, online and in store.</p></div>
+      <div class="cap"><h2>Then the restock hits.</h2><p>Our monitors and collector reports pick it up the moment it lands.</p></div>
+      <div class="cap"><h2>Your phone knows first.</h2><p>One alert, filtered to what you collect, with a direct link to the product or queue.</p></div>
+      <div class="cap"><h2>Everyone else finds an empty shelf.</h2><p>No refreshing X. No digging through Discord. Be first to the next drop.</p></div>
+    </div>
+
+    <div class="scene">
+      <div class="shelfwrap">
+        <svg class="shelf" id="shelf" viewBox="0 0 360 240" aria-hidden="true"></svg>
+        <div class="stock" aria-hidden="true"><span>On the shelf</span><b id="stockN">0</b></div>
+        <div class="soldout" id="soldout" aria-hidden="true">Sold out</div>
+      </div>
+
+      <div class="phone drop-phone" id="dropPhone" aria-hidden="true">
+        <div class="island"></div>
+        <div class="screen">
+          <div class="dp-lock"><span class="lock-time">6:58</span></div>
+          <div class="dp-notif"><img src="media/logo.svg" alt=""><div><p class="n-app">POKENOTIFY <i>now</i></p><p class="n-t">In stock near you</p><p class="n-b">Booster Bundle · Target · 2.4 mi</p></div></div>
+          <div class="dp-app">
+            <p class="dp-head"><img src="media/logo.svg" alt="">POKENOTIFY</p>
+            <p class="dp-feed"><i></i>Live feed</p>
+            <div class="dp-card">
+              <svg viewBox="0 0 60 60" class="dp-box"><use href="#boxArt"/></svg>
+              <div><p class="dp-name">Booster Bundle</p><p class="dp-tags"><span>Target</span><span class="g">In stock</span></p><p class="dp-dist">2.4 mi from your ZIP</p></div>
+            </div>
+            <div class="dp-btn" id="dpBtn"><span class="a">Open product</span><span class="b">In your cart ✓</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="race" aria-hidden="true">
+        <div class="lane you"><span>With PokeNotify</span><i><b id="laneYou"></b></i><em id="laneYouT">Waiting</em></div>
+        <div class="lane them"><span>Refreshing feeds</span><i><b id="laneThem"></b></i><em id="laneThemT">Waiting</em></div>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true"><b id="dropBar"></b></div>
+  </div>
+</section>
+
+<!-- ============ ZIP RADAR ============ -->
+<section class="radar-sec" id="instore" aria-labelledby="radar-h">
+  <div class="wrap radar-grid">
+    <div class="radar-copy" data-reveal>
+      <p class="tag">In-store discovery</p>
+      <h2 id="radar-h">Set your ZIP once. Watch your area light up.</h2>
+      <p>Pick a ZIP code and a radius. We show nearby activity, local finds and store reports from collectors around you. Premium adds automated in-store inventory scanning from our monitoring system.</p>
+    </div>
+    <div class="radar" data-reveal style="--d:.1s" aria-hidden="true">
+      <svg id="radarSvg" viewBox="-160 -160 320 320"></svg>
+      <div class="sweep"></div>
+    </div>
+    <div class="radar-ctl">
+      <label class="radius" for="radius"><span>Alert radius</span><output id="radiusOut" for="radius">10 mi</output></label>
+      <input type="range" id="radius" min="5" max="50" step="5" value="10" aria-describedby="radiusHelp">
+      <p class="help" id="radiusHelp">Drag to change the radius. Example map, not live data.</p>
+      <ul class="inrange" id="inrange" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PACK OPENING: filters ============ -->
+<section class="filters" id="filters" aria-labelledby="filters-h">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="tag">Alerts built around you</p>
+      <h2 id="filters-h">Only get the alerts you actually want.</h2>
+      <p>Choose your TCGs, products, retailers, price limits, ZIP code and radius. Everything lands in one personalized feed instead of every ping going to every collector.</p>
+    </div>
+    <div class="fan" id="fan">
+      <svg class="pack" id="pack" viewBox="0 0 160 220" aria-hidden="true">
+        <defs>
+          <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1a12"/><stop offset=".45" stop-color="#140e16"/><stop offset="1" stop-color="#3a1608"/></linearGradient>
+          <linearGradient id="foilEdge" x1="0" x2="1"><stop offset="0" stop-color="#d99a2b"/><stop offset=".5" stop-color="#ffd56b"/><stop offset="1" stop-color="#d99a2b"/></linearGradient>
+        </defs>
+        <g class="pack-body">
+          <rect x="6" y="28" width="148" height="186" rx="6" fill="url(#foil)" stroke="url(#foilEdge)" stroke-width="1.5"/>
+          <path d="M6 200h148M6 42h148" stroke="#ffc857" stroke-opacity=".35"/>
+          <path d="M6 206 l6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8" fill="none" stroke="#ffc857" stroke-opacity=".5"/>
+          <g transform="translate(80 118)"><circle r="36" fill="none" stroke="#ffc857" stroke-opacity=".5"/><circle r="27" fill="none" stroke="#ff7a1a" stroke-opacity=".5"/><use href="#bolt" x="-22" y="-22" width="44" height="44" color="#ffc857"/></g>
+          <text x="80" y="180" text-anchor="middle" class="pack-t">ALERT PACK</text>
+        </g>
+        <g class="pack-top">
+          <path d="M6 28 l6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8 6-8 6 8V40H6z" fill="#2a1a12" stroke="url(#foilEdge)" stroke-width="1.2"/>
+          <path d="M6 40h148" stroke="#ffc857" stroke-dasharray="3 3"/>
+        </g>
+      </svg>
+      <div class="cards" id="cards"></div>
+    </div>
+    <p class="fan-cap" id="fanCap" aria-live="polite">Tap a card.</p>
+    <p class="fan-foot" data-reveal>No clutter. No spam. Just the alerts that matter to you.</p>
+  </div>
+</section>
+
+<!-- ============ TWO WAYS ============ -->
+<section class="ways" id="app" aria-labelledby="ways-h">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="tag">One app. Two ways to find restocks.</p>
+      <h2 id="ways-h">Online and in-store restocks. One app.</h2>
+      <p>Fast online restock alerts plus ZIP-based local inventory and community reports, so you can find what you want without digging through Discord channels, Facebook groups, Reddit, X or a dozen retailer sites.</p>
+    </div>
+    <div class="shots" id="shots">
+      <figure class="shot" data-reveal><div class="phone sm"><div class="island"></div><img src="media/app/dashboard.webp" alt="PokeNotify dashboard with in-store retailer alerts, upcoming drops and local restocks" loading="lazy" width="600" height="1281"></div><figcaption>Your dashboard: drops, local restocks and announcements</figcaption></figure>
+      <figure class="shot" data-reveal style="--d:.08s"><div class="phone sm"><div class="island"></div><img src="media/app/alert-settings.webp" alt="Alert settings screen to pick TCGs and retailers" loading="lazy" width="600" height="1300"></div><figcaption>Pick your TCGs and the retailers you care about</figcaption></figure>
+      <figure class="shot" data-reveal style="--d:.16s"><div class="phone sm"><div class="island"></div><img src="media/app/price-rules.webp" alt="Price rules screen with limits per product type" loading="lazy" width="600" height="1369"></div><figcaption>Price rules per set, product type or store</figcaption></figure>
+    </div>
+    <div class="dots" id="shotDots"></div>
+
+    <div class="plans2">
+      <article class="way" data-reveal>
+        <h3>Online restock alerts</h3>
+        <p>Get notified when products restock, enter a retailer queue or open for preorder.</p>
+        <p class="tier p">Premium</p>
+        <ul>
+          <li>Live drop guidance from our staff on all major releases</li>
+          <li>In-app Pokémon Center Drop Mode</li>
+          <li>Filter by TCG, product, store and price</li>
+          <li>Tap straight to the product or queue</li>
+          <li>Premium automated monitoring</li>
+        </ul>
+      </article>
+      <article class="way" data-reveal style="--d:.08s">
+        <h3>In-store discovery</h3>
+        <p>Set your ZIP code and radius to see nearby activity, local finds and store reports.</p>
+        <p class="tier f">Free</p>
+        <ul>
+          <li>Collector-submitted sightings</li>
+          <li>Store map and recent finds</li>
+          <li>TCG drop and release calendar</li>
+          <li>News and drop updates</li>
+        </ul>
+        <p class="tier p">Premium</p>
+        <ul>
+          <li>Automated in-store inventory scanning</li>
+          <li>Everything in Free, plus automated in-store alerts</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COVERAGE ============ -->
+<section class="cover" aria-labelledby="cover-h">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="tag">Major TCGs. Major retailers.</p>
+      <h2 id="cover-h">Built for Pokémon and beyond.</h2>
+      <p>Follow Pokémon, One Piece, Magic, Yu-Gi-Oh, Lorcana, Dragon Ball, Gundam, Riftbound, Palworld, sports cards and other fast-moving categories in one app.</p>
+    </div>
+  </div>
+  <div class="ticker" aria-hidden="true"><div class="tk" id="tk1"></div></div>
+  <div class="ticker rev" aria-hidden="true"><div class="tk" id="tk2"></div></div>
+  <p class="wrap cover-note" data-reveal>Retailers monitored online and in store include Walmart, Target, Costco, Best Buy, Pokémon Center, GameStop and Amazon, and the list grows every week.</p>
+</section>
+
+<!-- ============ VIDEO + STEPS ============ -->
+<section class="how" id="how" aria-labelledby="how-h">
+  <div class="wrap how-grid">
+    <div class="vid" data-reveal>
+      <video id="vid" src="media/how-it-works.mp4" poster="media/how-poster.jpg" preload="none" playsinline width="540" height="960" aria-label="How PokeNotify works, video"></video>
+      <button class="vplay" id="vplay" type="button" aria-label="Play the how it works video"><span></span>Watch how it works</button>
+    </div>
+    <div>
+      <div class="sec-head" data-reveal>
+        <p class="tag">3-day free Premium trial</p>
+        <h2 id="how-h">From download to your first alert in minutes.</h2>
+      </div>
+      <ol class="steps">
+        <li data-reveal><b>1</b><div><h3>Download PokeNotify free</h3><p>Choose the TCGs and products you collect.</p></div></li>
+        <li data-reveal style="--d:.08s"><b>2</b><div><h3>Personalize your setup</h3><p>Select retailers, prices, ZIP code, radius and notification preferences.</p></div></li>
+        <li data-reveal style="--d:.16s"><b>3</b><div><h3>Get the alerts you want</h3><p>Use the free community tools or turn on Premium automated alerts.</p></div></li>
+      </ol>
+      <p class="how-more" data-reveal>Stuck? Follow the <a href="https://www.pokenotify.com/setup" target="_blank" rel="noopener">full setup guide</a> or join our <a href="https://discord.com/invite/pokenotify" target="_blank" rel="noopener">Discord</a> and the team will help you one on one.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REVIEWS ============ -->
+<section class="reviews" aria-labelledby="rev-h">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="stars" aria-label="5 stars">★★★★★</p>
+      <h2 id="rev-h">Real collectors. Real restock wins.</h2>
+      <p>4.9 / 5 from 600+ verified 5-star reviews on Whop. <a href="https://whop.com/joined/pokenotify/?tab=about" target="_blank" rel="noopener">Read them there</a>.</p>
+    </div>
+  </div>
+  <div class="rv-rail" id="rvRail"></div>
+  <div class="dots" id="rvDots"></div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="pricing" id="pricing" aria-labelledby="price-h">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <p class="tag">Free to download. Premium when you want more.</p>
+      <h2 id="price-h">Start free. Unlock more with Premium.</h2>
+      <p>Download PokeNotify at no cost for release schedules, local community reports and other collector tools. When you're ready, start a 3-day Premium trial to unlock automated online and in-store alerts. Downloading the app does not start your trial.</p>
+    </div>
+    <div class="plans" id="plans">
+      <article class="plan prem" data-reveal>
+        <p class="pop">Most popular</p>
+        <p class="pname">PokeNotify Premium <span>Trainer Pass</span></p>
+        <p class="price"><b>3 days free</b><span>then $7.99/month · cancel anytime</span></p>
+        <ul>
+          <li>Automated online restock alerts</li>
+          <li>Automated in-store inventory insights</li>
+          <li>Alerts by TCG, product, retailer and price</li>
+          <li>ZIP-code and radius-based local alerts</li>
+          <li>Direct product and retailer queue links</li>
+          <li>Your full alert feed and history</li>
+          <li>Premium Discord access and live drop guidance</li>
+          <li>Multi-TCG and international coverage</li>
+        </ul>
+        <a class="btn hot" href="https://www.pokenotify.com/api/stripe/checkout/start?returnTo=web" target="_blank" rel="noopener">Start my 3-day free trial</a>
+        <p class="pfine">$0 today · then $7.99/month · cancel anytime</p>
+      </article>
+      <article class="plan" data-reveal style="--d:.08s">
+        <p class="pop free">Free forever</p>
+        <p class="pname">Free PokeNotify app <span>Plan releases, find local activity</span></p>
+        <p class="price"><b>$0</b><span>No credit card required</span></p>
+        <ul>
+          <li>Product release calendar</li>
+          <li>Free ZIP-based community reports</li>
+          <li>Recent in-store finds near you</li>
+          <li>TCG news and product updates</li>
+          <li>Favorite products and upcoming releases</li>
+          <li>Pokémon and other major TCGs</li>
+        </ul>
+        <a class="btn" data-store href="#get">Download free</a>
+        <p class="pfine">No trial required · No Discord required</p>
+      </article>
+    </div>
+    <div class="dots" id="planDots"></div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq" id="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-grid">
+    <div class="sec-head" data-reveal>
+      <p class="tag">FAQ</p>
+      <h2 id="faq-h">Straight answers, no fluff.</h2>
+    </div>
+    <div class="qs">
+      <details data-reveal><summary>Is PokeNotify a bot, or does it allow botting?</summary><p>No. Bots and automated checkout software aren't allowed under any circumstance.</p></details>
+      <details data-reveal><summary>Is PokeNotify associated with The Pokémon Company?</summary><p>No. PokeNotify is not affiliated with The Pokémon Company in any capacity.</p></details>
+      <details data-reveal><summary>Can I cancel anytime?</summary><p>Yes. Members are free to cancel at any point during the subscription.</p></details>
+      <details data-reveal><summary>What is the refund policy?</summary><p>Subscription payments are non-refundable, including unused time, except where required by law or payment platform rules. See our <a href="https://www.pokenotify.com/refund" target="_blank" rel="noopener">Refund Policy</a>.</p></details>
+      <details data-reveal><summary>Can PokeNotify restrict features or close my account?</summary><p>Yes, at our discretion and as set out in our <a href="https://www.pokenotify.com/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="https://www.pokenotify.com/refund" target="_blank" rel="noopener">Refund Policy</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSER ============ -->
+<section class="closer" id="get" aria-labelledby="get-h">
+  <div class="strike" aria-hidden="true"><svg viewBox="0 0 200 400" preserveAspectRatio="none"><path id="strikePath" pathLength="1" d="M120 0 L92 120 L118 128 L74 260 L102 266 L60 400" fill="none"/></svg></div>
+  <div class="wrap closer-in">
+    <img class="closer-logo" src="media/logo.svg" alt="" width="84" height="128" loading="lazy">
+    <p class="tag">3-day free trial · cancel anytime</p>
+    <h2 id="get-h">Be first to the <em>next drop.</em></h2>
+    <div class="stores">
+      <a class="store" href="https://apps.apple.com/us/app/pokenotify-tcg-restock-alerts/id6772830132" target="_blank" rel="noopener"><svg><use href="#apple"/></svg><span><small>Download on the</small>App Store</span></a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=com.pokenotify.app" target="_blank" rel="noopener"><svg><use href="#play"/></svg><span><small>Get it on</small>Google Play</span></a>
+    </div>
+    <p class="fine2">Free to download · iPhone + Android · No charge until you start Premium</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="fbrand">
+      <p class="brand"><img src="media/logo.svg" alt="" width="21" height="32" loading="lazy"><span class="word">POKENOTIFY</span></p>
+      <p>Built by trainers, for trainers. Independent. No retailer affiliations, no paid placements.</p>
+      <p class="social">
+        <a href="https://www.instagram.com/pokenotify/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://x.com/PokeNotifyX" target="_blank" rel="noopener">X</a>
+        <a href="https://www.youtube.com/@PokeNotify" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://discord.com/invite/pokenotify" target="_blank" rel="noopener">Discord</a>
+      </p>
+    </div>
+    <nav class="fcols" aria-label="Footer">
+      <div><p>Product</p><a href="#drop">How it works</a><a href="#filters">Features</a><a href="#pricing">Pricing</a><a href="https://www.pokenotify.com/auth" target="_blank" rel="noopener">Trainer login</a></div>
+      <div><p>Resources</p><a href="https://www.pokenotify.com/guide" target="_blank" rel="noopener">Member guide</a><a href="https://www.pokenotify.com/news" target="_blank" rel="noopener">News</a><a href="https://www.pokenotify.com/hype-calendar" target="_blank" rel="noopener">Release calendar</a><a href="https://www.pokenotify.com/setup" target="_blank" rel="noopener">Setup video</a></div>
+      <div><p>Company</p><a href="mailto:support@pokenotify.com">support@pokenotify.com</a><a href="https://www.pokenotify.com/terms" target="_blank" rel="noopener">Terms of service</a><a href="https://www.pokenotify.com/privacy" target="_blank" rel="noopener">Privacy policy</a><a href="https://www.pokenotify.com/refund" target="_blank" rel="noopener">Refund policy</a></div>
+    </nav>
+    <p class="legal">PokéNotify is an independent fan-run service and is not affiliated with, endorsed by, or sponsored by The Pokémon Company, Nintendo, Game Freak, or Creatures Inc. All trademarks, logos and images related to “Pokémon” and its associated brands are the property of their respective owners. PokéNotify does not sell or distribute official Pokémon products.</p>
+    <p class="copy">© 2026 PokeNotify LLC · Independent collector tool</p>
+  </div>
+</footer>
+
+<nav class="bar" aria-label="Quick actions">
+  <a class="b1" data-store href="#get">Get the app</a>
+  <a class="b2" href="#pricing">3 days free</a>
+</nav>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="boxArt" viewBox="0 0 60 60">
+    <rect x="10" y="6" width="40" height="50" rx="3" fill="#9c1a14"/><rect x="10" y="6" width="40" height="12" rx="3" fill="#f23a2c"/>
+    <rect x="13" y="21" width="34" height="31" rx="2" fill="#1a0805" stroke="#ffc857" stroke-opacity=".6"/>
+    <use href="#bolt" x="20" y="25" width="20" height="22" color="#ffc857"/>
+  </symbol>
+</svg>
+
+<!--PRIME_JS-->
+<script>
+/*SITE_JS*/
+</script>
+</body>
+</html>
